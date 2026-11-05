@@ -19,21 +19,21 @@ from calibre.gui2 import error_dialog, info_dialog, question_dialog
 from calibre.ebooks.oeb.polish.container import get_container
 from calibre_plugins.chinese_text_conversion import PLUGIN_NAME
 from calibre_plugins.chinese_text_conversion.icons import apply_action_icon
-from calibre_plugins.chinese_text_conversion.i18n import _, ngettext, apply_ui_language_from_prefs
+from calibre_plugins.chinese_text_conversion.i18n import _, apply_ui_language_from_prefs
 from calibre_plugins.chinese_text_conversion.custom_columns import (
     sync_script_column_heading, write_zh_script_tokens)
 from calibre_plugins.chinese_text_conversion.library_flow import (
     make_conversion_suffix, make_converted_title_suffix,
     collect_comment_book_facts, collect_generated_book_time_codes,
-    format_book_tag_log_lines,
     format_conversion_direction_label,
-    format_conversion_stats_log, format_elapsed_duration,
     format_progress_status_fields, format_conversion_version_lines,
-    import_converted_book_as_new, log_phase_header, log_section,
+    import_converted_book_as_new, log_phase_header, format_log_note,
+    format_log_rule,
     script_column_tokens,
-    text_preview_from_changes, ocr_preview_from_samples, convert_book_to_temp_copy,
-    format_replacement_stats_log, format_conversion_diagnostics_log,
-    format_jieba_samples_log, ocr_summary_line,
+    convert_book_to_temp_copy,
+    replacement_log_parts, diagnostic_sample_lines, jieba_sample_lines,
+    format_book_log_block, format_applied_step_chips, preview_one_line,
+    format_batch_summary_log,
     languages_from_metadata, books_with_unsupported_language_items,
     count_image_resources_from_path,
     OCR_LARGE_IMAGE_COUNT_THRESHOLD, unsupported_language_skip_set_or_cancel,
@@ -53,7 +53,7 @@ from calibre_plugins.chinese_text_conversion.main import (
     SUFFIX_TIMESTAMP_FORMAT,
     HTML_TextProcessor, OpenCC, apply_converter_segmentation,
     apply_converter_force_pivot, apply_converter_mediawiki_zhconv,
-    criteria_with_ocr_enabled, USE_MEDIAWIKI_ZHCONV,
+    criteria_with_ocr_enabled,
     estimate_library_book_progress_units,
 )
 from calibre_plugins.chinese_text_conversion.ocr_compat import (
@@ -106,14 +106,18 @@ class LibraryConversionWorker(QObject):
         label = re.sub(r'\s*\d+\s*/\s*\d+', '', base).strip()
         return label or base
 
-    @staticmethod
-    def _progress_payload(book, stage='', fields=None):
+    def _progress_payload(self, book, stage='', fields=None, title=''):
         '''Build structured status fields plus a compact stage log line.'''
         fields = dict(fields or {})
         stage = stage or ''
         stage_label = LibraryConversionWorker._stage_log_label(stage)
-        if stage_label:
-            log = '{} — {}'.format(book, stage_label) if book else stage_label
+        if stage_label and len(self.work) == 1:
+            # The only book is already named on the result block.
+            log = format_log_note(stage_label)
+        elif stage_label:
+            shown = title or book
+            log = format_log_note(
+                '《{}》 — {}'.format(shown, stage_label) if shown else stage_label)
         else:
             # Book-only ticks (0%/100% with no stage) are shown on the status
             # rows; do not spam the log.
@@ -174,7 +178,8 @@ class LibraryConversionWorker(QObject):
                 self.progress.emit(
                     global_current, max(global_total, 1),
                     self._progress_payload(
-                        processing_message, stage=detail or '', fields=fields))
+                        processing_message, stage=detail or '', fields=fields,
+                        title=title))
 
             self.progress.emit(
                 done_before, done_before + book_units[0] + remaining_est,
@@ -184,7 +189,7 @@ class LibraryConversionWorker(QObject):
                         0, book_units[0], book_started_at, converter)))
             tmpdir = None
             try:
-                tmpdir, temp_path, changed_files, ocr_samples, ocr_stats = (
+                tmpdir, temp_path, changed_files, ocr_samples, ocr_stats, layout_notes = (
                     convert_book_to_temp_copy(
                         path, fmt, self.criteria, converter, parser,
                         progress_callback=on_progress))
@@ -201,15 +206,15 @@ class LibraryConversionWorker(QObject):
                         fields=format_progress_status_fields(
                             book_units[0], book_units[0], book_started_at,
                             converter)))
-                replacement_log = format_replacement_stats_log(converter)
-                diagnostic_log = format_conversion_diagnostics_log(converter)
-                jieba_log = None
+                replacement_parts = replacement_log_parts(converter)
+                diagnostic_lines = diagnostic_sample_lines(converter)
+                jieba_lines = []
                 if (
                     self.criteria is not None
                     and len(self.criteria) > USE_JIEBA_SEGMENTATION
                     and bool(self.criteria[USE_JIEBA_SEGMENTATION])
                 ):
-                    jieba_log = format_jieba_samples_log(converter)
+                    jieba_lines = jieba_sample_lines(converter)
                 self.book_done.emit({
                     'book_id': book_id,
                     'title': title,
@@ -219,9 +224,9 @@ class LibraryConversionWorker(QObject):
                     'changed_files': changed_files,
                     'ocr_samples': ocr_samples,
                     'ocr_stats': ocr_stats,
-                    'replacement_log': replacement_log,
-                    'diagnostic_log': diagnostic_log,
-                    'jieba_log': jieba_log,
+                    'replacement_parts': replacement_parts,
+                    'diagnostic_lines': diagnostic_lines,
+                    'jieba_lines': jieba_lines,
                     'suffix': suffix,
                     'generated_at': generated_at,
                     'elapsed_seconds': elapsed_seconds,
@@ -229,6 +234,7 @@ class LibraryConversionWorker(QObject):
                     'chars_converted': chars_converted,
                     'replacement_hits': replacement_hits,
                     'batch_started_at': batch_started_at,
+                    'layout_notes': layout_notes,
                 })
             except Exception:
                 if tmpdir:
@@ -507,16 +513,17 @@ class ChineseTextAction(InterfaceAction):
         # Phase 1/3 — notices before any progress ticks.
         log_phase_header(
             status_dlg, 1, 3, _('Log phase prepare'), blank_after=False)
-        status_dlg.log_processing(
-            _('New books will be added to the library; original files are not modified.'))
+        status_dlg.log_processing(format_log_note(
+            _('New books will be added to the library; original files are not modified.')))
         for line in format_conversion_version_lines():
-            status_dlg.log_processing(line)
+            status_dlg.log_processing(format_log_note(line))
         if skipped:
-            status_dlg.log_processing(
-                _('Skipped (no EPUB/AZW3):') + ' ' + ', '.join(skipped))
+            status_dlg.log_processing(format_log_note(
+                _('Skipped (no EPUB/AZW3):') + ' ' + ', '.join(skipped)))
         if skipped_language:
-            status_dlg.log_processing(
-                _('Skipped (language not Chinese/Japanese):') + ' ' + ', '.join(skipped_language))
+            status_dlg.log_processing(format_log_note(
+                _('Skipped (language not Chinese/Japanese):') + ' ' + ', '.join(skipped_language)))
+        status_dlg.log_result(format_log_rule())
         status_dlg.log_result('')
         # Phase 2/3 — live progress lines append under this header.
         log_phase_header(
@@ -582,7 +589,16 @@ class ChineseTextAction(InterfaceAction):
             estimate_library_book_progress_units(
                 item.get('image_count', 0), bool(criteria[ENABLE_VISION_OCR]))
             for item in work) or len(work)
-        status_dlg.set_progress(0, progress_total, _('Preparing background conversion…'))
+        status_dlg.set_progress(0, progress_total, {
+            'book': _('Preparing background conversion…'),
+            'stage': '',
+            'percent': '',
+            'elapsed': '',
+            'eta': '',
+            'chars': '',
+            'log': '',
+            'log_key': 'prepare',
+        })
         thread.start()
 
     def _handle_library_book_done(self, result, status_dlg, state):
@@ -613,36 +629,22 @@ class ChineseTextAction(InterfaceAction):
 
             if not changed_files and not ocr_no_delta:
                 state['unchanged'].append(title)
-                status_dlg.log_result('')
-                status_dlg.log_result(
-                    _('—— {} ——').format(
-                        _('Log book result divider').format(title)))
-                status_dlg.log_processing(
-                    _('No changes for “{}”; no new book created.').format(title))
-                if chars_processed or elapsed_seconds:
-                    log_section(
-                        status_dlg,
-                        _('----Log conversion stats----'),
-                        [format_conversion_stats_log(
-                            chars_processed=chars_processed,
-                            chars_converted=chars_converted,
-                            replacement_hits=replacement_hits,
-                            elapsed_seconds=elapsed_seconds)])
-                else:
-                    status_dlg.log_result('')
+                status_dlg.log_result(format_book_log_block(
+                    title,
+                    _('Log book outcome unchanged'),
+                    elapsed_seconds=elapsed_seconds,
+                    chars_processed=chars_processed,
+                    chars_converted=chars_converted,
+                    replacement_parts=result.get('replacement_parts'),
+                    step_chips=format_applied_step_chips(
+                        result.get('layout_notes')),
+                    diagnostic_lines=result.get('diagnostic_lines'),
+                    jieba_lines=result.get('jieba_lines'),
+                ))
                 return
-            if not changed_files and ocr_no_delta:
-                status_dlg.log_processing(
-                    _('OCR executed with no content delta; creating a new copy for review.'))
 
             temp_path = result['temp_path']
             container = get_container(temp_path)
-            excerpt = text_preview_from_changes(container, changed_files)
-            if criteria[ENABLE_VISION_OCR]:
-                excerpt = excerpt + '\n\n' + ocr_preview_from_samples(
-                    result.get('ocr_samples'),
-                    ocr_enabled=True,
-                )
             meta_converter = None
             if criteria[INCLUDE_METADATA]:
                 meta_converter = state.get('meta_converter')
@@ -727,59 +729,29 @@ class ChineseTextAction(InterfaceAction):
             state['new_book_ids'].append(new_id)
             state['created'].append(new_title)
             saved_path = db.format_abspath(new_id, fmt, index_is_id=True)
-            book_info = _('Source: {}\nNew book: {}\nLibrary id: {}\nFormat: {}').format(
-                title, new_title, new_id, fmt)
-            book_info = book_info + '\n' + format_book_tag_log_lines(
-                result['suffix'], result['generated_at'])
+            filename = os.path.basename(saved_path) if saved_path else ''
+            note = ''
             if script_tokens and not wrote_script_column:
-                book_info = book_info + '\n' + _('Chinese script column missing')
-            if saved_path:
-                book_info = book_info + '\n' + _('Saved file name: {}').format(
-                    os.path.basename(saved_path))
-                book_info = book_info + '\n' + _('Saved file path: {}').format(
-                    saved_path)
-
-            # Per-book result blocks under phase 2, numbered (k/K).
-            diagnostic_log = result.get('diagnostic_log')
-            jieba_log = result.get('jieba_log')
-            section_specs = [
-                (_('----Log book info----'), [book_info]),
-                (
-                    _('----Log conversion stats----'),
-                    [format_conversion_stats_log(
-                        chars_processed=chars_processed,
-                        chars_converted=chars_converted,
-                        replacement_hits=replacement_hits,
-                        elapsed_seconds=elapsed_seconds)],
-                ),
-                (_('----Log replacements----'), [result.get('replacement_log')]),
-            ]
-            if diagnostic_log:
-                section_specs.append((
-                    _('----Log conversion diagnostics----'),
-                    [diagnostic_log],
-                ))
-            section_specs.append((
-                _('----Log preview----'),
-                [excerpt],
+                note = _('Chinese script column missing')
+            status_dlg.log_result(format_book_log_block(
+                title,
+                _('Log book outcome created: {}').format(new_title),
+                elapsed_seconds=elapsed_seconds,
+                chars_processed=chars_processed,
+                chars_converted=chars_converted,
+                replacement_parts=result.get('replacement_parts'),
+                step_chips=format_applied_step_chips(
+                    result.get('layout_notes'), title_suffix=title_suffix),
+                preview_line=preview_one_line(container, changed_files),
+                diagnostic_lines=result.get('diagnostic_lines'),
+                jieba_lines=result.get('jieba_lines'),
+                filename=filename,
+                note=note,
             ))
-            # Jieba runs before OpenCC; show samples after conversion results
-            # so the log reads: convert first, then how Jieba split it.
-            if jieba_log:
-                section_specs.append((
-                    _('----Log Jieba samples----'),
-                    [jieba_log],
-                ))
-
-            status_dlg.log_result('')
-            status_dlg.log_result(
-                _('—— {} ——').format(
-                    _('Log book result divider').format(title)))
-            for title_line, body_lines in section_specs:
-                log_section(status_dlg, title_line, body_lines)
         except Exception:
             state['failed'].append((title, traceback.format_exc()))
-            status_dlg.log_processing(_('Failed: {}').format(title))
+            status_dlg.log_processing(format_log_note(
+                _('Failed: {}').format(title)))
         finally:
             if tmpdir:
                 shutil.rmtree(tmpdir, ignore_errors=True)
@@ -789,7 +761,8 @@ class ChineseTextAction(InterfaceAction):
     def _handle_library_book_failed(self, failure, status_dlg, state):
         title = failure.get('title', _('Unknown'))
         state['failed'].append((title, failure.get('traceback', '')))
-        status_dlg.log_processing(_('Failed: {}').format(title))
+        status_dlg.log_processing(format_log_note(
+            _('Failed: {}').format(title)))
         self._note_library_book_settled(status_dlg, state)
 
     def _note_library_book_settled(
@@ -843,76 +816,25 @@ class ChineseTextAction(InterfaceAction):
         self._refresh_library_new_books(state['new_book_ids'])
         completed_images = state.get('images_recognized') if state['criteria'][ENABLE_VISION_OCR] else None
         status_dlg.set_complete(completed_images=completed_images)
-        summary = []
         created = state['created']
         unchanged = state['unchanged']
         failed = state['failed']
-        if created:
-            summary.append(ngettext(
-                'Created 1 new book in the library:',
-                'Created {} new books in the library:',
-                len(created)).format(len(created)))
-            summary.extend('• ' + title for title in created)
-        if unchanged:
-            summary.append(_('No changes (originals kept):') + ' ' + ', '.join(unchanged))
-        if failed:
-            summary.append(_('Failed:') + ' ' + ', '.join(title for title, _tb in failed))
-        ocr_line = ocr_summary_line(
-            {
-                'images_recognized': state['images_recognized'],
-                'text_results': state['text_results'],
-                'sample_results': state['sample_results'],
-                'recognized_images': state['recognized_images'],
-                'recognized_no_change': state['recognized_no_change'],
-                'reason': state['reason'],
-            },
-            ocr_enabled=bool(state['criteria'][ENABLE_VISION_OCR]),
-        )
-        if ocr_line:
-            summary.append(ocr_line)
-        criteria = state['criteria']
-        use_jieba = (
-            criteria is not None
-            and len(criteria) > USE_JIEBA_SEGMENTATION
-            and bool(criteria[USE_JIEBA_SEGMENTATION])
-        )
-        summary.append(
-            _('Segmentation: Jieba') if use_jieba else _('Segmentation: OpenCC mmseg')
-        )
-        summary.extend(format_conversion_version_lines())
-        use_mediawiki = (
-            criteria is not None
-            and len(criteria) > USE_MEDIAWIKI_ZHCONV
-            and bool(criteria[USE_MEDIAWIKI_ZHCONV])
-        )
-        summary.append(
-            _('MediaWiki zhconv: on') if use_mediawiki else _('MediaWiki zhconv: off')
-        )
         batch_elapsed = state.get('total_elapsed_seconds', 0) or 0
         if state.get('batch_started_at'):
             batch_elapsed = max(
                 batch_elapsed, time.time() - float(state['batch_started_at']))
-        if batch_elapsed or state.get('total_chars_processed'):
-            summary.append(_('Batch conversion stats summary').format(
-                format_elapsed_duration(batch_elapsed),
-                '{:,}'.format(int(state.get('total_chars_processed', 0) or 0)),
-                '{:,}'.format(int(state.get('total_chars_converted', 0) or 0))))
-        # Phase 3/3 — batch summary always last.
+        summary = format_batch_summary_log(
+            created, unchanged, failed, batch_elapsed,
+            state.get('total_chars_processed', 0),
+            state.get('total_chars_converted', 0))
+        # Close processing, then the summary on the same column.
+        status_dlg.log_result(format_log_rule())
         status_dlg.log_result('')
         log_phase_header(
             status_dlg, 3, 3, _('Log phase summary'), blank_after=False)
-        if summary:
-            status_dlg.log_result('\n'.join(summary))
-            status_dlg.log_result('')
-        if state['new_book_ids']:
-            if len(state['new_book_ids']) == 1:
-                status_dlg.log_result(_(
-                    'Conversion succeeded. The new book is already in your library. Open the library and check the most recently added book (sort by Date).'))
-            else:
-                status_dlg.log_result(_(
-                    'Conversion succeeded. {} new books are already in your library. Open the library and check the most recently added entries (sort by Date).'
-                ).format(len(state['new_book_ids'])))
-            status_dlg.log_result('')
+        status_dlg.log_result(summary)
+        status_dlg.log_result(format_log_rule())
+        status_dlg.log_result('')
         if not status_dlg.isVisible():
             status_dlg.show()
             status_dlg.raise_()

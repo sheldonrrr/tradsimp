@@ -1,4 +1,4 @@
-# tradsimp — 自动加载 Calibre 本地调试命令（caldbg-tsc-ag 等）
+# tradsimp — 自动加载 Calibre 本地调试命令（caldbg-tsc-ag）
 # 安装：ln -sf ~/tradsimp/scripts/fish/conf.d/tradsimp-caldbg.fish ~/.config/fish/conf.d/
 
 function __tradsimp_conf_anchor; end

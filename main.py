@@ -102,6 +102,8 @@ REMOVE_IMAGE_FILES = 20  # True/False — drop image files for pure-text / faste
 SUFFIX_TIMESTAMP_FORMAT = 21  # 'off' | 'iso' | 'compact' | 'no_seconds'
 USE_MEDIAWIKI_ZHCONV = 22  # True/False — optional MediaWiki zhconv after OpenCC
 USE_CONVERSION_DATE = 23  # True/False — new book Date follows conversion time
+REMOVE_LEADING_SPACES = 24  # True/False — drop indent spaces at the start of a paragraph
+ADD_PARAGRAPH_GAP = 25  # True/False — add 0.8em below paragraphs that have no vertical margin
 _LAST_OCR_PREVIEW_SAMPLES = []
 _LAST_OCR_SUMMARY_STATS = None
 
@@ -155,6 +157,24 @@ get_resource_file.conversion = None
 # regular expression to remove ruby text
 # newstring = oldstring.replace(/<rb>([^<]*)<\/rb>|<rp>[^<]*<\/rp>|<rt>[^<]*<\/rt>|<\/?ruby>/g, "$1");
 
+# Spaces used as a first-line indent. U+3000 is the Chinese ideographic space.
+_LEADING_INDENT_CHARS = (
+    ' \t\r\n\f\v'
+    '\u00a0\u3000'
+    '\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200a'
+    '\u202f\u205f\ufeff'
+)
+_LEADING_SPACE_ENTITIES = frozenset((
+    'nbsp', 'ensp', 'emsp', 'emsp13', 'emsp14', 'numsp', 'puncsp',
+    'thinsp', 'hairsp', 'zerowidthspace',
+))
+_PARAGRAPH_START_TAGS = frozenset((
+    'p', 'div', 'li', 'blockquote', 'dd', 'dt', 'figcaption', 'caption',
+    'td', 'th', 'section', 'article', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
+    'br',
+))
+_PRESERVE_SPACE_TAGS = frozenset(('pre', 'code', 'textarea', 'script', 'style'))
+
 
 class HTML_TextProcessor(HTMLParser):
     """
@@ -181,6 +201,9 @@ class HTML_TextProcessor(HTMLParser):
           self._cjk_font_style_injected = False
           self._in_style = False
           self._in_script = False
+          self._preserve_space_depth = 0
+          self._at_paragraph_start = False
+          self.leading_space_hits = 0
 
           # Create regular expressions to modify quote styles
           self.trad_to_simp_quotes = {'「':'“', '」':'”', '『':'‘', '』':'’'}
@@ -236,6 +259,8 @@ class HTML_TextProcessor(HTMLParser):
         self._cjk_font_style_injected = False
         self._in_style = False
         self._in_script = False
+        self._preserve_space_depth = 0
+        self._at_paragraph_start = False
         # Re-conversion safety: clear prior bilingual markup/style from already-converted books.
         if 'ctc-bi' in data or BILINGUAL_STYLE_MARKER in data:
             data = strip_bilingual_annotations(data)
@@ -271,6 +296,42 @@ class HTML_TextProcessor(HTMLParser):
 
     def _cjk_font_unify_enabled(self):
         return self._cjk_font_policy() != CJK_FONT_POLICY_KEEP
+
+    def _remove_leading_spaces(self):
+        criteria = self.criteria
+        return bool(
+            criteria is not None
+            and len(criteria) > REMOVE_LEADING_SPACES
+            and criteria[REMOVE_LEADING_SPACES]
+            and criteria[CONVERSION_TYPE] != 0)
+
+    def _leading_indent_active(self):
+        return (
+            self._remove_leading_spaces()
+            and self._at_paragraph_start
+            and self.converting
+            and self._preserve_space_depth == 0
+            and not self._in_style
+            and not self._in_script)
+
+    def _consume_leading_indent(self, text):
+        if not self._leading_indent_active():
+            return text
+        stripped = text.lstrip(_LEADING_INDENT_CHARS)
+        if stripped != text:
+            self.leading_space_hits = getattr(self, 'leading_space_hits', 0) + 1
+        if stripped:
+            self._at_paragraph_start = False
+        return stripped
+
+    def _drop_leading_space_char(self, char):
+        if not self._leading_indent_active():
+            return False
+        if char in _LEADING_INDENT_CHARS:
+            self.leading_space_hits = getattr(self, 'leading_space_hits', 0) + 1
+            return True
+        self._at_paragraph_start = False
+        return False
 
     def _ensure_body_chinese_text_class(self, tag_text):
         if "calibre-chinese_text" in tag_text:
@@ -309,6 +370,10 @@ class HTML_TextProcessor(HTMLParser):
             self._in_style = True
         elif tag == 'script':
             self._in_script = True
+        if tag in _PRESERVE_SPACE_TAGS:
+            self._preserve_space_depth += 1
+        elif tag in _PARAGRAPH_START_TAGS and self._preserve_space_depth == 0:
+            self._at_paragraph_start = True
 
         # Direction change, bilingual annotation, or CJK font unify needs body.calibre-chinese_text
         if (tag == "body") and (
@@ -333,6 +398,8 @@ class HTML_TextProcessor(HTMLParser):
             self._in_style = False
         elif tag == 'script':
             self._in_script = False
+        if tag in _PRESERVE_SPACE_TAGS and self._preserve_space_depth:
+            self._preserve_space_depth -= 1
         if tag == "head":
             self._maybe_inject_bilingual_style()
             self._maybe_inject_cjk_font_style()
@@ -346,6 +413,10 @@ class HTML_TextProcessor(HTMLParser):
 ##        for attr in attrs:
 ##            print("     attr:", attr)
 
+        tag_name = (tag or '').lower()
+        if tag_name in _PARAGRAPH_START_TAGS and self._preserve_space_depth == 0:
+            self._at_paragraph_start = True
+
         # change language code inside of tags if Chinese script
         if (self.criteria[INPUT_SOURCE] == 0) and (self.criteria[CONVERSION_TYPE] != 0) and (self.language != None) and (self.zh_non_re.search(self.get_starttag_text()) == None):
             self.result.append(self.zh_re.sub(self.language, self.get_starttag_text()))
@@ -354,6 +425,10 @@ class HTML_TextProcessor(HTMLParser):
 
     def handle_data(self, text):
 ##        print("Data     :", text)
+
+        text = self._consume_leading_indent(text)
+        if not text:
+            return
 
         if text.isspace():
 ##            print("handle_data is only whitespace")
@@ -423,11 +498,26 @@ class HTML_TextProcessor(HTMLParser):
 ##        print("<?  :", data)
 
     def handle_entityref(self, name):
+        if name.lower() in _LEADING_SPACE_ENTITIES:
+            if self._drop_leading_space_char('\u00a0'):
+                return
+        elif self._leading_indent_active():
+            self._at_paragraph_start = False
         self.result.append("&" + name + ";")
 ##        c = chr(name2codepoint[name])
 ##        print("Named ent:", c)
 ##
     def handle_charref(self, name):
+        char = None
+        try:
+            if name[:1].lower() == 'x':
+                char = chr(int(name[1:], 16))
+            else:
+                char = chr(int(name))
+        except (ValueError, OverflowError):
+            char = None
+        if char is not None and self._drop_leading_space_char(char):
+            return
         self.result.append("&#" + name + ";")
 ##        if name.startswith('x'):
 ##            c = chr(int(name[1:], 16))
@@ -631,6 +721,9 @@ class TradSimpChinese(Tool):
             if apply_cjk_font_policy(
                     container, criteria, self.changed_files, CJK_FONT_POLICY):
                 self.filesChanged = True
+            if apply_paragraph_gap_if_enabled(
+                    container, criteria, self.changed_files) == 'added':
+                self.filesChanged = True
 
         elif criteria[INPUT_SOURCE] == 0:
             # Cover the entire book
@@ -656,6 +749,9 @@ class TradSimpChinese(Tool):
                     self.filesChanged = True
             if apply_cjk_font_policy(
                     container, criteria, self.changed_files, CJK_FONT_POLICY):
+                self.filesChanged = True
+            if apply_paragraph_gap_if_enabled(
+                    container, criteria, self.changed_files) == 'added':
                 self.filesChanged = True
             ocr_changed_files, _ocr_samples, _ocr_stats = maybe_enrich_images_with_vision_ocr(
                 container, criteria, self.converter)
@@ -705,6 +801,8 @@ def prepare_prefs(prefs):
         prefs['cjk_font_policy'] = 'keep'
         prefs['remove_embedded_fonts'] = False
         prefs['remove_image_files'] = False
+        prefs['remove_leading_spaces'] = False
+        prefs['add_paragraph_gap'] = False
         prefs['ui_language'] = detect_calibre_ui_language()
         prefs['profile_ui_language'] = prefs['ui_language']
         prefs['has_user_preferences'] = False
@@ -738,6 +836,8 @@ def prepare_prefs(prefs):
     prefs.defaults['cjk_font_policy'] = 'keep'
     prefs.defaults['remove_embedded_fonts'] = False
     prefs.defaults['remove_image_files'] = False
+    prefs.defaults['remove_leading_spaces'] = False
+    prefs.defaults['add_paragraph_gap'] = False
     prefs.defaults['ui_language'] = detect_calibre_ui_language()
     prefs.defaults['profile_ui_language'] = prefs.defaults['ui_language']
     prefs.defaults['has_user_preferences'] = False
@@ -825,7 +925,9 @@ def build_criteria(prefs):
             append_conversion_suffix=prefs.get(
                 'append_conversion_suffix', True)),
         prefs.get('use_mediawiki_zhconv', True),
-        prefs.get('use_conversion_date', True))
+        prefs.get('use_conversion_date', True),
+        prefs.get('remove_leading_spaces', False),
+        prefs.get('add_paragraph_gap', False))
 
 
 def criteria_with_ocr_enabled(criteria, enabled):
@@ -1586,7 +1688,10 @@ def cli_get_criteria(args):
         bool(prefs.get('remove_embedded_fonts', False)),
         bool(prefs.get('remove_image_files', False)),
         SUFFIX_TIMESTAMP_OFF,
-        bool(getattr(args, 'mediawiki_opt', False)))
+        bool(getattr(args, 'mediawiki_opt', False)),
+        bool(prefs.get('use_conversion_date', True)),
+        bool(prefs.get('remove_leading_spaces', False)),
+        bool(prefs.get('add_paragraph_gap', False)))
 
     return criteria
 
@@ -1622,6 +1727,66 @@ def estimate_library_book_progress_units(image_count, ocr_enabled):
     return max(1, images) + 8
 
 
+def _criteria_flag(criteria, index):
+    return bool(
+        criteria is not None
+        and len(criteria) > index
+        and criteria[index])
+
+
+def _mediawiki_post_pass_ran(converter):
+    """True only when the local MediaWiki zhconv pass is actually attached."""
+    getter = getattr(converter, 'get_post_convert_label', None)
+    if getter is None:
+        return False
+    return bool(getter())
+
+
+def _layout_notes_for_log(
+        criteria, parser, paragraph_gap, fonts_removed, images_removed, converter=None):
+    """Facts for the processing log. Only steps that ran are recorded."""
+    converting = criteria[CONVERSION_TYPE] != 0
+    cjk_policy = criteria[CJK_FONT_POLICY] if len(criteria) > CJK_FONT_POLICY else 'keep'
+    return {
+        'leading_spaces': (
+            int(getattr(parser, 'leading_space_hits', 0) or 0)
+            if converting and _criteria_flag(criteria, REMOVE_LEADING_SPACES)
+            else None),
+        'paragraph_gap': paragraph_gap if converting else 'off',
+        'fonts_removed': int(fonts_removed or 0) if _criteria_flag(criteria, REMOVE_EMBEDDED_FONTS) else None,
+        'images_removed': int(images_removed or 0) if _criteria_flag(criteria, REMOVE_IMAGE_FILES) else None,
+        'bilingual': bool(converting and criteria[BILINGUAL_ANNOTATION]),
+        'quotation': criteria[QUOTATION_TYPE] if converting and criteria[QUOTATION_TYPE] else 0,
+        'orientation': criteria[OUTPUT_ORIENTATION] if criteria[OUTPUT_ORIENTATION] else 0,
+        'punctuation': bool(converting and criteria[UPDATE_PUNCTUATION]),
+        'cjk_font': cjk_policy if converting and cjk_policy and cjk_policy != 'keep' else '',
+        'mediawiki': bool(converting and _mediawiki_post_pass_ran(converter)),
+        'phrases': bool(converting and criteria[USE_TARGET_PHRASES]),
+        'metadata': bool(converting and criteria[INCLUDE_METADATA]),
+        'jieba': bool(converting and _criteria_flag(criteria, USE_JIEBA_SEGMENTATION)),
+        'ocr': bool(
+            converting
+            and criteria[ENABLE_VISION_OCR]
+            and not _criteria_flag(criteria, REMOVE_IMAGE_FILES)),
+    }
+
+
+def apply_paragraph_gap_if_enabled(container, criteria, changed_files):
+    """Add a small paragraph gap when that option is on and a conversion runs.
+
+    Returns 'added', 'kept' (already spaced, so nothing new), or 'off'.
+    """
+    if (criteria[CONVERSION_TYPE] == 0
+            or len(criteria) <= ADD_PARAGRAPH_GAP
+            or not criteria[ADD_PARAGRAPH_GAP]):
+        return 'off'
+    from calibre_plugins.chinese_text_conversion.resources.paragraph_gap import (
+        ensure_paragraph_gap)
+    if ensure_paragraph_gap(container, changed_files):
+        return 'added'
+    return 'kept'
+
+
 def cli_process_files(criteria, container, converter, parser, progress_callback=None):
     global _LAST_OCR_PREVIEW_SAMPLES
     global _LAST_OCR_SUMMARY_STATS
@@ -1650,6 +1815,7 @@ def cli_process_files(criteria, container, converter, parser, progress_callback=
         report(detail)
 
     report(_('Progress stage starting'))
+    parser.leading_space_hits = 0
 
     # Cover the entire book
     # Set metadata and Table of Contents (TOC)
@@ -1679,6 +1845,8 @@ def cli_process_files(criteria, container, converter, parser, progress_callback=
         ensure_bilingual_annotation_css(container, changed_files)
 
     apply_cjk_font_policy(container, criteria, changed_files, CJK_FONT_POLICY)
+    paragraph_gap = apply_paragraph_gap_if_enabled(
+        container, criteria, changed_files)
     bump(_('Progress stage polish'))
 
     ocr_base = local_done[0]
@@ -1720,6 +1888,16 @@ def cli_process_files(criteria, container, converter, parser, progress_callback=
     elif ((len(criteria) > REMOVE_EMBEDDED_FONTS and criteria[REMOVE_EMBEDDED_FONTS])
             or remove_images):
         bump(_('Progress stage lighter output'))
+    from calibre_plugins.chinese_text_conversion.resources.strip_resources import (
+        last_resource_strip_result,
+    )
+    strip_result = last_resource_strip_result()
+    parser.layout_notes = _layout_notes_for_log(
+        criteria, parser,
+        paragraph_gap=paragraph_gap,
+        fonts_removed=strip_result.get('fonts_removed', 0),
+        images_removed=strip_result.get('images_removed', 0),
+        converter=converter)
 
     # Ensure bar reaches 100% for this book even if some OCR images were cached.
     local_done[0] = local_total

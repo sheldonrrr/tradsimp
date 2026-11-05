@@ -5,11 +5,12 @@ Follow the project rule in `.cursor/rules/version-update.mdc` end-to-end.
 ## Target version
 
 - If the user wrote a version after the command (e.g. `/upgrade-version 3.5.5`), use that `X.Y.Z`.
-- Otherwise infer the next semver from the current `PLUGIN_VERSION` in `__init__.py` and the nature of uncommitted/recent work:
-  - features → MINOR
-  - fixes only → PATCH
-  - breaking → MAJOR
+- Otherwise infer the next version from `PLUGIN_VERSION` in `__init__.py`:
+  - features → MINOR + 1, keep BUILD
+  - breaking → MAJOR + 1, keep BUILD
+  - The third number is the local test count. Do not add 1 to it here, and do not reset it to 0.
 - State the chosen version before editing; if ambiguous, ask once.
+- Do not run `scripts/bump-build.sh`. `caldbg-tsc-ag` already adds 1. Packaging is `/build` and does not add 1.
 
 ## Required updates (keep it simple)
 

@@ -43,7 +43,14 @@ Confirm About / Preferences shows `X.Y.Z`.
 
 ## Semver
 
-MAJOR = breaking · MINOR = features · PATCH = fixes
+`MAJOR.MINOR.BUILD`
+
+- MAJOR = breaking
+- MINOR = features
+- BUILD = local test count. `scripts/bump-build.sh` adds 1 when `caldbg-tsc-ag` runs. That script updates `__init__.py` and the three README version banners only. Packaging is `/build` and does not add 1.
+- `/upgrade-version` does not add 1 to BUILD and does not reset it, unless the user typed an explicit `X.Y.Z`.
+
+A local test bump does not change `PLUGIN_RELEASED`, `PLUGIN_ABOUT_LAST_UPDATED`, or the MobileRead post.
 
 ## Slash command
 

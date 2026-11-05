@@ -92,51 +92,36 @@ function caldbg-env
     echo "calibre-debug="(command -v calibre-debug 2>/dev/null)
 end
 
-function caldbg-tsc
-    __tradsimp_install_plugin; or return 1
-    calibre-debug --gui
+function __tradsimp_bump_build
+    __tradsimp_check_dir; or return 1
+    set -l new (sh "$TRADSIMP_ROOT/scripts/bump-build.sh"); or return 1
+    echo "本地测试号: $new"
+end
+
+function __tradsimp_wait_calibre_quit
+    # calibre-debug -s returns before the app process is gone.
+    # Starting the GUI while it is still alive reuses that process,
+    # so the log keeps the plugin version from before this bump.
+    for _i in (seq 1 50)
+        if not pgrep -x calibre >/dev/null 2>&1
+            return 0
+        end
+        sleep 0.2
+    end
+    echo "错误: Calibre 没有退出，已取消启动，避免日志仍是旧版本"
+    return 1
 end
 
 function caldbg-tsc-ag
+    __tradsimp_bump_build; or return 1
     calibre-debug -s
+    __tradsimp_wait_calibre_quit; or return 1
     __tradsimp_install_plugin; or return 1
     calibre-debug --gui
 end
 
-function caldbg-tsc-p
-    __tradsimp_check_dir; or return 1
-    cd "$TRADSIMP_ROOT"
-    python3 setup.py -b
-    set -l zip (find ./dist -maxdepth 1 -name 'chinese_text_conversion-*.zip' 2>/dev/null | sort -r | head -1)
-    if test -z "$zip"
-        echo "未找到 dist/chinese_text_conversion-*.zip"
-        return 1
-    end
-    calibre-customize -r "Chinese Conversion · 简繁转换" 2>/dev/null
-    if not string match -q '/*' -- $zip
-        set zip "$TRADSIMP_ROOT/$zip"
-    end
-    calibre-customize -a "$zip"
-    calibre-customize -l 2>/dev/null | string match '*Chinese Conversion · 简繁转换*'
-    calibre-debug --gui
-end
-
-function caldbg-tsc-pag
-    calibre-debug -s
-    caldbg-tsc-p
-end
-
-# Underscore aliases (same as hyphenated names).
-function caldbg_env; caldbg-env $argv; end
-function caldbg_tsc; caldbg-tsc $argv; end
 function caldbg_tsc_ag; caldbg-tsc-ag $argv; end
-function caldbg_tsc_p; caldbg-tsc-p $argv; end
-function caldbg_tsc_pag; caldbg-tsc-pag $argv; end
 
 echo "tradsimp — source scripts/caldbg.fish"
-echo "  soufish         重新 source 本文件"
-echo "  caldbg-env      显示本机调试路径"
-echo "  caldbg-tsc      源码安装 + 启动"
-echo "  caldbg-tsc-ag   结束旧进程 + 源码安装 + 启动"
-echo "  caldbg-tsc-p    打包 dist + 安装 zip + 启动"
-echo "  caldbg-tsc-pag  同 caldbg-tsc-p，但先结束旧进程"
+echo "  caldbg-tsc-ag   测试号 +1，等旧进程退出，再安装并启动"
+echo "  打包用 Cursor /build"

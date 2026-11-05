@@ -140,6 +140,46 @@ def create_zh_script_column(db):
     raise RuntimeError('create_custom_column is not available')
 
 
+def _tokens_from_value(value):
+    if value is None:
+        return []
+    if isinstance(value, (list, tuple, set)):
+        items = value
+    else:
+        text = str(value).strip()
+        if not text:
+            return []
+        items = text.replace('，', ',').split(',')
+    cleaned = []
+    for item in items:
+        token = str(item).strip()
+        if token and token not in cleaned:
+            cleaned.append(token)
+    return cleaned
+
+
+def read_zh_script_tokens(db, book_id):
+    """Values already stored on this book. Empty when the column or value is missing."""
+    if db is None or book_id is None or not zh_script_column_exists(db):
+        return []
+    value = None
+    api = getattr(db, 'new_api', None)
+    if api is not None and hasattr(api, 'field_for'):
+        try:
+            value = api.field_for(ZH_SCRIPT_LOOKUP, int(book_id))
+        except Exception:
+            value = None
+    if value is None:
+        try:
+            mi = db.get_metadata(int(book_id), index_is_id=True)
+            getter = getattr(mi, 'get', None)
+            if callable(getter):
+                value = getter(ZH_SCRIPT_LOOKUP)
+        except Exception:
+            value = None
+    return _tokens_from_value(value)
+
+
 def write_zh_script_tokens(db, book_id, tokens):
     """Write filter tokens onto the new book. False if the column is missing."""
     cleaned = [str(token).strip() for token in (tokens or []) if str(token).strip()]

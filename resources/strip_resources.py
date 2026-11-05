@@ -195,22 +195,48 @@ def _remove_unused_images_fallback(container, changed_files):
     return bool(removed)
 
 
+_LAST_STRIP_RESULT = {'fonts_removed': 0, 'images_removed': 0}
+
+
+def last_resource_strip_result():
+    return dict(_LAST_STRIP_RESULT)
+
+
+def _remember_strip_result(fonts_removed, images_removed):
+    global _LAST_STRIP_RESULT
+    _LAST_STRIP_RESULT = {
+        'fonts_removed': int(fonts_removed or 0),
+        'images_removed': int(images_removed or 0),
+    }
+
+
+def _count_matching(container, predicate):
+    return sum(
+        1 for name, mt in container.mime_map.items()
+        if predicate(name, mt))
+
+
 def apply_resource_stripping(container, criteria, changed_files):
     """
     Remove embedded fonts and/or images from an entire-book container.
     Returns True if the package changed.
     """
     if criteria is None or len(criteria) <= _INPUT_SOURCE:
+        _remember_strip_result(0, 0)
         return False
     if criteria[_INPUT_SOURCE] != 0:
+        _remember_strip_result(0, 0)
         return False
 
     remove_fonts = _flag(criteria, _REMOVE_EMBEDDED_FONTS)
     remove_images = _flag(criteria, _REMOVE_IMAGE_FILES)
     if not remove_fonts and not remove_images:
+        _remember_strip_result(0, 0)
         return False
 
     changed = False
+    fonts_before = _count_matching(container, _is_font_item) if remove_fonts else 0
+    images_before = _count_matching(container, _is_image_item) if remove_images else 0
 
     if remove_fonts:
         font_names = _collect_names(container, _is_font_item)
@@ -230,4 +256,7 @@ def apply_resource_stripping(container, criteria, changed_files):
         if _remove_unused_images_fallback(container, changed_files):
             changed = True
 
+    fonts_removed = max(0, fonts_before - _count_matching(container, _is_font_item)) if remove_fonts else 0
+    images_removed = max(0, images_before - _count_matching(container, _is_image_item)) if remove_images else 0
+    _remember_strip_result(fonts_removed, images_removed)
     return changed

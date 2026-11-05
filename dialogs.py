@@ -26,7 +26,7 @@ from calibre.gui2 import error_dialog, info_dialog, open_url, question_dialog
 from calibre.gui2.tweak_book.widgets import Dialog
 
 from calibre_plugins.chinese_text_conversion import (
-    PLUGIN_VERSION, PLUGIN_RELEASE_THREAD_URL)
+    PLUGIN_ABOUT_LAST_UPDATED, PLUGIN_VERSION, PLUGIN_RELEASE_THREAD_URL)
 from calibre_plugins.chinese_text_conversion.i18n import (
     _, apply_ui_language_from_prefs, detect_calibre_ui_language,
     get_ui_language, normalize_ui_language, set_ui_language, ui_language_combo_items,
@@ -61,7 +61,8 @@ from calibre_plugins.chinese_text_conversion.library_flow import (
     SUFFIX_TIMESTAMP_COMPACT, SUFFIX_TIMESTAMP_DEFAULT, SUFFIX_TIMESTAMP_ISO,
     SUFFIX_TIMESTAMP_NO_SECONDS, SUFFIX_TIMESTAMP_OFF,
     confirm_and_open_release_notes, format_opencc_dict_version_label,
-    normalize_suffix_timestamp_format, preview_conversion_info_comment_text,
+    format_log_note, normalize_suffix_timestamp_format,
+    preview_conversion_info_comment_text,
     suffix_timestamp_enabled, title_suffix_target_label,
 )
 from calibre_plugins.chinese_text_conversion.zhconvert_api import (
@@ -91,7 +92,6 @@ ZHCONVERT_DIALOG_SIZE = QSize(780, 640)
 DICT_MANAGER_DIALOG_SIZE = QSize(860, 640)
 
 NOWTINY_SITE_URL = 'https://www.nowtiny.xyz/en'
-NOWTINY_HOME_URL = 'https://nowtiny.xyz/'
 IOS_APP_STORE_URL = (
     'https://apps.apple.com/us/app/trad-simp-chinese-conversion/id6801521061')
 NOWTINY_PLUGIN_MARKDOWN_URL = 'https://www.mobileread.com/forums/showthread.php?p=4591602'
@@ -1059,8 +1059,7 @@ class PluginAboutDialog(QDialog):
         content_layout = QVBoxLayout(content)
         configure_layout(content_layout, 'sections')
 
-        identity, self.title_label, self.version_label, self.latest_update_label = (
-            build_about_identity())
+        identity, self.title_label, self.version_label = build_about_identity()
         content_layout.addWidget(identity)
 
         self.first_run_lang_row = QWidget()
@@ -1090,11 +1089,13 @@ class PluginAboutDialog(QDialog):
         self.description_label.setWordWrap(True)
         content_layout.addWidget(self.description_label)
 
-        self.ios_early_bird_label = QLabel()
-        self.ios_early_bird_label.setWordWrap(True)
-        self.ios_early_bird_label.setTextFormat(Qt.RichText)
-        self.ios_early_bird_label.setOpenExternalLinks(True)
-        content_layout.addWidget(self.ios_early_bird_label)
+        self.latest_update_gap = QWidget()
+        self.latest_update_gap.setFixedHeight(28)
+        content_layout.addWidget(self.latest_update_gap)
+
+        self.latest_update_label = QLabel()
+        self.latest_update_label.setWordWrap(True)
+        content_layout.addWidget(self.latest_update_label)
 
         self.mobile_read_link_label = QLabel()
         self.mobile_read_link_label.setWordWrap(True)
@@ -1208,6 +1209,32 @@ class PluginAboutDialog(QDialog):
         self.recommend_note_label.setWordWrap(True)
         content_layout.addWidget(self.recommend_note_label)
 
+        self.also_heading_label = QLabel()
+        self.also_heading_label.setFont(feat_font)
+        content_layout.addWidget(self.also_heading_label)
+
+        self.recommend_ios_card = QWidget()
+        style_recommend_card(self.recommend_ios_card)
+        ios_layout = QHBoxLayout(self.recommend_ios_card)
+        ios_layout.setContentsMargins(12, 10, 12, 10)
+        ios_layout.setSpacing(12)
+        ios_text_layout = QVBoxLayout()
+        ios_text_layout.setContentsMargins(0, 0, 0, 0)
+        ios_text_layout.setSpacing(2)
+        self.recommend_ios_title = QLabel()
+        self.recommend_ios_title.setFont(feat_font)
+        ios_text_layout.addWidget(self.recommend_ios_title)
+        self.recommend_ios_desc = QLabel()
+        self.recommend_ios_desc.setWordWrap(True)
+        ios_text_layout.addWidget(self.recommend_ios_desc)
+        ios_layout.addLayout(ios_text_layout, 1)
+        self.recommend_ios_btn = QPushButton()
+        self.recommend_ios_btn.setCursor(Qt.PointingHandCursor)
+        self.recommend_ios_btn.clicked.connect(self._open_ios_app)
+        ios_layout.addWidget(
+            self.recommend_ios_btn, 0, Qt.AlignRight | Qt.AlignVCenter)
+        content_layout.addWidget(self.recommend_ios_card)
+
         self.recommend_site_link_label = QLabel()
         self.recommend_site_link_label.setWordWrap(True)
         self.recommend_site_link_label.setTextFormat(Qt.RichText)
@@ -1235,7 +1262,7 @@ class PluginAboutDialog(QDialog):
         self.title_label.setText(_('Plugin catalog name'))
         self.version_label.setText(_('Version: {}').format(PLUGIN_VERSION))
         self.latest_update_label.setText(_('About latest update').format(
-            version=PLUGIN_VERSION, note=_('About whats new')))
+            date=PLUGIN_ABOUT_LAST_UPDATED, note=_('About whats new')))
         self.first_run_ui_lang_label.setText(_('Interface Language:'))
         ui_lang_idx = self.first_run_ui_lang_combo.currentIndex()
         self.first_run_ui_lang_combo.blockSignals(True)
@@ -1246,9 +1273,6 @@ class PluginAboutDialog(QDialog):
         self.first_run_ui_lang_combo.blockSignals(False)
         self.first_run_intro_label.setText(_('About welcome first run'))
         self.description_label.setText(_('Plugin description'))
-        ios_early_bird = _('About iOS early bird').format(
-            app_url=IOS_APP_STORE_URL, site_url=NOWTINY_HOME_URL)
-        self.ios_early_bird_label.setText(ios_early_bird)
         self.mobile_read_link_label.setText(
             _('About MobileRead link').format(url=PLUGIN_RELEASE_THREAD_URL))
         self.section_divider_label.setText(_('About section divider'))
@@ -1272,6 +1296,10 @@ class PluginAboutDialog(QDialog):
         self.recommend_booktoast_btn.setText(_(
             'About recommendation Open button'))
         self.recommend_note_label.setText(_('About MobileRead note'))
+        self.also_heading_label.setText(_('About also from Nowtiny'))
+        self.recommend_ios_title.setText(_('About recommendation iOS title'))
+        self.recommend_ios_desc.setText(_('About recommendation iOS desc'))
+        self.recommend_ios_btn.setText(_('About recommendation App Store button'))
         self.recommend_site_link_label.setText(
             _('About recommendations site link').format(url=NOWTINY_SITE_URL))
         self.feedback_link_label.setText(
@@ -1280,12 +1308,14 @@ class PluginAboutDialog(QDialog):
         style_recommend_card(self.recommend_askai_card)
         style_recommend_card(self.recommend_simple_goal_card)
         style_recommend_card(self.recommend_booktoast_card)
+        style_recommend_card(self.recommend_ios_card)
         show_full_about = not self.first_run
         show_feedback_link = show_full_about and get_ui_language() == UI_LANG_ZH_CN
         self.first_run_lang_row.setVisible(self.first_run)
         self.first_run_intro_label.setVisible(self.first_run)
         self.description_label.setVisible(show_full_about)
-        self.ios_early_bird_label.setVisible(show_full_about and bool(ios_early_bird))
+        self.latest_update_gap.setVisible(show_full_about)
+        self.latest_update_label.setVisible(show_full_about)
         self.mobile_read_link_label.setVisible(show_full_about)
         self.section_divider_label.setVisible(show_full_about)
         self.recommend_heading_label.setVisible(show_full_about)
@@ -1294,6 +1324,8 @@ class PluginAboutDialog(QDialog):
         self.recommend_simple_goal_card.setVisible(show_full_about)
         self.recommend_booktoast_card.setVisible(show_full_about)
         self.recommend_note_label.setVisible(show_full_about)
+        self.also_heading_label.setVisible(show_full_about)
+        self.recommend_ios_card.setVisible(show_full_about)
         self.recommend_site_link_label.setVisible(show_full_about)
         self.feedback_link_label.setVisible(show_feedback_link)
         ok_btn = self.button_box.button(QDialogButtonBox.Ok)
@@ -1326,6 +1358,9 @@ class PluginAboutDialog(QDialog):
 
     def _open_booktoast_plugin(self):
         open_url(QUrl(BOOKTOAST_PLUGIN_URL))
+
+    def _open_ios_app(self):
+        open_url(QUrl(IOS_APP_STORE_URL))
 
     def mark_first_run_complete(self):
         if self.first_run:
@@ -1779,11 +1814,19 @@ class ConversionDialog(Dialog):
         self.store_conversion_info_in_comments_help_row.setVisible(
             self.force_entire_book)
 
-        self.create_zh_script_column_btn = QPushButton()
-        self.create_zh_script_column_btn.setText(_('Create Chinese script column'))
-        self.create_zh_script_column_btn.clicked.connect(
-            self._create_zh_script_column_clicked)
-        advanced_group_box_layout.addWidget(self.create_zh_script_column_btn)
+        self.create_zh_script_column_title = QLabel()
+        advanced_group_box_layout.addWidget(self.create_zh_script_column_title)
+        self.create_zh_script_column_purpose = QLabel()
+        self.create_zh_script_column_purpose.setWordWrap(True)
+        self.create_zh_script_column_purpose.setSizePolicy(
+            QSizePolicy.Expanding, QSizePolicy.Maximum)
+        style_help_label(self.create_zh_script_column_purpose)
+        self.create_zh_script_column_purpose_row = help_text_row(
+            self, self.create_zh_script_column_purpose)
+        self.create_zh_script_column_purpose_row.setSizePolicy(
+            QSizePolicy.Preferred, QSizePolicy.Maximum)
+        advanced_group_box_layout.addWidget(
+            self.create_zh_script_column_purpose_row)
         self.create_zh_script_column_help = QLabel()
         self.create_zh_script_column_help.setWordWrap(True)
         self.create_zh_script_column_help.setSizePolicy(
@@ -1795,8 +1838,15 @@ class ConversionDialog(Dialog):
             QSizePolicy.Preferred, QSizePolicy.Maximum)
         advanced_group_box_layout.addWidget(
             self.create_zh_script_column_help_row)
-        self.create_zh_script_column_btn.setVisible(self.force_entire_book)
+        self.create_zh_script_column_btn = QPushButton()
+        self.create_zh_script_column_btn.setText(_('Create Chinese script column'))
+        self.create_zh_script_column_btn.clicked.connect(
+            self._create_zh_script_column_clicked)
+        advanced_group_box_layout.addWidget(self.create_zh_script_column_btn)
+        self.create_zh_script_column_title.setVisible(self.force_entire_book)
+        self.create_zh_script_column_purpose_row.setVisible(self.force_entire_book)
         self.create_zh_script_column_help_row.setVisible(self.force_entire_book)
+        self.create_zh_script_column_btn.setVisible(self.force_entire_book)
 
         # --- Bilingual annotation ---
         self.bilingual_heading = QLabel(_('Bilingual annotation section'))
@@ -1911,6 +1961,32 @@ class ConversionDialog(Dialog):
             QSizePolicy.Preferred, QSizePolicy.Maximum)
         advanced_group_box_layout.addWidget(self.remove_image_files_help_row)
         self.remove_image_files.toggled.connect(self._on_remove_image_files_toggled)
+
+        self.remove_leading_spaces = QCheckBox(_('Remove leading spaces'))
+        advanced_group_box_layout.addWidget(self.remove_leading_spaces)
+        self.remove_leading_spaces_help = QLabel()
+        self.remove_leading_spaces_help.setWordWrap(True)
+        self.remove_leading_spaces_help.setSizePolicy(
+            QSizePolicy.Expanding, QSizePolicy.Maximum)
+        style_help_label(self.remove_leading_spaces_help)
+        self.remove_leading_spaces_help_row = help_text_row(
+            self, self.remove_leading_spaces_help)
+        self.remove_leading_spaces_help_row.setSizePolicy(
+            QSizePolicy.Preferred, QSizePolicy.Maximum)
+        advanced_group_box_layout.addWidget(self.remove_leading_spaces_help_row)
+
+        self.add_paragraph_gap = QCheckBox(_('Add paragraph gap'))
+        advanced_group_box_layout.addWidget(self.add_paragraph_gap)
+        self.add_paragraph_gap_help = QLabel()
+        self.add_paragraph_gap_help.setWordWrap(True)
+        self.add_paragraph_gap_help.setSizePolicy(
+            QSizePolicy.Expanding, QSizePolicy.Maximum)
+        style_help_label(self.add_paragraph_gap_help)
+        self.add_paragraph_gap_help_row = help_text_row(
+            self, self.add_paragraph_gap_help)
+        self.add_paragraph_gap_help_row.setSizePolicy(
+            QSizePolicy.Preferred, QSizePolicy.Maximum)
+        advanced_group_box_layout.addWidget(self.add_paragraph_gap_help_row)
 
         self._update_advanced_help_and_examples()
 
@@ -2259,40 +2335,163 @@ class ConversionDialog(Dialog):
             self.store_conversion_info_in_comments_help,
             enabled=self.store_conversion_info_in_comments.isChecked())
 
+    def _library_selected_book_ids(self):
+        gui = self.parent
+        view = getattr(gui, 'library_view', None)
+        if view is None:
+            return []
+        try:
+            rows = view.selectionModel().selectedRows()
+        except Exception:
+            return []
+        if not rows:
+            return []
+        model = view.model()
+        book_ids = []
+        for row in rows:
+            try:
+                book_ids.append(model.id(row.row()))
+            except Exception:
+                continue
+        return book_ids
+
+    def _book_title(self, db, book_id):
+        try:
+            title = db.title(book_id, index_is_id=True)
+        except Exception:
+            title = None
+        title = (title or '').strip()
+        return title or str(book_id)
+
+    def _book_format_path(self, db, book_id):
+        try:
+            fmts = (db.formats(book_id, index_is_id=True) or '')
+        except Exception:
+            return None
+        present = [item.strip().upper() for item in fmts.split(',') if item.strip()]
+        for fmt in ('EPUB', 'AZW3'):
+            if fmt in present:
+                try:
+                    return db.format_abspath(book_id, fmt, index_is_id=True)
+                except Exception:
+                    return None
+        return None
+
+    def _script_mark_for_book(self, db, book_id, path):
+        '''Chinese mark for this book, or '' when the script is not clear.'''
+        from calibre_plugins.chinese_text_conversion.library_flow import (
+            languages_from_metadata)
+        from calibre_plugins.chinese_text_conversion.resources.script_detect import (
+            identify_book)
+        kind = identify_book(path)
+        if kind == SCRIPT_SIMPLIFIED:
+            return '简体中文'
+        if kind != SCRIPT_TRADITIONAL:
+            return ''
+        langs = []
+        try:
+            mi = db.get_metadata(book_id, index_is_id=True)
+            langs = languages_from_metadata(mi)
+        except Exception:
+            langs = []
+        blob = ' '.join(
+            str(lang).replace('-', '_').lower() for lang in langs)
+        if 'hk' in blob.split('_') or blob.endswith('_hk') or '_hk' in blob:
+            return '繁體中文_香港'
+        if '_tw' in blob or blob.endswith('_tw'):
+            return '繁體中文_台灣'
+        return '繁体中文'
+
     def _create_zh_script_column_clicked(self):
         from calibre_plugins.chinese_text_conversion.custom_columns import (
-            create_zh_script_column)
+            create_zh_script_column, read_zh_script_tokens,
+            write_zh_script_tokens, zh_script_column_exists)
+        title = _('Create Chinese script column')
         db = getattr(self.parent, 'current_db', None)
         if db is None:
             error_dialog(
-                self,
-                _('Create Chinese script column'),
-                _('Chinese script column no library'),
+                self, title, _('Chinese script column no library'), show=True)
+            return
+        book_ids = self._library_selected_book_ids()
+        if not book_ids:
+            error_dialog(
+                self, title, _('Chinese script mark no selection'), show=True)
+            return
+        if len(book_ids) != 1:
+            titles = '、'.join(
+                self._book_title(db, book_id) for book_id in book_ids[:8])
+            error_dialog(
+                self, title,
+                _('Chinese script mark not one book').format(
+                    count=len(book_ids), titles=titles),
+                show=True)
+            return
+        book_id = book_ids[0]
+        book_title = self._book_title(db, book_id)
+        existing = read_zh_script_tokens(db, book_id)
+        if existing:
+            info_dialog(
+                self, title,
+                _('Chinese script mark already').format(
+                    title=book_title, marks='，'.join(existing)),
+                show=True)
+            return
+        path = self._book_format_path(db, book_id)
+        if not path:
+            error_dialog(
+                self, title,
+                _('Chinese script mark no format').format(title=book_title),
+                show=True)
+            return
+        mark = self._script_mark_for_book(db, book_id, path)
+        if not mark:
+            error_dialog(
+                self, title,
+                _('Chinese script mark unknown script').format(title=book_title),
+                show=True)
+            return
+        column_was_new = not zh_script_column_exists(db)
+        try:
+            create_zh_script_column(db)
+            wrote = write_zh_script_tokens(db, book_id, [mark])
+        except Exception as err:
+            error_dialog(
+                self, title,
+                _('Chinese script mark failed').format(
+                    title=book_title, marks=mark, error=err),
+                show=True)
+            return
+        if not wrote:
+            error_dialog(
+                self, title,
+                _('Chinese script mark failed').format(
+                    title=book_title, marks=mark,
+                    error=_('Chinese script mark not saved')),
                 show=True)
             return
         try:
-            result = create_zh_script_column(db)
-        except Exception as err:
-            error_dialog(
-                self,
-                _('Create Chinese script column'),
-                _('Chinese script column create failed: {}').format(err),
-                show=True)
-            return
-        if result == 'exists':
-            message = _('Chinese script column exists')
-        elif result == 'renamed':
-            from calibre_plugins.chinese_text_conversion.custom_columns import (
-                script_column_heading)
-            message = _('Chinese script column renamed').format(
-                script_column_heading())
-        else:
-            message = _('Chinese script column created')
+            self.parent.library_view.model().refresh_ids([book_id])
+        except Exception:
+            pass
+        message_key = (
+            'Chinese script mark added restart'
+            if column_was_new else 'Chinese script mark added')
         info_dialog(
-            self,
-            _('Create Chinese script column'),
-            message,
+            self, title,
+            _(message_key).format(title=book_title, marks=mark),
             show=True)
+
+    def _update_script_column_availability(self):
+        show = self.force_entire_book
+        self.create_zh_script_column_title.setText(_('Chinese script column title'))
+        self.create_zh_script_column_purpose.setText(_(
+            'Chinese script column purpose'))
+        self.create_zh_script_column_btn.setText(_('Create Chinese script column'))
+        self.create_zh_script_column_btn.setToolTip('')
+        self.create_zh_script_column_title.setVisible(show)
+        self.create_zh_script_column_purpose_row.setVisible(show)
+        self.create_zh_script_column_help_row.setVisible(False)
+        self.create_zh_script_column_btn.setVisible(show)
 
     def _update_advanced_help_and_examples(self):
         self.quotation_marks_help.setText(_('Quotation marks help'))
@@ -2305,10 +2504,7 @@ class ConversionDialog(Dialog):
             'Use conversion date for new book help'))
         self.use_conversion_date.setToolTip('')
         self._update_conversion_info_comments_preview()
-        self.create_zh_script_column_btn.setText(_('Create Chinese script column'))
-        self.create_zh_script_column_help.setText(_(
-            'Create Chinese script column help'))
-        self.create_zh_script_column_btn.setToolTip('')
+        self._update_script_column_availability()
         self.bilingual_annotation_help.setText(_('Bilingual annotation help'))
         self.bilingual_annotation.setToolTip('')
         self.bilingual_mode_label.setText(_('Bilingual original mode'))
@@ -2319,6 +2515,10 @@ class ConversionDialog(Dialog):
         self.remove_embedded_fonts.setToolTip('')
         self.remove_image_files_help.setText(_('Remove image files from book help'))
         self.remove_image_files.setToolTip('')
+        self.remove_leading_spaces_help.setText(_('Remove leading spaces help'))
+        self.remove_leading_spaces.setToolTip('')
+        self.add_paragraph_gap_help.setText(_('Add paragraph gap help'))
+        self.add_paragraph_gap.setToolTip('')
         self._update_quotation_example()
         self._update_suffix_example()
         self._update_bilingual_example()
@@ -2711,7 +2911,6 @@ class ConversionDialog(Dialog):
         self.use_conversion_date.setText(_('Use conversion date for new book'))
         self.store_conversion_info_in_comments.setText(_(
             'Store conversion info in Comments'))
-        self.create_zh_script_column_btn.setText(_('Create Chinese script column'))
         self.bilingual_heading.setText(_('Bilingual annotation section'))
         self.bilingual_annotation.setText(_('Bilingual annotation'))
         self.bilingual_mode_full_button.setText(
@@ -2725,6 +2924,8 @@ class ConversionDialog(Dialog):
         self.lighter_output_heading.setText(_('Lighter output'))
         self.remove_embedded_fonts.setText(_('Remove embedded font files'))
         self.remove_image_files.setText(_('Remove image files from book'))
+        self.remove_leading_spaces.setText(_('Remove leading spaces'))
+        self.add_paragraph_gap.setText(_('Add paragraph gap'))
         self._update_advanced_help_and_examples()
 
         self.book_source_button.setText(_('Entire eBook'))
@@ -2840,6 +3041,8 @@ class ConversionDialog(Dialog):
         self.enable_vision_ocr_enhancement.blockSignals(state)
         self.remove_embedded_fonts.blockSignals(state)
         self.remove_image_files.blockSignals(state)
+        self.remove_leading_spaces.blockSignals(state)
+        self.add_paragraph_gap.blockSignals(state)
 
 
     def set_to_preferences(self):
@@ -2906,6 +3109,10 @@ class ConversionDialog(Dialog):
             self.prefs.get('remove_embedded_fonts', False)))
         self.remove_image_files.setChecked(bool(
             self.prefs.get('remove_image_files', False)))
+        self.remove_leading_spaces.setChecked(bool(
+            self.prefs.get('remove_leading_spaces', False)))
+        self.add_paragraph_gap.setChecked(bool(
+            self.prefs.get('add_paragraph_gap', False)))
         ocr_requested = bool(self.prefs.get('enable_vision_ocr_enhancement', False))
         ocr_supported = is_vision_ocr_supported()
         self._vision_ocr_unsupported_notice_pending = bool(ocr_requested and not ocr_supported)
@@ -3173,6 +3380,9 @@ class ConversionDialog(Dialog):
         self.prefs['remove_embedded_fonts'] = (
             self.remove_embedded_fonts.isChecked())
         self.prefs['remove_image_files'] = self.remove_image_files.isChecked()
+        self.prefs['remove_leading_spaces'] = (
+            self.remove_leading_spaces.isChecked())
+        self.prefs['add_paragraph_gap'] = self.add_paragraph_gap.isChecked()
         self.prefs['enable_vision_ocr_enhancement'] = (
             self.enable_vision_ocr_enhancement.isChecked()
             and is_vision_ocr_supported()
@@ -3238,6 +3448,20 @@ class LibraryConversionStatusDialog(QDialog):
         self.preview = QPlainTextEdit(self)
         self.preview.setReadOnly(True)
         self.preview.setMinimumHeight(400)
+        log_font = self.preview.font()
+        log_font.setFixedPitch(True)
+        log_font.setFamily('Menlo')
+        mono = getattr(log_font, 'Monospace', None)
+        if mono is None:
+            hint = getattr(log_font, 'StyleHint', None)
+            mono = getattr(hint, 'Monospace', None) if hint is not None else None
+        if mono is not None:
+            log_font.setStyleHint(mono)
+        self.preview.setFont(log_font)
+        wrap_mode = getattr(QPlainTextEdit, 'NoWrap', None)
+        if wrap_mode is None:
+            wrap_mode = QPlainTextEdit.LineWrapMode.NoWrap
+        self.preview.setLineWrapMode(wrap_mode)
         layout.addWidget(self.preview, stretch=1)
         self._last_progress_log = None
         self._last_progress_log_key = None
@@ -3340,8 +3564,8 @@ class LibraryConversionStatusDialog(QDialog):
         QApplication.processEvents()
 
     def _hide_while_processing(self):
-        self.log_processing(
-            _('Background conversion is still running. You can reopen this window when processing completes.'))
+        self.log_processing(format_log_note(
+            _('Background conversion is still running. You can reopen this window when processing completes.')))
         self.hide()
 
     def reject(self):

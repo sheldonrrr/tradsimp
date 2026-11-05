@@ -127,8 +127,8 @@ def user_phrases_template():
     return text
 
 _PIN_RE = re.compile(r'commit ([0-9a-f]+) \(([^)]+)\)')
-_FALLBACK_COMMIT = '025f371'
-_FALLBACK_TAG = 'ver.1.4.2'
+_FALLBACK_COMMIT = 'fae2a0a'
+_FALLBACK_TAG = 'ver.1.4.3-dev'
 
 
 def _config_dir():

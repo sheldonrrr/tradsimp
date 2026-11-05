@@ -8,7 +8,7 @@ Convert Simplified and Traditional Chinese ebooks locally with built-in **OpenCC
 
 This repository continues development and maintenance of Hopkins’s [Chinese Text Conversion](https://www.mobileread.com/forums/showthread.php?t=275572) plugin for Calibre.
 
-**Current version: 3.14.1** · Requires Calibre 6.0 or later · Type: **Main library toolbar action**
+**Current version: 3.15.8** · Requires Calibre 6.0 or later · Type: **Main library toolbar action**
 
 ---
 
@@ -73,43 +73,22 @@ Open the toolbar button’s menu and choose **ZhConvert online short-text conver
 
 ## Building from source
 
-From the repository root:
+In Cursor, run `/build`. That runs `bash scripts/package.sh`, reads the version from `__init__.py`, and writes `dist/chinese_text_conversion-{version}.zip` (for example `dist/chinese_text_conversion-3.15.0.zip`). The zip includes `package-version.txt` and excludes dev files (`.cursor`, `__pycache__`, `release/`, README copies, etc.). Install it with:
 
 ```bash
-python3 scripts/build_plugin_zip.py
-# or: python3 setup.py -b
-```
-
-This reads the version from `__init__.py` and writes `dist/chinese_text_conversion-{version}.zip` (for example `dist/chinese_text_conversion-3.6.0.zip`). The zip includes `package-version.txt` and excludes dev files (`.cursor`, `__pycache__`, `release/`, README copies, etc.). Install it with:
-
-```bash
-calibre-customize -a "dist/chinese_text_conversion-3.6.0.zip"
-```
-
-Other useful commands:
-
-```bash
-python3 setup.py          # build zip and print install hint
-python3 setup.py -d       # build, install zip, launch Calibre GUI
-python3 setup.py -s       # install from source directory (no zip), launch GUI
+calibre-customize -a "dist/chinese_text_conversion-3.15.0.zip"
 ```
 
 ---
 
 ## Local development (macOS / fish)
 
-The `scripts/caldbg.fish` helper sets up Calibre on macOS and defines shortcuts for install-and-launch workflows:
+`caldbg-tsc-ag` is the local test command. It adds 1 to the third version number first (`3.15.0` → `3.15.1`), quits the old Calibre process, and waits until that process has exited. Only then does it install from source and open the GUI, so the log shows the new version. Packaging stays on `/build` and does not add 1.
 
 ```fish
 source scripts/caldbg.fish
+caldbg-tsc-ag
 ```
-
-| Command | Description |
-|---------|-------------|
-| `caldbg-tsc` | Install from source, launch GUI |
-| `caldbg-tsc-ag` | Kill old Calibre process, install from source, launch GUI |
-| `caldbg-tsc-p` | Build zip (`python3 setup.py -b`), install zip, launch GUI |
-| `caldbg-tsc-pag` | Same as `caldbg-tsc-p`, but kill old process first |
 
 ---
 

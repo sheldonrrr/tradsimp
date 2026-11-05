@@ -54,7 +54,7 @@ def _finalize_message_catalog():
 # English msgid -> per-language string
 _MESSAGES = {
     'Chinese Conversion': _T('Chinese Conversion', '简繁中文转换', '簡繁中文轉換'),
-    # Plugin catalog metadata (English defaults; mirrors __init__.py for Calibre / MobileRead)
+    # Plugin catalog metadata (English defaults; mirrors __init__.py for calibre / MobileRead)
     'Plugin catalog name': _T(
         'Chinese Conversion',
         'Chinese Conversion · 简繁转换',
@@ -69,9 +69,9 @@ _MESSAGES = {
         'Sheldon（Hopkins1 社区分支维护）',
         'Sheldon（Hopkins1 社群分支維護）'),
     'Plugin catalog released': _T(
-        'Released: 24 Sep, 2026',
-        '发布：2026年9月24日',
-        '發佈：2026年9月24日'),
+        'Released: 4 Nov, 2026',
+        '发布：2026年11月4日',
+        '發佈：2026年11月4日'),
     'Plugin catalog calibre requirement': _T(
         'Requires calibre 6.0.0 or later',
         '需要 calibre 6.0.0 或更高版本',
@@ -461,16 +461,16 @@ _MESSAGES = {
         '替换为目标地区用词',
         '替換為目標地區用詞'),
     'Use target region phrases help': _T(
-        'Chooses which OpenCC phrase dictionary to use: swap regional vocabulary '
-        '(e.g. 软件 → 軟體, 程序 → 程式), not how words are segmented. '
-        'Off ≈ character forms only. Only some input/output pairs support this. '
-        'Different from “smarter word segmentation” below.',
-        '决定用哪套地区词语词典：把说法换成目标地区常用词（如「软件」→「軟體」、「程序」→「程式」），'
-        '不负责怎么分词。不勾选则主要只改字形。仅部分输入/输出组合支持。'
-        '与下方「智能分词后再转换」不是同一回事。',
-        '決定用哪套地區詞語詞典：把說法換成目標地區常用詞（如「软件」→「軟體」、「程序」→「程式」），'
-        '不負責怎麼分詞。不勾選則主要只改字形。僅部分輸入/輸出組合支援。'
-        '與下方「智慧分詞後再轉換」不是同一回事。'),
+        'Still OpenCC, not another library. Unchecked, OpenCC only swaps character shapes, '
+        'so “软件” becomes “軟件”. Checked, OpenCC also uses its regional phrase list '
+        'and replaces the whole word, so toward Taiwan “软件” becomes “軟體” '
+        'and “程序” becomes “程式”.',
+        '仍使用 OpenCC，不另调其他库。不勾选时 OpenCC 只换字形，例如「软件」变成「軟件」。'
+        '勾选后额外启用 OpenCC 的地区用词表，整词换成当地说法，'
+        '例如转到台湾时「软件」变成「軟體」，「程序」变成「程式」。',
+        '仍使用 OpenCC，不另調其他庫。不勾選時 OpenCC 只換字形，例如「软件」變成「軟件」。'
+        '勾選後額外啟用 OpenCC 的地區用詞表，整詞換成當地說法，'
+        '例如轉到臺灣時「软件」變成「軟體」，「程序」變成「程式」。'),
     'Check to allow region specific word replacements if available': _T(
         'Check to allow region specific word replacements if available',
         '勾选以在可用时进行地区惯用词语替换', '勾選以在可用時進行地區慣用詞語替換'),
@@ -549,13 +549,13 @@ _MESSAGES = {
         'MediaWiki zhconv 不可用，已跳过',
         'MediaWiki zhconv 不可用，已跳過'),
     'MediaWiki zhconv: on': _T(
-        'MediaWiki zhconv: on',
-        'MediaWiki zhconv：开',
-        'MediaWiki zhconv：開'),
+        'MediaWiki post-processing: on',
+        'MediaWiki后处理：开',
+        'MediaWiki後處理：開'),
     'MediaWiki zhconv: off': _T(
-        'MediaWiki zhconv: off',
-        'MediaWiki zhconv：关',
-        'MediaWiki zhconv：關'),
+        'MediaWiki post-processing: off',
+        'MediaWiki后处理：关',
+        'MediaWiki後處理：關'),
     'Quotation Marks': _T('Set language symbols', '设置语言符号', '設定語言符號'),
     'Advanced options': _T('Advanced options', '高级选项', '進階選項'),
     'Output and fonts': _T('Output and fonts', '输出与字体', '輸出與字體'),
@@ -757,55 +757,90 @@ _MESSAGES = {
         '电子书版本：{}',
         '電子書版本：{}'),
     'Create Chinese script column': _T(
-        'Create Script column',
-        '创建书写系统列',
-        '建立書寫系統欄'),
-    'Create Chinese script column help': _T(
-        'Creates one library column. The heading follows Calibre’s language: '
-        'Script (English), 书写系统 (Simplified), or 書寫系統 (Traditional). '
-        'Each book gets BCP-47 script (zh-Hans / zh-Hant), a locale '
-        '(zh_CN / zh_TW / zh_HK), and the Chinese label. Restart Calibre after creating it.',
-        '在书库中创建一列。栏名跟随 Calibre 界面语言：英文为 Script，简体为「书写系统」，'
-        '繁体为「書寫系統」。每本书写入 BCP-47 书写系统（zh-Hans / zh-Hant）、'
-        '地区码（zh_CN / zh_TW / zh_HK）和中文标记。创建后请重启 Calibre。',
-        '在書庫中建立一欄。欄名跟隨 Calibre 介面語言：英文為 Script，簡體為「书写系统」，'
-        '繁體為「書寫系統」。每本書寫入 BCP-47 書寫系統（zh-Hans / zh-Hant）、'
-        '地區碼（zh_CN / zh_TW / zh_HK）和中文標記。建立後請重啟 Calibre。'),
+        'Add Simpl/Trad mark',
+        '增加简繁标记',
+        '增加簡繁標記'),
+    'Chinese script column title': _T(
+        'Simpl/Trad marks',
+        '简繁标记',
+        '簡繁標記'),
+    'Chinese script column purpose': _T(
+        'Adds a custom column of Simpl/Trad marks, like book tags, separated by commas. '
+        'It shows up after you restart calibre. A Simplified Chinese book gets the mark 「简体中文」.',
+        '增加简繁标记自定义列，类似书籍标签，逗号分割，重启后生效。'
+        '如简体中文书籍会增加「简体中文」的标记。',
+        '增加簡繁標記自訂欄，類似書籍標籤，逗號分割，重啟後生效。'
+        '如簡體中文書籍會增加「简体中文」的標記。'),
     'Chinese script column name': _T(
-        'Script',
-        '书写系统',
-        '書寫系統'),
+        'Simpl/Trad',
+        '简繁标记',
+        '簡繁標記'),
     'Chinese script column description': _T(
-        'BCP-47 script (zh-Hans / zh-Hant), locale (zh_CN / zh_TW / zh_HK), '
-        'and the matching Chinese label.',
-        'BCP-47 书写系统（zh-Hans / zh-Hant）、地区码（zh_CN / zh_TW / zh_HK）及对应中文标记。',
-        'BCP-47 書寫系統（zh-Hans / zh-Hant）、地區碼（zh_CN / zh_TW / zh_HK）及對應中文標記。'),
+        'Comma-separated Simpl/Trad marks, like tags. A Simplified book is marked 简体中文.',
+        '类似书籍标签，逗号分隔。简体中文书籍会标上「简体中文」。',
+        '類似書籍標籤，逗號分隔。簡體中文書籍會標上「简体中文」。'),
+    'Chinese script mark no selection': _T(
+        'Select one book, then add the Simpl/Trad mark.',
+        '请先选中一本书，再增加简繁标记。',
+        '請先選取一本書，再增加簡繁標記。'),
+    'Chinese script mark not one book': _T(
+        'Add the mark to one book at a time. {count} books are selected: {titles}.',
+        '增加简繁标记一次只能处理一本书。当前选中了 {count} 本：{titles}。',
+        '增加簡繁標記一次只能處理一本書。目前選取了 {count} 本：{titles}。'),
+    'Chinese script mark already': _T(
+        'Already marked: “{title}” already has the Simpl/Trad column: {marks}. They were not added again.',
+        '已有标签：{title}已有自定义列简繁标记：{marks}，无法重复添加。',
+        '已有標籤：{title}已有自訂欄簡繁標記：{marks}，無法重複添加。'),
+    'Chinese script mark added': _T(
+        'Added Simpl/Trad marks to “{title}”: {marks}.',
+        '已为《{title}》增加简繁标记：{marks}。',
+        '已為《{title}》增加簡繁標記：{marks}。'),
+    'Chinese script mark added restart': _T(
+        'Added Simpl/Trad marks to “{title}”: {marks}. Restart calibre to show this column in the library.',
+        '已为《{title}》增加简繁标记：{marks}。重启 calibre 后，这一列会显示在书库中。',
+        '已為《{title}》增加簡繁標記：{marks}。重啟 calibre 後，這一欄會顯示在書庫中。'),
+    'Chinese script mark unknown script': _T(
+        'Could not tell whether “{title}” is Simplified or Traditional, so no mark was added.',
+        '无法判断《{title}》是简体还是繁体，未增加标记。',
+        '無法判斷《{title}》是簡體還是繁體，未增加標記。'),
+    'Chinese script mark no format': _T(
+        '“{title}” has no EPUB or AZW3, so no Simpl/Trad mark was added.',
+        '《{title}》没有 EPUB 或 AZW3，无法增加简繁标记。',
+        '《{title}》沒有 EPUB 或 AZW3，無法增加簡繁標記。'),
+    'Chinese script mark failed': _T(
+        'Could not add Simpl/Trad marks to “{title}” ({marks}): {error}',
+        '无法为《{title}》增加简繁标记（{marks}）：{error}',
+        '無法為《{title}》增加簡繁標記（{marks}）：{error}'),
+    'Chinese script mark not saved': _T(
+        'the mark was not saved',
+        '标记没有写入',
+        '標記沒有寫入'),
     'Chinese script column exists': _T(
         'This library already has the Script column.',
         '当前书库已有书写系统列。',
         '目前書庫已有書寫系統欄。'),
     'Chinese script column created': _T(
-        'Created the Script column. Restart Calibre, then convert again '
+        'Created the Script column. Restart calibre, then convert again '
         'so new books receive the tags.',
-        '已创建书写系统列。请重启 Calibre，然后再转换，新书才会写入标记。',
-        '已建立書寫系統欄。請重啟 Calibre，然後再轉換，新書才會寫入標記。'),
+        '已创建书写系统列。请重启 calibre，然后再转换，新书才会写入标记。',
+        '已建立書寫系統欄。請重啟 calibre，然後再轉換，新書才會寫入標記。'),
     'Chinese script column renamed': _T(
-        'Updated the column heading to “{}”. Restart Calibre if the book list still shows the old name.',
-        '已将栏名更新为「{}」。若书单仍显示旧名称，请重启 Calibre。',
-        '已將欄名更新為「{}」。若書單仍顯示舊名稱，請重啟 Calibre。'),
+        'Updated the column heading to “{}”. Restart calibre if the book list still shows the old name.',
+        '已将栏名更新为「{}」。若书单仍显示旧名称，请重启 calibre。',
+        '已將欄名更新為「{}」。若書單仍顯示舊名稱，請重啟 calibre。'),
     'Chinese script column create failed: {}': _T(
         'Could not create the Script column: {}',
         '无法创建书写系统列：{}',
         '無法建立書寫系統欄：{}'),
     'Chinese script column missing': _T(
-        'No Script column in this library. Create it in the conversion '
-        'dialog, then restart Calibre.',
-        '当前书库没有书写系统列。请在转换对话框中创建，然后重启 Calibre。',
-        '目前書庫沒有書寫系統欄。請在轉換對話框中建立，然後重啟 Calibre。'),
+        'No Simpl/Trad column in this library. Add the mark in the conversion '
+        'dialog, then restart calibre.',
+        '当前书库没有简繁标记列。请在转换对话框中增加简繁标记，然后重启 calibre。',
+        '目前書庫沒有簡繁標記欄。請在轉換對話框中增加簡繁標記，然後重啟 calibre。'),
     'Chinese script column no library': _T(
-        'Open a Calibre library first.',
-        '请先打开一个 Calibre 书库。',
-        '請先開啟一個 Calibre 書庫。'),
+        'Open a calibre library first.',
+        '请先打开一个 calibre 书库。',
+        '請先開啟一個 calibre 書庫。'),
     'Bilingual annotation': _T(
         'Bilingual annotation (show original below)',
         '双语批注（原文显示在下方）',
@@ -897,6 +932,29 @@ _MESSAGES = {
         'Drop illustrations and the cover for a near text-only book that processes faster.',
         '去掉插图与封面等图片，留下偏纯文本；处理更快。',
         '去掉插圖與封面等圖片，留下偏純文字；處理更快。'),
+    'Remove leading spaces': _T(
+        'Remove leading spaces',
+        '移除开头空格',
+        '移除開頭空格'),
+    'Remove leading spaces help': _T(
+        'Drop spaces at the start of a paragraph, including the two Chinese spaces often used as an indent.',
+        '去掉段落开头的空格，包括常用来缩进的两个中文空格。',
+        '去掉段落開頭的空格，包括常用來縮排的兩個中文空格。'),
+    'Add paragraph gap': _T(
+        'Add a small gap between paragraphs',
+        '为段落之间增加小间距',
+        '為段落之間增加小間距'),
+    'Add paragraph gap help': _T(
+        'After the opening spaces are removed, paragraphs can sit too close together. '
+        'When this is on, the current spacing is checked. If the space above or below a paragraph '
+        'is already greater than 0, it is left unchanged, so converting again does not stack another gap. '
+        'Only when there is no gap does it add a common small bottom margin of 0.8em.',
+        '移除段落开头空格后，如果段落之间间距过小，排版会很差。勾选后会检查当前的段落间距：'
+        '上下外边距已经大于 0 就不再改，避免多次转换把间距越加越大；'
+        '只有没有间距时，才加上常见的 0.8em 下边距，保证基本的可读性。',
+        '移除段落開頭空格後，如果段落之間間距過小，排版會很差。勾選後會檢查目前的段落間距：'
+        '上下外邊距已經大於 0 就不再改，避免多次轉換把間距越加越大；'
+        '只有沒有間距時，才加上常見的 0.8em 下邊距，保證基本的可讀性。'),
     'Vision OCR disabled because images removed': _T(
         'OCR needs images, so it is unavailable while “Remove image files” is on.',
         'OCR 需要图片；已勾选「移除书中的图片文件」时不可用。',
@@ -1206,6 +1264,79 @@ _MESSAGES = {
         'Summary',
         '处理汇总',
         '處理彙總'),
+    'Log book heading: {}': _T('“{}”', '《{}》', '《{}》'),
+    'Log label result': _T('Result', '结果', '結果'),
+    'Log label time': _T('Time', '用时', '用時'),
+    'Log label chars': _T('Chars', '字符', '字元'),
+    'Log label replacements': _T('Edits', '替换', '替換'),
+    'Log label steps': _T('Steps', '处理', '處理'),
+    'Log label preview': _T('Peek', '预览', '預覽'),
+    'Log label diagnostics': _T('Notes', '诊断', '診斷'),
+    'Log label segmentation': _T('Words', '分词', '分詞'),
+    'Log label file': _T('File', '文件', '檔案'),
+    'Log label mark': _T('Mark', '标记', '標記'),
+    'Log book outcome created: {}': _T(
+        'New book “{}”', '新书《{}》', '新書《{}》'),
+    'Log book outcome unchanged': _T(
+        'Original unchanged, no new book',
+        '原书未改，未新建',
+        '原書未改，未新建'),
+    'Log book chars line: {} {}': _T(
+        '{:,} read · {:,} converted',
+        '{:,} 已读 · {:,} 已转换',
+        '{:,} 已讀 · {:,} 已轉換'),
+    'Log replacement summary: {} {}': _T(
+        '{:,} hits · {:,} pairs',
+        '{:,} 处 · {:,} 组',
+        '{:,} 處 · {:,} 組'),
+    'Log replacement omitted: {}': _T(
+        '… {} more pairs omitted',
+        '… 其余 {} 组已略',
+        '… 其餘 {} 組已略'),
+    'Log diagnostic omitted: {}': _T(
+        '… {} more notes omitted',
+        '… 其余 {} 条已略',
+        '… 其餘 {} 條已略'),
+    'Log sum new': _T('New', '新书', '新書'),
+    'Log sum unchanged': _T('Kept', '原书未改', '原書未改'),
+    'Log sum failed': _T('Failed', '失败', '失敗'),
+    'Log sum time': _T('Time', '用时', '用時'),
+    'Log sum read': _T('Read', '已读', '已讀'),
+    'Log sum converted': _T('Converted', '已转换', '已轉換'),
+    'Log sum about': _T('About', '约', '約'),
+    'Log wan characters: {}': _T(
+        'about {} × 10,000 characters', '{} 万字', '{} 萬字'),
+    'Log raw characters: {}': _T('{:,} characters', '{:,} 字', '{:,} 字'),
+    'Log under one minute': _T(
+        'in under 1 minute', '用时不到 1 分钟', '用時不到 1 分鐘'),
+    'Log elapsed labeled: {}': _T('in {}', '用时 {}', '用時 {}'),
+    'Log summary rhythm: {} {}': _T('{0}, {1}', '{0}，{1}', '{0}，{1}'),
+    'Log chip images: {}': _T(
+        'images removed {}', '移除图片 {}', '移除圖片 {}'),
+    'Log chip fonts: {}': _T(
+        'embedded fonts {}', '嵌入字体 {}', '內嵌字型 {}'),
+    'Log chip leading spaces: {}': _T(
+        'leading spaces {}', '开头空格 {} 处', '開頭空格 {} 處'),
+    'Log chip gap added': _T('paragraph gap added', '段距已加', '段距已加'),
+    'Log chip gap kept': _T(
+        'paragraph gap already present', '段距未加', '段距未加'),
+    'Log chip bilingual': _T('bilingual', '双语', '雙語'),
+    'Log chip quotation western': _T(
+        'Western quotes', '西式引号', '西式引號'),
+    'Log chip quotation east asian': _T(
+        'East Asian quotes', '东亚引号', '東亞引號'),
+    'Log chip horizontal': _T('horizontal', '横排', '橫排'),
+    'Log chip vertical': _T('vertical', '竖排', '豎排'),
+    'Log chip punctuation': _T('punctuation', '标点', '標點'),
+    'Log chip serif': _T('serif', '宋体', '宋體'),
+    'Log chip sans': _T('sans', '黑体', '黑體'),
+    'Log chip mediawiki': _T(
+        'MediaWiki post-processing', 'MediaWiki后处理', 'MediaWiki後處理'),
+    'Log chip phrases': _T('phrases', '惯用词', '慣用詞'),
+    'Log chip metadata': _T('book info', '书籍信息', '書籍資訊'),
+    'Log chip jieba': _T('segmentation', '分词', '分詞'),
+    'Log chip ocr': _T('image text', '图片识别', '圖片識別'),
+    'Log chip suffix: {}': _T('suffix {}', '后缀 {}', '後綴 {}'),
     'Log book result divider': _T(
         'Results for “{}”',
         '《{}》处理结果',
@@ -1214,6 +1345,94 @@ _MESSAGES = {
         '---- Book info ----',
         '----本书处理信息----',
         '----本書處理資訊----'),
+    '----Log applied steps----': _T(
+        '----Steps applied----',
+        '----本次已处理----',
+        '----本次已處理----'),
+    'Log removed leading spaces: {}': _T(
+        'Removed opening spaces from {} places in the text.',
+        '已移除段落开头空格（{} 处）。',
+        '已移除段落開頭空格（{} 處）。'),
+    'Log leading spaces none': _T(
+        'Checked opening spaces; none needed removing.',
+        '已检查段落开头空格，没有需要移除的空格。',
+        '已檢查段落開頭空格，沒有需要移除的空格。'),
+    'Log paragraph gap added': _T(
+        'Added a 0.8em gap under paragraphs that had no spacing.',
+        '已为没有间距的段落增加 0.8em 下边距。',
+        '已為沒有間距的段落增加 0.8em 下邊距。'),
+    'Log paragraph gap kept': _T(
+        'Checked paragraph spacing. Existing space was already greater than 0, so none was added.',
+        '已检查段落间距：上下外边距已大于 0，未再增加，避免越加越大。',
+        '已檢查段落間距：上下外邊距已大於 0，未再增加，避免越加越大。'),
+    'Log removed embedded fonts: {}': _T(
+        'Removed {} embedded font file(s).',
+        '已移除嵌入字体（{} 个）。',
+        '已移除嵌入字體（{} 個）。'),
+    'Log embedded fonts none': _T(
+        'Checked embedded fonts; none to remove.',
+        '已检查嵌入字体，没有可移除的字体。',
+        '已檢查嵌入字體，沒有可移除的字體。'),
+    'Log removed images: {}': _T(
+        'Removed {} image(s) from the book.',
+        '已移除书中的图片（{} 张）。',
+        '已移除書中的圖片（{} 張）。'),
+    'Log images none': _T(
+        'Checked images; none to remove.',
+        '已检查书中的图片，没有可移除的图片。',
+        '已檢查書中的圖片，沒有可移除的圖片。'),
+    'Log bilingual applied': _T(
+        'Added bilingual lines (converted text with the original below).',
+        '已加入双语对照（转换后的文字下方保留原文）。',
+        '已加入雙語對照（轉換後的文字下方保留原文）。'),
+    'Log quotation western': _T(
+        'Converted quotation marks to Western style.',
+        '已将引号转为西式。',
+        '已將引號轉為西式。'),
+    'Log quotation east asian': _T(
+        'Converted quotation marks to East Asian style.',
+        '已将引号转为东亚式。',
+        '已將引號轉為東亞式。'),
+    'Log orientation horizontal': _T(
+        'Set the text direction to horizontal.',
+        '已将排版改为横排。',
+        '已將排版改為橫排。'),
+    'Log orientation vertical': _T(
+        'Set the text direction to vertical.',
+        '已将排版改为竖排。',
+        '已將排版改為直排。'),
+    'Log punctuation applied': _T(
+        'Adjusted punctuation for the text direction.',
+        '已按文字方向调整标点。',
+        '已按文字方向調整標點。'),
+    'Log cjk font serif': _T(
+        'Unified the Chinese font to a Song / serif style.',
+        '已将中文字体统一为宋体风格。',
+        '已將中文字體統一為宋體風格。'),
+    'Log cjk font sans': _T(
+        'Unified the Chinese font to a Hei / sans style.',
+        '已将中文字体统一为黑体风格。',
+        '已將中文字體統一為黑體風格。'),
+    'Log mediawiki applied': _T(
+        'After OpenCC, ran the local MediaWiki post-processing pass.',
+        '已在 OpenCC 之后做了本机 MediaWiki 后处理。',
+        '已在 OpenCC 之後做了本機 MediaWiki 後處理。'),
+    'Log target phrases applied': _T(
+        'Used regional phrases for the target locale.',
+        '已使用目标地区的惯用词。',
+        '已使用目標地區的慣用詞。'),
+    'Log metadata applied': _T(
+        'Converted the book information (title, authors, and similar fields).',
+        '已转换书籍信息（书名、作者等）。',
+        '已轉換書籍資訊（書名、作者等）。'),
+    'Log jieba applied': _T(
+        'Segmented words before conversion.',
+        '已在转换前做分词。',
+        '已在轉換前做分詞。'),
+    'Log ocr applied': _T(
+        'Read Chinese text inside images and included it in the conversion.',
+        '已识别图片中的中文并参与转换。',
+        '已辨識圖片中的中文並參與轉換。'),
     '----Log conversion stats----': _T(
         '---- Conversion stats ----',
         '----转换统计----',
@@ -1318,6 +1537,17 @@ _MESSAGES = {
         'Conversion info',
         '转换信息',
         '轉換資訊'),
+    'Comments credit': _T(
+        'Converted by 简繁转换',
+        '由「简繁转换」转换',
+        '由「簡繁轉換」轉換'),
+    'Comments label direction': _T('Direction', '方向', '方向'),
+    'Comments label when': _T('When', '时间', '時間'),
+    'Comments label version': _T('Version', '版本', '版本'),
+    'Comments version value: {} {}': _T(
+        '{0} · OpenCC {1}',
+        '{0} · OpenCC {1}',
+        '{0} · OpenCC {1}'),
     'Comments conversion direction: {}': _T(
         'Conversion direction: {}',
         '转换方向：{}',
@@ -1552,7 +1782,7 @@ _MESSAGES = {
         'Chinese Conversion · 简繁转换', 'Chinese Conversion · 简繁转换', 'Chinese Conversion · 簡繁轉換'),
     'No library open': _T('No library open', '未打开书库', '未開啟書庫'),
     'Open a calibre library first.': _T(
-        'Open a calibre library first.', '请先打开 Calibre 书库。', '請先開啟 Calibre 書庫。'),
+        'Open a calibre library first.', '请先打开 calibre 书库。', '請先開啟 calibre 書庫。'),
     'No books selected': _T('No books selected', '未选中书籍', '未選取書籍'),
     'Select one or more books in the library, then run Chinese Conversion.': _T(
         'Select one or more books in the library, then run Chinese Conversion.',
@@ -1599,30 +1829,25 @@ _MESSAGES = {
     'Version {}': _T('Version {}', '版本 {}', '版本 {}'),
     'Version: {}': _T('Version: {}', '版本：{}', '版本：{}'),
     'About latest update': _T(
-        'Latest update ({version}): {note}',
-        '最新更新（{version}）：{note}',
-        '最新更新（{version}）：{note}'),
+        'Latest update ({date}): {note}',
+        '最新更新（{date}）：{note}',
+        '最新更新（{date}）：{note}'),
     'About whats new': _T(
-        'Stronger conversion from vertical layout to horizontal.',
-        '针对竖排转横排的增强。',
-        '針對直排轉橫排的增強。'),
+        'Removes spaces at the start of a paragraph, and updates to the latest OpenCC dictionaries.',
+        '支持移除段落开头空格，更新OpenCC最新字库',
+        '支援移除段落開頭空格，更新OpenCC最新字庫'),
     'Plugin description': _T(
-        'Offline Simplified ↔ Traditional Chinese ebook conversion (OpenCC), plus an optional '
-        'ZhConvert online short-text tool. Ebook conversion adds new books and leaves originals unchanged.',
-        '离线简繁电子书转换（OpenCC），并提供可选的繁化姬在线短文本工具；书库转换新增书籍，不修改原书。',
-        '離線簡繁電子書轉換（OpenCC），並提供可選的繁化姬線上短文字工具；書庫轉換新增書籍，不修改原書。'),
-    'About iOS early bird': _T(
-        'Early-bird iOS reward: This plugin now has an iOS app of the same name '
-        '(<a href="{app_url}">Trad-Simp Chinese Conversion</a>). '
-        'It is currently available outside the China App Store at a one-time price of $17.99. '
-        'Email the author (see the footer at <a href="{site_url}">https://nowtiny.xyz/</a>) to request a code. '
-        'I will reply to the first 10 early-bird users with a one-time free App activation code — first come, first served.',
-        '',
-        '早鳥 iOS 獎勵：此外掛已上線同名的 iOS App'
-        '（<a href="{app_url}">Trad-Simp Chinese Conversion</a>），'
-        '目前在非中國區上線，永久售價 $17.99。'
-        '請直接發郵件到作者信箱（見 <a href="{site_url}">https://nowtiny.xyz/</a> 網頁底部）索取，'
-        '我將回覆前 10 位早鳥使用者，免費贈予一次性的 App 啟動碼，早索取早得。'),
+        'An offline Simplified–Traditional conversion, with no LLM involved. '
+        'Extras include a bilingual view that shows both scripts together, '
+        'removing images, spaces at the start of a paragraph, and embedded fonts, '
+        'and a mode that converts every character. '
+        'The aim is a simple, free, and easy ebook conversion. EPUB currently works best.',
+        '离线无LLM干扰的简繁转换方案：支持多项增强功能如双语模式（同时展示简繁文字），'
+        '移除图片、段落开头空格、内嵌字体，强制转换所有文字模式等多个细节增强。'
+        '力图成为简单、免费、好用的电子书简繁转换方案，目前Epub格式效果最优。',
+        '離線無LLM干擾的簡繁轉換方案：支援多項增強功能如雙語模式（同時展示簡繁文字），'
+        '移除圖片、段落開頭空格、內嵌字型，強制轉換所有文字模式等多個細節增強。'
+        '力圖成為簡單、免費、好用的電子書簡繁轉換方案，目前Epub格式效果最優。'),
     'About MobileRead link': _T(
         '<a href="{url}">MobileRead release thread</a>',
         '<a href="{url}">MobileRead 发布帖</a>',
@@ -1669,21 +1894,21 @@ _MESSAGES = {
         '• Batch convert EPUB/AZW3 in the library; adds new books, originals unchanged\n'
         '• Optional ZhConvert online window for manually entered short text (never reads books)\n'
         '• Library conversion log shows character counts, process time, and OpenCC replacement statistics\n'
-        '• Optional conversion summary stored in book Comments; OpenCC ver.1.4.2 dictionaries; UI: English, Simplified Chinese, Traditional (Taiwan / Hong Kong)',
+        '• Optional conversion summary stored in book Comments; OpenCC ver.1.4.3-dev dictionaries; UI: English, Simplified Chinese, Traditional (Taiwan / Hong Kong)',
         '• 繁体 ↔ 简体，以及繁体地区用词互转（大陆 / 香港 / 台湾）\n'
         '• 香港 ↔ 台湾繁体互转；简繁/繁简流程中支持香港、台湾惯用词语模式\n'
         '• 引号样式、从左到右/从上到下的排版与标点调整\n'
         '• 在书库中批量处理 EPUB / AZW3；生成新书，不修改原书\n'
         '• 可选的繁化姬在线短文本窗口，仅处理手动输入的文字（不读取书籍）\n'
         '• 书库转换日志展示字符数、耗时与 OpenCC 替换统计\n'
-        '• 可选将转换摘要写入书籍简介；OpenCC ver.1.4.2 词库；界面可选 English / 简体中文 / 繁体（台湾）/ 繁体（香港）',
+        '• 可选将转换摘要写入书籍简介；OpenCC ver.1.4.3-dev 词库；界面可选 English / 简体中文 / 繁体（台湾）/ 繁体（香港）',
         '• 繁體 ↔ 簡體，以及繁體地區用詞互轉（大陸 / 香港 / 臺灣）\n'
         '• 香港 ↔ 臺灣繁體互轉；簡繁/繁簡流程中支援香港、臺灣慣用詞語模式\n'
         '• 引號樣式、從左到右/從上到下的排版與標點調整\n'
         '• 在書庫中批次處理 EPUB / AZW3；產生新書，不修改原書\n'
         '• 可選的繁化姬線上短文字視窗，僅處理手動輸入的文字（不讀取書籍）\n'
         '• 書庫轉換日誌展示字元數、耗時與 OpenCC 替換統計\n'
-        '• 可選將轉換摘要寫入書籍簡介；OpenCC ver.1.4.2 詞庫；介面可選 English / 簡體中文 / 繁體（台灣）/ 繁體（香港）'),
+        '• 可選將轉換摘要寫入書籍簡介；OpenCC ver.1.4.3-dev 詞庫；介面可選 English / 簡體中文 / 繁體（台灣）/ 繁體（香港）'),
     'About quick start': _T(
         'About quick start',
         '快速上手',
@@ -1761,54 +1986,51 @@ _MESSAGES = {
         'Markdown（for calibre）',
         'Markdown（for calibre）'),
     'About recommendation Markdown desc': _T(
-        'Calibre plugin · Python · offline\n'
-        'Convert books to Markdown text files and export to a target folder.',
-        'Calibre 插件 · Python · 离线\n'
-        '将图书转换为 Markdown 文本文件并导出到指定目录。',
-        'Calibre 外掛 · Python · 離線\n'
-        '將圖書轉換為 Markdown 文字檔並匯出到指定目錄。',
-        'Calibre 外掛 · Python · 離線\n'
-        '將圖書轉換為 Markdown 文字檔並匯出到指定目錄。'),
+        'Convert books to Markdown text files and export them to a folder.',
+        '把书转成 Markdown 文本并导出到文件夹。',
+        '把書轉成 Markdown 文字並匯出到資料夾。'),
     'About recommendation Ask AI title': _T(
         'Ask AI Plugin (for calibre)',
         'Ask AI Plugin（for calibre）',
         'Ask AI Plugin（for calibre）',
         'Ask AI Plugin（for calibre）'),
     'About recommendation Ask AI desc': _T(
-        'Calibre plugin · Python\n'
         'Ask AI questions while reading and managing ebooks.',
-        'Calibre 插件 · Python\n'
-        '在阅读与管理电子书时进行 AI 问答。',
-        'Calibre 外掛 · Python\n'
-        '在閱讀與管理電子書時進行 AI 問答。',
-        'Calibre 外掛 · Python\n'
-        '在閱讀與管理電子書時進行 AI 問答。'),
+        '在阅读和管理电子书时向 AI 提问。',
+        '在閱讀和管理電子書時向 AI 提問。'),
     'About recommendation Simple Goal title': _T(
         'Simple Goal (for calibre)',
         'Simple Goal（for calibre）',
         'Simple Goal（for calibre）',
         'Simple Goal（for calibre）'),
     'About recommendation Simple Goal desc': _T(
-        'Calibre plugin · Python\n'
-        'Simple reading goal inside calibre: keep a short list of books you are '
-        'reading, see progress, and sync from the viewer.',
-        'Calibre 插件 · Python\n'
-        '在 calibre 内记录简单阅读目标：维护正在阅读的短书单、查看进度，并从阅读器同步。',
-        'Calibre 外掛 · Python\n'
-        '在 calibre 內記錄簡單閱讀目標：維護正在閱讀的短書單、查看進度，並從閱讀器同步。',
-        'Calibre 外掛 · Python\n'
-        '在 calibre 內記錄簡單閱讀目標：維護正在閱讀的短書單、查看進度，並從閱讀器同步。'),
+        'Keep a short list of books you are reading and see progress.',
+        '记下正在读的一小份书单，并查看进度。',
+        '記下正在讀的一小份書單，並查看進度。'),
     'About recommendation Booktoast title': _T(
         'Booktoast (for calibre)',
         'Booktoast（for calibre）',
         'Booktoast（for calibre）'),
     'About recommendation Booktoast desc': _T(
-        'Calibre plugin · Python\n'
-        'When calibre opens, briefly shows a highlight you once marked.',
-        'Calibre 插件 · Python\n'
-        '打开 calibre 时，短暂显示一条你曾经划过的重点。',
-        'Calibre 外掛 · Python\n'
-        '開啟 calibre 時，短暫顯示一則你曾經畫過的重點。'),
+        'When calibre opens, it randomly shows a highlight from your past reading.',
+        '打开 calibre 时随机展示过往的高亮文字。',
+        '打開 calibre 時隨機展示過往的高亮文字。'),
+    'About also from Nowtiny': _T(
+        'Also from Nowtiny',
+        'Nowtiny 的其他工具',
+        'Nowtiny 的其他工具'),
+    'About recommendation iOS title': _T(
+        'Trad&Simp Chinese Conversion (iOS)',
+        'Trad&Simp 简繁转换（iOS）',
+        'Trad&Simp 簡繁轉換（iOS）'),
+    'About recommendation iOS desc': _T(
+        'The iOS version of Chinese conversion. Convert anywhere, not only on a PC.',
+        '简繁转换的iOS版本，可以随时随地转换，不必局限于PC',
+        '簡繁轉換的iOS版本，可以隨時隨地轉換，不必局限於PC'),
+    'About recommendation App Store button': _T(
+        'App Store',
+        'App Store',
+        'App Store'),
     'About recommendation Open button': _T(
         'MobileRead',
         'MobileRead',
@@ -1872,11 +2094,12 @@ def normalize_ui_language(lang_index):
 
 
 def ui_language_combo_items():
+    '''Native names. These stay put when the interface language changes.'''
     return [
-        _('English'),
-        _('Simplified Chinese'),
-        _('Traditional Chinese (Taiwan)'),
-        _('Traditional Chinese (Hong Kong)'),
+        'English',
+        '简体中文',
+        '繁體中文（臺灣）',
+        '繁體中文（香港）',
     ]
 
 
@@ -1890,7 +2113,7 @@ def get_ui_language():
 
 
 def detect_calibre_ui_language():
-    '''Map Calibre GUI language to plugin UI language (EN / zh_CN / zh_TW / zh_HK).'''
+    '''Map calibre GUI language to plugin UI language (EN / zh_CN / zh_TW / zh_HK).'''
     try:
         from calibre.utils.localization import get_lang
         lang = (get_lang() or '').replace('-', '_').lower()

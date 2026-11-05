@@ -8,7 +8,7 @@
 
 本仓库在 Hopkins 的 [Chinese Text Conversion](https://www.mobileread.com/forums/showthread.php?t=275572) 插件基础上继续开发与维护。
 
-**当前版本：3.14.1** · 适用于 Calibre 6.0 及以上 · 类型：**主书库工具栏动作**
+**当前版本：3.15.8** · 适用于 Calibre 6.0 及以上 · 类型：**主书库工具栏动作**
 
 ---
 
@@ -73,42 +73,22 @@ calibre-customize -r "Chinese Conversion · 简繁转换"
 
 ## 从源码构建
 
-在仓库根目录执行：
+在 Cursor 里运行 `/build`。它会执行 `bash scripts/package.sh`，按 `__init__.py` 里的版本号生成 `dist/chinese_text_conversion-{version}.zip`（例如 `dist/chinese_text_conversion-3.15.0.zip`）。安装方式：
 
 ```bash
-python3 setup.py -b
-```
-
-会在 `dist/` 下生成 `chinese_text_conversion-{version}.zip`（例如 `dist/chinese_text_conversion-3.6.0.zip`）。安装方式：
-
-```bash
-calibre-customize -a "dist/chinese_text_conversion-3.6.0.zip"
-```
-
-其他常用命令：
-
-```bash
-python3 setup.py          # 构建 zip 并打印安装提示
-python3 setup.py -d       # 构建、安装 zip、启动 Calibre 图形界面
-python3 setup.py -s       # 从源码目录安装（不打包 zip）并启动图形界面
+calibre-customize -a "dist/chinese_text_conversion-3.15.0.zip"
 ```
 
 ---
 
 ## 本地开发（macOS / fish）
 
-`scripts/caldbg.fish` 可在 macOS 上配置 Calibre 路径，并提供安装与启动的快捷命令：
+本地测试只用 `caldbg-tsc-ag`。它会先把版本号第三段加 1（`3.15.0` → `3.15.1`），结束旧 Calibre 进程并等到该进程退出，再从源码安装并打开图形界面，这样日志里才是增加后的版本。打包用 `/build`，不会加 1。
 
 ```fish
 source scripts/caldbg.fish
+caldbg-tsc-ag
 ```
-
-| 命令 | 说明 |
-|------|------|
-| `caldbg-tsc` | 从源码安装并启动图形界面 |
-| `caldbg-tsc-ag` | 结束旧 Calibre 进程后，从源码安装并启动 |
-| `caldbg-tsc-p` | 打包（`python3 setup.py -b`）、安装 zip、启动图形界面 |
-| `caldbg-tsc-pag` | 同 `caldbg-tsc-p`，但先结束旧进程 |
 
 ---
 

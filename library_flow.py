@@ -244,9 +244,12 @@ def unsupported_language_skip_set_or_cancel(gui, flagged_books):
 
 
 LIBRARY_PREVIEW_MAX_CHARS = 500
-LIBRARY_REPLACEMENT_SAMPLE_LIMIT = 20
+LIBRARY_PREVIEW_ONE_LINE = 40
+LIBRARY_REPLACEMENT_SAMPLE_LIMIT = 5
 LIBRARY_DIAGNOSTIC_SAMPLE_LIMIT = 12
+LIBRARY_LOG_DIAGNOSTIC_SAMPLE_LIMIT = 3
 LIBRARY_JIEBA_SAMPLE_LIMIT = 8
+LIBRARY_LOG_JIEBA_SAMPLE_LIMIT = 3
 OCR_LARGE_IMAGE_COUNT_THRESHOLD = 5
 
 
@@ -287,6 +290,29 @@ def format_replacement_stats_log(converter, max_samples=LIBRARY_REPLACEMENT_SAMP
         lines.append(_('… and {} more unique pairs not shown').format(
             '{:,}'.format(remaining)))
     return '\n'.join(lines)
+
+
+def replacement_log_parts(converter, max_samples=LIBRARY_REPLACEMENT_SAMPLE_LIMIT):
+    '''Short replacement total plus a few example pairs for one book block.'''
+    counts = converter.get_replacement_counts() or {}
+    if not counts:
+        return {
+            'summary': _('Log replacement summary: {} {}').format(0, 0),
+            'samples': [],
+            'omitted': 0,
+        }
+    total = sum(counts.values())
+    unique = len(counts)
+    ranked = sorted(counts.items(), key=lambda kv: (-kv[1], kv[0][0], kv[0][1]))
+    samples = [
+        '{} → {} ×{:,}'.format(old, new, n)
+        for (old, new), n in ranked[:max_samples]
+    ]
+    return {
+        'summary': _('Log replacement summary: {} {}').format(total, unique),
+        'samples': samples,
+        'omitted': unique - len(samples),
+    }
 
 
 def format_conversion_diagnostics_log(
@@ -335,6 +361,46 @@ def format_conversion_diagnostics_log(
     return '\n'.join(lines)
 
 
+def diagnostic_sample_lines(
+        converter, max_samples=LIBRARY_LOG_DIAGNOSTIC_SAMPLE_LIMIT):
+    '''Up to a few suspicious samples. Empty when nothing looks off.'''
+    diagnostics = converter.get_conversion_diagnostics()
+    counts = diagnostics.get('counts') or {}
+    samples = diagnostics.get('samples') or []
+    if not counts:
+        return []
+    displayable = [
+        sample for sample in samples
+        if (sample.get('kind') == 'traditional_input_in_simplified_mode'
+            or (sample.get('source') or '') != (sample.get('target') or ''))
+    ]
+    if len(displayable) > max_samples:
+        shown = displayable[:max(1, max_samples) - 1]
+    else:
+        shown = displayable
+    lines = []
+    for sample in shown:
+        kind = sample.get('kind')
+        source = sample.get('source') or ''
+        target = sample.get('target') or ''
+        context = sample.get('context') or ''
+        if kind == 'traditional_input_in_simplified_mode':
+            lines.append(
+                _('  Mixed input: {} (context: {})').format(source, context).strip())
+        else:
+            lines.append(
+                _('  Ambiguous fallback: {} → {}').format(source, target).strip())
+    remaining = len(displayable) - len(shown)
+    if remaining > 0:
+        lines.append(_('Log diagnostic omitted: {}').format(
+            '{:,}'.format(remaining)))
+    elif not lines:
+        total = sum(counts.values())
+        lines.append(_('Conversion diagnostics: {} suspicious hits').format(
+            '{:,}'.format(total)))
+    return lines
+
+
 def _text_has_cjk(text):
     for ch in text or '':
         if '\u4e00' <= ch <= '\u9fff':
@@ -373,16 +439,16 @@ def _is_jieba_log_markup_token(token):
     return piece.lower().strip('&;') in _JIEBA_LOG_MARKUP_TOKENS
 
 
-def format_jieba_samples_log(converter, max_samples=LIBRARY_JIEBA_SAMPLE_LIMIT):
-    """Human-readable Jieba cut samples: original → tokens → converted tokens."""
+def jieba_sample_lines(converter, max_samples=LIBRARY_LOG_JIEBA_SAMPLE_LIMIT):
+    """Jieba cut samples as plain lines. Empty when none were recorded."""
     samples = list(converter.get_jieba_samples() or [])
     cjk_samples = [
         sample for sample in samples if _text_has_cjk(sample.get('text') or '')]
     samples = cjk_samples or samples
-    if not samples:
-        return _('No Jieba segmentation samples recorded for this book.')
     lines = []
-    for sample in samples[:max_samples]:
+    for sample in samples:
+        if len(lines) >= max_samples:
+            break
         text = _plain_jieba_log_text(sample.get('text') or '')
         segs = sample.get('segments') or []
         conv = sample.get('converted_segments') or []
@@ -395,10 +461,16 @@ def format_jieba_samples_log(converter, max_samples=LIBRARY_JIEBA_SAMPLE_LIMIT):
             continue
         cut = ' / '.join(seg for seg, _converted in kept)
         out = ' / '.join(converted for _seg, converted in kept)
-        lines.append('  {} → {} → {}'.format(text, cut, out))
+        lines.append('{} → {} → {}'.format(text, cut, out))
+    return lines
+
+
+def format_jieba_samples_log(converter, max_samples=LIBRARY_JIEBA_SAMPLE_LIMIT):
+    """Human-readable Jieba cut samples: original → tokens → converted tokens."""
+    lines = jieba_sample_lines(converter, max_samples=max_samples)
     if not lines:
         return _('No Jieba segmentation samples recorded for this book.')
-    return '\n'.join(lines)
+    return '\n'.join('  ' + line for line in lines)
 
 
 def make_conversion_suffix():
@@ -751,6 +823,314 @@ def format_conversion_stats_log(
     return '\n'.join(lines)
 
 
+def format_applied_steps_log(notes):
+    '''Lines for processing steps that ran and were not already a log section.'''
+    notes = notes or {}
+    lines = []
+    leading = notes.get('leading_spaces')
+    if leading is not None:
+        count = int(leading or 0)
+        if count:
+            lines.append(translate('Log removed leading spaces: {}').format(
+                '{:,}'.format(count)))
+        else:
+            lines.append(translate('Log leading spaces none'))
+    gap = notes.get('paragraph_gap') or 'off'
+    if gap == 'added':
+        lines.append(translate('Log paragraph gap added'))
+    elif gap == 'kept':
+        lines.append(translate('Log paragraph gap kept'))
+    fonts = notes.get('fonts_removed')
+    if fonts is not None:
+        count = int(fonts or 0)
+        if count:
+            lines.append(translate('Log removed embedded fonts: {}').format(
+                '{:,}'.format(count)))
+        else:
+            lines.append(translate('Log embedded fonts none'))
+    images = notes.get('images_removed')
+    if images is not None:
+        count = int(images or 0)
+        if count:
+            lines.append(translate('Log removed images: {}').format(
+                '{:,}'.format(count)))
+        else:
+            lines.append(translate('Log images none'))
+    if notes.get('bilingual'):
+        lines.append(translate('Log bilingual applied'))
+    quotation = int(notes.get('quotation') or 0)
+    if quotation == 1:
+        lines.append(translate('Log quotation western'))
+    elif quotation == 2:
+        lines.append(translate('Log quotation east asian'))
+    orientation = int(notes.get('orientation') or 0)
+    if orientation == 1:
+        lines.append(translate('Log orientation horizontal'))
+    elif orientation == 2:
+        lines.append(translate('Log orientation vertical'))
+    if notes.get('punctuation'):
+        lines.append(translate('Log punctuation applied'))
+    cjk_font = notes.get('cjk_font') or ''
+    if cjk_font == 'serif':
+        lines.append(translate('Log cjk font serif'))
+    elif cjk_font == 'sans':
+        lines.append(translate('Log cjk font sans'))
+    if notes.get('mediawiki'):
+        lines.append(translate('Log mediawiki applied'))
+    if notes.get('phrases'):
+        lines.append(translate('Log target phrases applied'))
+    if notes.get('metadata'):
+        lines.append(translate('Log metadata applied'))
+    if notes.get('jieba'):
+        lines.append(translate('Log jieba applied'))
+    if notes.get('ocr'):
+        lines.append(translate('Log ocr applied'))
+    return '\n'.join(lines)
+
+
+def _short_title_suffix(title_suffix, limit=18):
+    text = (title_suffix or '').strip()
+    if len(text) <= limit:
+        return text
+    cut = text[:limit]
+    if '_' in cut[1:]:
+        cut = cut.rsplit('_', 1)[0]
+    return cut.rstrip('_') + '_…'
+
+
+def format_applied_step_chips(notes, title_suffix=''):
+    '''One short line of the steps that actually ran for this book.'''
+    notes = notes or {}
+    chips = []
+    images = notes.get('images_removed')
+    if images:
+        chips.append(translate('Log chip images: {}').format(
+            '{:,}'.format(int(images))))
+    fonts = notes.get('fonts_removed')
+    if fonts:
+        chips.append(translate('Log chip fonts: {}').format(
+            '{:,}'.format(int(fonts))))
+    leading = notes.get('leading_spaces')
+    if leading:
+        chips.append(translate('Log chip leading spaces: {}').format(
+            '{:,}'.format(int(leading))))
+    gap = notes.get('paragraph_gap') or 'off'
+    if gap == 'added':
+        chips.append(translate('Log chip gap added'))
+    elif gap == 'kept':
+        chips.append(translate('Log chip gap kept'))
+    if notes.get('bilingual'):
+        chips.append(translate('Log chip bilingual'))
+    quotation = int(notes.get('quotation') or 0)
+    if quotation == 1:
+        chips.append(translate('Log chip quotation western'))
+    elif quotation == 2:
+        chips.append(translate('Log chip quotation east asian'))
+    orientation = int(notes.get('orientation') or 0)
+    if orientation == 1:
+        chips.append(translate('Log chip horizontal'))
+    elif orientation == 2:
+        chips.append(translate('Log chip vertical'))
+    if notes.get('punctuation'):
+        chips.append(translate('Log chip punctuation'))
+    cjk_font = notes.get('cjk_font') or ''
+    if cjk_font == 'serif':
+        chips.append(translate('Log chip serif'))
+    elif cjk_font == 'sans':
+        chips.append(translate('Log chip sans'))
+    if notes.get('mediawiki'):
+        chips.append(translate('Log chip mediawiki'))
+    if notes.get('phrases'):
+        chips.append(translate('Log chip phrases'))
+    if notes.get('metadata'):
+        chips.append(translate('Log chip metadata'))
+    if notes.get('jieba'):
+        chips.append(translate('Log chip jieba'))
+    if notes.get('ocr'):
+        chips.append(translate('Log chip ocr'))
+    short_suffix = _short_title_suffix(title_suffix)
+    if short_suffix:
+        chips.append(translate('Log chip suffix: {}').format(short_suffix))
+    return ' · '.join(chips)
+
+
+# One grid for the whole conversion log.
+# Rules start at column 0. Prose is inset by two spaces.
+# Data rows share a label cell, then one fullwidth bar, then the value.
+LOG_RULE_WIDTH = 64
+LOG_INDENT = '  '
+LOG_LABEL_EM = 4
+LOG_LABEL_ASCII = 10
+LOG_BAR = '｜'
+LOG_GUTTER_WIDE = '\u3000'
+LOG_GUTTER_NARROW = '  '
+
+
+def _display_width(text):
+    width = 0
+    for ch in text or '':
+        width += 2 if ord(ch) > 0x2E80 else 1
+    return width
+
+
+def _text_is_wide(text):
+    return any(ord(ch) > 0x2E80 for ch in (text or ''))
+
+
+def log_rule(char='='):
+    return char * LOG_RULE_WIDTH
+
+
+def format_log_rule(char='='):
+    return log_rule(char)
+
+
+def format_log_note(text):
+    '''Prose line on the shared left margin.'''
+    return LOG_INDENT + (text or '')
+
+
+def _label_cell(label, wide):
+    label = label or ''
+    if wide:
+        cells = (_display_width(label) + 1) // 2
+        pad = LOG_LABEL_EM - cells
+        if pad < 0:
+            pad = 0
+        return label + (LOG_GUTTER_WIDE * pad)
+    pad = LOG_LABEL_ASCII - len(label)
+    if pad < 1:
+        pad = 1
+    return label + (' ' * pad)
+
+
+def _blank_label_cell(wide):
+    if wide:
+        return LOG_GUTTER_WIDE * LOG_LABEL_EM
+    return ' ' * LOG_LABEL_ASCII
+
+
+def _log_field_line(label, value, wide):
+    gutter = LOG_GUTTER_WIDE if wide else LOG_GUTTER_NARROW
+    return '{}{}{}{}{}'.format(
+        LOG_INDENT, _label_cell(label, wide), LOG_BAR, gutter, value)
+
+
+def _log_continue_line(value, wide):
+    gutter = LOG_GUTTER_WIDE if wide else LOG_GUTTER_NARROW
+    return '{}{}{}{}{}'.format(
+        LOG_INDENT, _blank_label_cell(wide), LOG_BAR, gutter, value)
+
+
+def _emit_log_rows(rows):
+    '''rows: (label, value, extra lines). One column for the whole block.'''
+    wide = any(_text_is_wide(label) for label, _value, _extra in rows)
+    lines = []
+    for label, value, extra in rows:
+        lines.append(_log_field_line(label, value, wide))
+        lines.extend(_log_continue_line(item, wide) for item in extra)
+    return lines
+
+
+def format_book_log_block(
+        source_title, outcome, elapsed_seconds=0,
+        chars_processed=0, chars_converted=0,
+        replacement_parts=None, step_chips='',
+        preview_line='', diagnostic_lines=None,
+        jieba_lines=None, filename='', note=''):
+    '''One compact block for a converted or unchanged book.'''
+    parts = replacement_parts or {}
+    summary = parts.get('summary')
+    if not summary:
+        summary = _('Log replacement summary: {} {}').format(0, 0)
+    samples = list(parts.get('samples') or [])
+    omitted = int(parts.get('omitted') or 0)
+    if omitted:
+        samples = samples + [
+            _('Log replacement omitted: {}').format('{:,}'.format(omitted))]
+    diagnostic_lines = [line for line in (diagnostic_lines or []) if line]
+    jieba_lines = [line for line in (jieba_lines or []) if line]
+    rows = [
+        (_('Log label result'), outcome, []),
+        (_('Log label time'), format_elapsed_duration(elapsed_seconds), []),
+        (
+            _('Log label chars'),
+            _('Log book chars line: {} {}').format(
+                int(chars_processed or 0), int(chars_converted or 0)),
+            [],
+        ),
+        (_('Log label replacements'), summary, samples),
+    ]
+    chips = [
+        part.strip() for part in (step_chips or '').split(' · ') if part.strip()]
+    if chips:
+        rows.append((_('Log label steps'), chips[0], chips[1:]))
+    if preview_line:
+        rows.append((_('Log label preview'), preview_line, []))
+    if diagnostic_lines:
+        rows.append((
+            _('Log label diagnostics'),
+            diagnostic_lines[0],
+            diagnostic_lines[1:],
+        ))
+    if jieba_lines:
+        rows.append((
+            _('Log label segmentation'),
+            jieba_lines[0],
+            jieba_lines[1:],
+        ))
+    if filename:
+        rows.append((_('Log label file'), filename, []))
+    if note:
+        rows.append((_('Log label mark'), note, []))
+    lines = [
+        log_rule('-'),
+        format_log_note(_('Log book heading: {}').format(source_title)),
+    ]
+    lines.extend(_emit_log_rows(rows))
+    return '\n'.join(lines)
+
+
+def format_volume_phrase(chars, elapsed_seconds):
+    '''Friendly size plus duration for the closing summary line.'''
+    n = int(chars or 0)
+    if n >= 10000:
+        wan = int((n + 5000) // 10000) or 1
+        amount = _('Log wan characters: {}').format(wan)
+    else:
+        amount = _('Log raw characters: {}').format(n)
+    total = max(0, int(round(float(elapsed_seconds or 0))))
+    if total < 60:
+        duration = _('Log under one minute')
+    else:
+        duration = _('Log elapsed labeled: {}').format(
+            format_elapsed_duration(elapsed_seconds))
+    return _('Log summary rhythm: {} {}').format(amount, duration)
+
+
+def format_batch_summary_log(
+        created, unchanged, failed, elapsed_seconds,
+        chars_read, chars_converted):
+    '''Aligned totals for the last phase of a library conversion.'''
+    created = list(created or [])
+    unchanged = list(unchanged or [])
+    failed = list(failed or [])
+    new_names = list(created) if len(created) <= 8 else []
+    fail_names = [title for title, _tb in failed]
+    rows = [
+        (_('Log sum new'), str(len(created)), new_names),
+        (_('Log sum unchanged'), str(len(unchanged)), []),
+        (_('Log sum failed'), str(len(failed)), fail_names),
+        (_('Log sum time'), format_elapsed_duration(elapsed_seconds), []),
+        (_('Log sum read'), _('Log raw characters: {}').format(
+            int(chars_read or 0)), []),
+        (_('Log sum converted'), _('Log raw characters: {}').format(
+            int(chars_converted or 0)), []),
+        (_('Log sum about'), format_volume_phrase(chars_read, elapsed_seconds), []),
+    ]
+    return '\n'.join(_emit_log_rows(rows))
+
+
 def comments_template_language(conversion_type, output_locale=0):
     '''Catalog language for Comments templates written into the new book.
 
@@ -799,72 +1179,86 @@ def format_conversion_direction_label(
     return '{} → {}'.format(src, dst)
 
 
+def _comments_direction_text(
+        conversion_type, input_locale, output_locale, lang):
+    '''Locale-to-locale direction, without repeating the script family.'''
+    try:
+        conversion_type = int(conversion_type or 0)
+    except (TypeError, ValueError):
+        conversion_type = 0
+    if conversion_type == 0:
+        return translate('No Change', lang)
+    names = {
+        0: translate('Mainland', lang),
+        1: translate('Hong Kong', lang),
+        2: translate('Taiwan', lang),
+        3: translate('Japanese Kanji', lang),
+    }
+    try:
+        src = names.get(int(input_locale or 0), '')
+        dst = names.get(int(output_locale or 0), '')
+    except (TypeError, ValueError):
+        src = dst = ''
+    if src and dst:
+        return '{} → {}'.format(src, dst)
+    return format_conversion_direction_label(
+        conversion_type, input_locale, output_locale, lang=lang)
+
+
+def _comments_version_value(lang):
+    from calibre_plugins.chinese_text_conversion.resources.user_dicts import (
+        bundled_opencc_pin)
+    _commit, tag = bundled_opencc_pin()
+    return translate('Comments version value: {} {}', lang).format(
+        PLUGIN_VERSION, tag)
+
+
 def format_conversion_info_comment_lines(stats, lang=None):
-    '''Compact conversion-info lines for Comments / 简介.'''
+    '''Short aligned conversion facts for Comments / 简介.'''
     stats = stats or {}
     conversion_type = stats.get('conversion_type', 0)
     input_locale = stats.get('input_locale', 0)
     output_locale = stats.get('output_locale', 0)
     if lang is None:
         lang = comments_template_language(conversion_type, output_locale)
-    lines = [
-        translate('Comments conversion info header', lang),
-    ]
-    lines.extend(format_conversion_version_lines(lang=lang))
-    lines.extend([
-        translate('Conversion stats total characters: {}', lang).format(
-            '{:,}'.format(int(stats.get('chars_processed', 0) or 0))),
-        translate('Conversion stats converted characters: {}', lang).format(
-            '{:,}'.format(int(stats.get('chars_converted', 0) or 0))),
-        translate('Conversion stats replacement hits: {}', lang).format(
-            '{:,}'.format(int(stats.get('replacement_hits', 0) or 0))),
-        translate('Conversion stats process time: {}', lang).format(
-            format_elapsed_duration(stats.get('elapsed_seconds', 0))),
-    ])
-    suffix_tag = stats.get('suffix_tag')
     generated_at = stats.get('generated_at')
-    if suffix_tag:
-        lines.append(translate('Log conversion id: {}', lang).format(suffix_tag))
     if generated_at is not None:
         try:
-            stamp = generated_at.strftime('%Y-%m-%d %H:%M:%S')
+            stamp = generated_at.strftime('%Y-%m-%d %H:%M')
         except Exception:
             stamp = str(generated_at)
-        lines.append(translate('Log generated at (local time): {}', lang).format(
-            stamp))
-    direction = stats.get('direction_label')
-    if not direction and conversion_type:
-        direction = format_conversion_direction_label(
-            conversion_type, input_locale, output_locale, lang=lang)
-    if direction:
-        lines.append(translate('Comments conversion direction: {}', lang).format(
-            direction))
-    script_tokens = [
-        str(token).strip()
-        for token in (stats.get('script_tokens') or [])
-        if str(token).strip()
+    else:
+        stamp = ''
+    rows = [
+        (
+            translate('Comments label direction', lang),
+            _comments_direction_text(
+                conversion_type, input_locale, output_locale, lang),
+            [],
+        ),
     ]
-    if script_tokens:
-        lines.append(translate('Comments script tags: {}', lang).format(
-            ', '.join(script_tokens)))
-    if 'image_count' in stats:
-        lines.append(translate('Comments image count: {}', lang).format(
-            '{:,}'.format(int(stats.get('image_count', 0) or 0))))
-    if 'embedded_fonts' in stats:
-        fonts = [
-            str(name).strip()
-            for name in (stats.get('embedded_fonts') or [])
-            if str(name).strip()
-        ]
-        font_text = ', '.join(fonts) if fonts else translate(
-            'Comments embedded fonts none', lang)
-        lines.append(translate('Comments embedded fonts: {}', lang).format(
-            font_text))
-    ebook_version = str(stats.get('ebook_version') or '').strip()
-    if ebook_version:
-        lines.append(translate('Comments ebook version: {}', lang).format(
-            ebook_version))
-    return lines
+    if stamp:
+        rows.append((translate('Comments label when', lang), stamp, []))
+    rows.extend([
+        (
+            translate('Log label chars', lang),
+            translate('Log book chars line: {} {}', lang).format(
+                int(stats.get('chars_processed', 0) or 0),
+                int(stats.get('chars_converted', 0) or 0)),
+            [],
+        ),
+        (
+            translate('Log label time', lang),
+            format_elapsed_duration(stats.get('elapsed_seconds', 0)),
+            [],
+        ),
+        (
+            translate('Comments label version', lang),
+            _comments_version_value(lang),
+            [],
+        ),
+    ])
+    return _emit_log_rows(rows)
 
 
 def preview_conversion_info_comment_text(
@@ -893,7 +1287,8 @@ def preview_conversion_info_comment_text(
         'embedded_fonts': ['SourceHanSerif.otf'],
         'ebook_version': '3.0',
     }
-    return '\n'.join(format_conversion_info_comment_lines(stats, lang=lang))
+    return build_library_conversion_comments_note(
+        stats=stats, store_info=True, lang=lang)
 
 
 def build_library_conversion_comments_note(stats=None, store_info=False, lang=None):
@@ -904,11 +1299,8 @@ def build_library_conversion_comments_note(stats=None, store_info=False, lang=No
             stats.get('conversion_type', 0),
             stats.get('output_locale', 0))
     lines = [
-        translate(
-            'Converted by Chinese Conversion · 简繁转换(for calibre) plugin',
-            lang),
+        translate('Comments credit', lang),
         PLUGIN_RELEASE_THREAD_URL,
-        translate('Plugin comments tagline', lang),
     ]
     if store_info and stats:
         lines.append('')
@@ -934,6 +1326,10 @@ _PLUGIN_COMMENT_MARKERS = (
     'Created as a new library book by Chinese Conversion',
     'Converted by the “Chinese Conversion',
     'Converted by Chinese Conversion',
+    'Converted by 简繁转换',
+    '由「简繁转换」转换',
+    '由「簡繁轉換」轉換',
+    '· OpenCC ',
     '完全离线，不调用大语言模型',
     '完全離線，不呼叫大型語言模型',
     'Fully offline — no large language models',
@@ -1054,8 +1450,11 @@ def format_numbered_log_marker(marker, step, total):
 
 
 def format_log_phase_header(step, total, title):
-    '''Top-level phase divider, e.g. —— (1/3) Preparation ——.'''
-    return _('Log phase header').format(int(step), int(total), title)
+    '''Open a phase: a rule, then the phase title on the shared margin.'''
+    return '\n'.join([
+        log_rule('='),
+        format_log_note('({}/{})  {}'.format(int(step), int(total), title)),
+    ])
 
 
 def log_phase_header(status_dlg, step, total, title, blank_after=True):
@@ -1257,6 +1656,36 @@ def text_preview_from_changes(container, changed_files, max_chars=LIBRARY_PREVIE
     return _('No text excerpt available.')
 
 
+def preview_one_line(
+        container, changed_files, max_chars=LIBRARY_PREVIEW_ONE_LINE):
+    '''One short line from the first changed content file.'''
+    html_names = sorted(
+        n for n in (changed_files or [])
+        if n.lower().endswith(('.html', '.htm', '.xhtml'))
+    )
+    preferred = [n for n in html_names if not _is_preview_nav_or_toc(n)]
+    for name in (preferred or html_names):
+        try:
+            raw = container.raw_data(name)
+            if isinstance(raw, bytes):
+                raw = raw.decode('utf-8', errors='replace')
+        except Exception:
+            continue
+        source = raw
+        body_match = re.search(
+            r'<body\b[^>]*>(.*?)</body>', source,
+            flags=re.IGNORECASE | re.DOTALL)
+        if body_match:
+            source = body_match.group(1)
+        text = re.sub(r'\s+', ' ', _html_to_preview_text(source)).strip()
+        if not text:
+            continue
+        if len(text) > max_chars:
+            text = text[:max_chars].rstrip() + '…'
+        return text
+    return ''
+
+
 def ocr_preview_from_samples(ocr_samples, ocr_enabled):
     if not ocr_enabled:
         return _('OCR disabled preview')
@@ -1306,7 +1735,7 @@ def _short_preview_text(text, max_chars=120):
 def convert_book_to_temp_copy(src_path, fmt, criteria, converter, parser, progress_callback=None):
     '''
     Copy format to a temp file, convert in place, and return
-    (tmpdir, temp_path, changed_files, ocr_samples, ocr_stats).
+    (tmpdir, temp_path, changed_files, ocr_samples, ocr_stats, layout_notes).
     Caller must shutil.rmtree(tmpdir) when done.
     '''
     converter.clear_replacement_counts()
@@ -1325,4 +1754,5 @@ def convert_book_to_temp_copy(src_path, fmt, criteria, converter, parser, progre
     ocr_stats = consume_last_ocr_summary_stats()
     if changed_files:
         container.commit()
-    return tmpdir, temp_path, changed_files or [], ocr_samples, ocr_stats
+    layout_notes = getattr(parser, 'layout_notes', None) or {}
+    return tmpdir, temp_path, changed_files or [], ocr_samples, ocr_stats, layout_notes

@@ -12,8 +12,8 @@ import shutil
 import subprocess
 import sys
 
-OPENCC_COMMIT = '025f371'
-OPENCC_TAG = 'ver.1.4.2'
+OPENCC_COMMIT = 'fae2a0a'
+OPENCC_TAG = 'ver.1.4.3-dev'
 
 PLUGIN_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DICT_DIR = os.path.join(PLUGIN_ROOT, 'resources', 'opencc_python', 'dictionary')
