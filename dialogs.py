@@ -8,7 +8,7 @@ try:
     from qt.core import (Qt, QUrl, QEvent, QVBoxLayout, QLabel, QComboBox, QApplication, QSizePolicy,
                   QGroupBox, QButtonGroup, QRadioButton, QDialogButtonBox, QHBoxLayout,
                   QProgressDialog, QSize, QDialog, QCheckBox, QSpinBox, QScrollArea, QWidget,
-                  QPushButton, QPlainTextEdit, QProgressBar, QObject, QThread, pyqtSignal,
+                  QPushButton, QPlainTextEdit, QProgressBar, QObject, QThread, pyqtSignal, pyqtSlot,
                   QListWidget, QListWidgetItem, QAbstractItemView, QTableWidget,
                   QTableWidgetItem, QLineEdit, QCompleter, QHeaderView, QStringListModel)
 except ImportError:
@@ -18,7 +18,7 @@ except ImportError:
                           QPushButton, QPlainTextEdit, QProgressBar, QListWidget, QListWidgetItem,
                           QAbstractItemView, QTableWidget, QTableWidgetItem, QLineEdit,
                           QCompleter, QHeaderView)
-    from PyQt5.QtCore import QUrl, QEvent, QObject, QThread, pyqtSignal, QStringListModel
+    from PyQt5.QtCore import QUrl, QEvent, QObject, QThread, pyqtSignal, pyqtSlot, QStringListModel
 
 from calibre.utils.config import config_dir
 
@@ -100,6 +100,8 @@ NOWTINY_PLUGIN_SIMPLE_GOAL_URL = (
     'https://www.mobileread.com/forums/showthread.php?p=4602877')
 BOOKTOAST_PLUGIN_URL = (
     'https://www.mobileread.com/forums/showthread.php?p=4610192#post4610192')
+NO_UPDATES_PLUGIN_URL = (
+    'https://www.mobileread.com/forums/showthread.php?t=376315')
 XIAOHONGSHU_FEEDBACK_URL = 'http://xhslink.com/o/hdgQctdOte'
 
 # Cached OpenCC character markers for 简/繁 detection in symbol examples.
@@ -1109,7 +1111,9 @@ class PluginAboutDialog(QDialog):
         self.section_divider_label.setAlignment(Qt.AlignLeft)
         content_layout.addWidget(self.section_divider_label)
 
-        feat_font = self.title_label.font()
+        # Card and section titles stay at the dialog's body size. The About
+        # name above is larger; copying that font made these titles oversized.
+        feat_font = self.font()
         feat_font.setBold(True)
 
         self.recommend_heading_label = QLabel()
@@ -1205,6 +1209,28 @@ class PluginAboutDialog(QDialog):
             self.recommend_booktoast_btn, 0, Qt.AlignRight | Qt.AlignVCenter)
         content_layout.addWidget(self.recommend_booktoast_card)
 
+        self.recommend_no_updates_card = QWidget()
+        style_recommend_card(self.recommend_no_updates_card)
+        no_updates_layout = QHBoxLayout(self.recommend_no_updates_card)
+        no_updates_layout.setContentsMargins(12, 10, 12, 10)
+        no_updates_layout.setSpacing(12)
+        no_updates_text_layout = QVBoxLayout()
+        no_updates_text_layout.setContentsMargins(0, 0, 0, 0)
+        no_updates_text_layout.setSpacing(2)
+        self.recommend_no_updates_title = QLabel()
+        self.recommend_no_updates_title.setFont(feat_font)
+        no_updates_text_layout.addWidget(self.recommend_no_updates_title)
+        self.recommend_no_updates_desc = QLabel()
+        self.recommend_no_updates_desc.setWordWrap(True)
+        no_updates_text_layout.addWidget(self.recommend_no_updates_desc)
+        no_updates_layout.addLayout(no_updates_text_layout, 1)
+        self.recommend_no_updates_btn = QPushButton()
+        self.recommend_no_updates_btn.setCursor(Qt.PointingHandCursor)
+        self.recommend_no_updates_btn.clicked.connect(self._open_no_updates_plugin)
+        no_updates_layout.addWidget(
+            self.recommend_no_updates_btn, 0, Qt.AlignRight | Qt.AlignVCenter)
+        content_layout.addWidget(self.recommend_no_updates_card)
+
         self.recommend_note_label = QLabel()
         self.recommend_note_label.setWordWrap(True)
         content_layout.addWidget(self.recommend_note_label)
@@ -1295,6 +1321,12 @@ class PluginAboutDialog(QDialog):
             'About recommendation Booktoast desc'))
         self.recommend_booktoast_btn.setText(_(
             'About recommendation Open button'))
+        self.recommend_no_updates_title.setText(_(
+            'About recommendation No Updates title'))
+        self.recommend_no_updates_desc.setText(_(
+            'About recommendation No Updates desc'))
+        self.recommend_no_updates_btn.setText(_(
+            'About recommendation Open button'))
         self.recommend_note_label.setText(_('About MobileRead note'))
         self.also_heading_label.setText(_('About also from Nowtiny'))
         self.recommend_ios_title.setText(_('About recommendation iOS title'))
@@ -1308,6 +1340,7 @@ class PluginAboutDialog(QDialog):
         style_recommend_card(self.recommend_askai_card)
         style_recommend_card(self.recommend_simple_goal_card)
         style_recommend_card(self.recommend_booktoast_card)
+        style_recommend_card(self.recommend_no_updates_card)
         style_recommend_card(self.recommend_ios_card)
         show_full_about = not self.first_run
         show_feedback_link = show_full_about and get_ui_language() == UI_LANG_ZH_CN
@@ -1323,6 +1356,7 @@ class PluginAboutDialog(QDialog):
         self.recommend_askai_card.setVisible(show_full_about)
         self.recommend_simple_goal_card.setVisible(show_full_about)
         self.recommend_booktoast_card.setVisible(show_full_about)
+        self.recommend_no_updates_card.setVisible(show_full_about)
         self.recommend_note_label.setVisible(show_full_about)
         self.also_heading_label.setVisible(show_full_about)
         self.recommend_ios_card.setVisible(show_full_about)
@@ -1358,6 +1392,9 @@ class PluginAboutDialog(QDialog):
 
     def _open_booktoast_plugin(self):
         open_url(QUrl(BOOKTOAST_PLUGIN_URL))
+
+    def _open_no_updates_plugin(self):
+        open_url(QUrl(NO_UPDATES_PLUGIN_URL))
 
     def _open_ios_app(self):
         open_url(QUrl(IOS_APP_STORE_URL))
@@ -3526,6 +3563,7 @@ class LibraryConversionStatusDialog(QDialog):
             if not self.status_label.text():
                 self._set_status_message(_('Preparing background conversion…'))
 
+    @pyqtSlot(int, int, object)
     def set_progress(self, current, total, message):
         total = max(int(total or 0), 1)
         current = max(0, min(int(current or 0), total))
@@ -3561,7 +3599,6 @@ class LibraryConversionStatusDialog(QDialog):
             self.preview.appendPlainText(text)
             self.preview.verticalScrollBar().setValue(
                 self.preview.verticalScrollBar().maximum())
-        QApplication.processEvents()
 
     def _hide_while_processing(self):
         self.log_processing(format_log_note(

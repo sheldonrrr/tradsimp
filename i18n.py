@@ -69,9 +69,9 @@ _MESSAGES = {
         'Sheldon（Hopkins1 社区分支维护）',
         'Sheldon（Hopkins1 社群分支維護）'),
     'Plugin catalog released': _T(
-        'Released: 4 Nov, 2026',
-        '发布：2026年11月4日',
-        '發佈：2026年11月4日'),
+        'Released: 17 Nov, 2026',
+        '发布：2026年11月17日',
+        '發佈：2026年11月17日'),
     'Plugin catalog calibre requirement': _T(
         'Requires calibre 6.0.0 or later',
         '需要 calibre 6.0.0 或更高版本',
@@ -1833,9 +1833,9 @@ _MESSAGES = {
         '最新更新（{date}）：{note}',
         '最新更新（{date}）：{note}'),
     'About whats new': _T(
-        'Removes spaces at the start of a paragraph, and updates to the latest OpenCC dictionaries.',
-        '支持移除段落开头空格，更新OpenCC最新字库',
-        '支援移除段落開頭空格，更新OpenCC最新字庫'),
+        'Recognizes cht/chs language tags, and fixes crashes during conversion in some cases.',
+        '增加 cht/chs 语言标签的识别，修复转换时个人情况的崩溃问题。',
+        '增加 cht/chs 語言標籤的識別，修復轉換時個人情況的崩潰問題。'),
     'Plugin description': _T(
         'An offline Simplified–Traditional conversion, with no LLM involved. '
         'Extras include a bilingual view that shows both scripts together, '
@@ -2004,9 +2004,9 @@ _MESSAGES = {
         'Simple Goal（for calibre）',
         'Simple Goal（for calibre）'),
     'About recommendation Simple Goal desc': _T(
-        'Keep a short list of books you are reading and see progress.',
-        '记下正在读的一小份书单，并查看进度。',
-        '記下正在讀的一小份書單，並查看進度。'),
+        'Keep a short list of books you are reading. Mark them complete or sync progress, and see the overall total.',
+        '记下正在读的一小份书单，手动标为读完或自动同步进度，并统计总进度。',
+        '記下正在讀的一小份書單，手動標為讀完或自動同步進度，並統計總進度。'),
     'About recommendation Booktoast title': _T(
         'Booktoast (for calibre)',
         'Booktoast（for calibre）',
@@ -2015,6 +2015,14 @@ _MESSAGES = {
         'When calibre opens, it randomly shows a highlight from your past reading.',
         '打开 calibre 时随机展示过往的高亮文字。',
         '打開 calibre 時隨機展示過往的高亮文字。'),
+    'About recommendation No Updates title': _T(
+        'No Updates (for calibre)',
+        'No Updates（for calibre）',
+        'No Updates（for calibre）'),
+    'About recommendation No Updates desc': _T(
+        'Turn off calibre\'s new-version reminder in one click. Plugin update notices stay on.',
+        '一键关闭 calibre 的新版本更新提醒，不影响插件更新通知。',
+        '一鍵關閉 calibre 的新版本更新提醒，不影響外掛更新通知。'),
     'About also from Nowtiny': _T(
         'Also from Nowtiny',
         'Nowtiny 的其他工具',

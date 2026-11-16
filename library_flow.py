@@ -37,7 +37,11 @@ def confirm_and_open_release_notes(parent):
 
 
 _NON_CHINESE_ZH_VARIANTS = ('zh-latn', 'zh-cyrl', 'zh-bopo', 'zh-mong')
-_CHINESE_LANG_CODES = frozenset(('zh', 'chi', 'zho', 'cmn', 'yue'))
+# cht / chs are unofficial but common in OPF and Calibre metadata:
+# cht = traditional Chinese (Taiwan), chs = simplified Chinese.
+_CHINESE_LANG_CODES = frozenset((
+    'zh', 'chi', 'zho', 'cmn', 'yue', 'cht', 'chs',
+))
 _JAPANESE_LANG_CODES = frozenset(('ja', 'jpn', 'jap'))
 
 
@@ -61,6 +65,10 @@ def is_chinese_language_code(code):
     if norm in _CHINESE_LANG_CODES:
         return True
     if norm == 'zh' or norm.startswith('zh-'):
+        return True
+    # chi-tw, cht-hant, cmn-Hans, and similar region/script suffixes.
+    base = norm.split('-', 1)[0]
+    if base in _CHINESE_LANG_CODES:
         return True
     return False
 

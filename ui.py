@@ -9,10 +9,11 @@ import time
 import traceback
 
 try:
-    from qt.core import QApplication, QMenu, QObject, QThread, QTimer, pyqtSignal
+    from qt.core import (
+        QApplication, QMenu, QObject, QThread, QTimer, Qt, pyqtSignal, pyqtSlot)
 except ImportError:
     from PyQt5.Qt import QApplication, QMenu
-    from PyQt5.QtCore import QObject, QThread, QTimer, pyqtSignal
+    from PyQt5.QtCore import QObject, QThread, QTimer, Qt, pyqtSignal, pyqtSlot
 
 from calibre.gui2.actions import InterfaceAction
 from calibre.gui2 import error_dialog, info_dialog, question_dialog
@@ -72,6 +73,19 @@ def _library_direction_label(criteria):
         criteria[CONVERSION_TYPE],
         criteria[INPUT_LOCALE],
         criteria[OUTPUT_LOCALE])
+
+
+def _queued_connection():
+    '''Cross-thread signal delivery onto the receiver's thread.
+
+    Undecorated Python callables (including plain QObject methods and lambdas)
+    are invoked immediately, on the worker thread. Widget updates from that
+    thread abort the whole Calibre process.
+    '''
+    connection = getattr(Qt, 'QueuedConnection', None)
+    if connection is not None:
+        return connection
+    return Qt.ConnectionType.QueuedConnection
 
 
 class LibraryConversionWorker(QObject):
@@ -570,17 +584,17 @@ class ChineseTextAction(InterfaceAction):
         self._library_conversion_thread = thread
         self._library_conversion_worker = worker
         self._library_conversion_status_dialog = status_dlg
+        self._library_conversion_state = state
 
+        queued = _queued_connection()
         thread.started.connect(worker.run)
         # Progress bar + log both update inside set_progress (same tick).
-        worker.progress.connect(status_dlg.set_progress)
-        worker.book_done.connect(
-            lambda result: self._handle_library_book_done(result, status_dlg, state))
-        worker.book_failed.connect(
-            lambda failure: self._handle_library_book_failed(failure, status_dlg, state))
+        # QueuedConnection keeps those widget writes on the GUI thread.
+        worker.progress.connect(status_dlg.set_progress, queued)
+        worker.book_done.connect(self._on_library_book_done, queued)
+        worker.book_failed.connect(self._on_library_book_failed, queued)
         worker.finished.connect(thread.quit)
-        worker.finished.connect(
-            lambda: self._mark_library_worker_finished(status_dlg, state))
+        worker.finished.connect(self._on_library_worker_finished, queued)
         worker.finished.connect(worker.deleteLater)
         thread.finished.connect(thread.deleteLater)
         thread.finished.connect(self._clear_library_worker_refs)
@@ -600,6 +614,30 @@ class ChineseTextAction(InterfaceAction):
             'log_key': 'prepare',
         })
         thread.start()
+
+    @pyqtSlot(object)
+    def _on_library_book_done(self, result):
+        status_dlg = self._library_conversion_status_dialog
+        state = getattr(self, '_library_conversion_state', None)
+        if status_dlg is None or state is None:
+            return
+        self._handle_library_book_done(result, status_dlg, state)
+
+    @pyqtSlot(object)
+    def _on_library_book_failed(self, failure):
+        status_dlg = self._library_conversion_status_dialog
+        state = getattr(self, '_library_conversion_state', None)
+        if status_dlg is None or state is None:
+            return
+        self._handle_library_book_failed(failure, status_dlg, state)
+
+    @pyqtSlot()
+    def _on_library_worker_finished(self):
+        status_dlg = self._library_conversion_status_dialog
+        state = getattr(self, '_library_conversion_state', None)
+        if status_dlg is None or state is None:
+            return
+        self._mark_library_worker_finished(status_dlg, state)
 
     def _handle_library_book_done(self, result, status_dlg, state):
         db = state['db']
