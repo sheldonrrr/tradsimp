@@ -4,7 +4,6 @@ __license__ = 'GPL 3'
 __copyright__ = '2022, Hopkins'
 
 import re, os.path
-from css_parser import  css, stylesheets
 from html.parser import HTMLParser
 from html.entities import name2codepoint
 
@@ -1374,14 +1373,11 @@ def set_flow_direction(container, criteria, changed_files, converter):
                 # Get the sheet as a python css_parser CSSStyleSheet object
                 sheet = container.parsed(name)
                 # Create a style rule for body.
-                styleEntry = css.CSSStyleDeclaration()
-                styleEntry['writing-mode'] = orientation
-                styleRule = css.CSSStyleRule(selectorText=orientation_selector, style=styleEntry)
-                sheet.add(styleRule)
-                styleRule.style['-epub-writing-mode'] = orientation
-                styleRule.style['-webkit-writing-mode'] = orientation
-                styleRule.style['line-break'] = break_rule
-                styleRule.style['-webkit-line-break'] = break_rule
+                # calibre 9.20's kgcss compat layer rejects CSSStyleRule(selectorText=...).
+                sheet.add(u'%s { writing-mode: %s; -epub-writing-mode: %s; '
+                          u'-webkit-writing-mode: %s; line-break: %s; -webkit-line-break: %s }' % (
+                              orientation_selector, orientation, orientation,
+                              orientation, break_rule, break_rule))
                 fileChanged = True
                 changed_files.append(name)
                 container.dirty(name)
@@ -1425,9 +1421,7 @@ def _ensure_style_rule(sheet, selector_text, css_text):
     """
     rule = _find_stylesheet_rule(sheet, selector_text)
     if rule is None:
-        style = css.CSSStyleDeclaration()
-        style.cssText = css_text
-        sheet.add(css.CSSStyleRule(selectorText=selector_text, style=style))
+        sheet.add(u'%s { %s }' % (selector_text, css_text))
         return True
     if _normalize_css_text(rule.style.cssText) == _normalize_css_text(css_text):
         return False

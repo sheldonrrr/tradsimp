@@ -69,9 +69,9 @@ _MESSAGES = {
         'Sheldon（Hopkins1 社区分支维护）',
         'Sheldon（Hopkins1 社群分支維護）'),
     'Plugin catalog released': _T(
-        'Released: 17 Nov, 2026',
-        '发布：2026年11月17日',
-        '發佈：2026年11月17日'),
+        'Released: 13 Dec, 2026',
+        '发布：2026年12月13日',
+        '發佈：2026年12月13日'),
     'Plugin catalog calibre requirement': _T(
         'Requires calibre 6.0.0 or later',
         '需要 calibre 6.0.0 或更高版本',
@@ -1833,9 +1833,9 @@ _MESSAGES = {
         '最新更新（{date}）：{note}',
         '最新更新（{date}）：{note}'),
     'About whats new': _T(
-        'Recognizes cht/chs language tags, and fixes crashes during conversion in some cases.',
-        '增加 cht/chs 语言标签的识别，修复转换时个人情况的崩溃问题。',
-        '增加 cht/chs 語言標籤的識別，修復轉換時個人情況的崩潰問題。'),
+        'Fixes a crash when converting books in calibre 9.20. Reported by user Q***.',
+        '修复在 calibre 9.20 中转换书籍时的崩溃。由用户 Q*** 反馈。',
+        '修復在 calibre 9.20 中轉換書籍時的崩潰。由用戶 Q*** 回報。'),
     'Plugin description': _T(
         'An offline Simplified–Traditional conversion, with no LLM involved. '
         'Extras include a bilingual view that shows both scripts together, '
@@ -2023,6 +2023,14 @@ _MESSAGES = {
         'Turn off calibre\'s new-version reminder in one click. Plugin update notices stay on.',
         '一键关闭 calibre 的新版本更新提醒，不影响插件更新通知。',
         '一鍵關閉 calibre 的新版本更新提醒，不影響外掛更新通知。'),
+    'About recommendation Pagelook title': _T(
+        'Pagelook (for calibre)',
+        'Pagelook（for calibre）',
+        'Pagelook（for calibre）'),
+    'About recommendation Pagelook desc': _T(
+        'Sets the calibre viewer reading layout the way Apple Books does. Set it once, and every book uses it.',
+        '用 Apple Books 的方式设置 calibre 阅读器版式。设置一次，之后每本书都使用。',
+        '用 Apple Books 的方式設定 calibre 閱讀器版式。設定一次，之後每本書都使用。'),
     'About also from Nowtiny': _T(
         'Also from Nowtiny',
         'Nowtiny 的其他工具',
@@ -2032,9 +2040,49 @@ _MESSAGES = {
         'Trad&Simp 简繁转换（iOS）',
         'Trad&Simp 簡繁轉換（iOS）'),
     'About recommendation iOS desc': _T(
-        'The iOS version of Chinese conversion. Convert anywhere, not only on a PC.',
-        '简繁转换的iOS版本，可以随时随地转换，不必局限于PC',
-        '簡繁轉換的iOS版本，可以隨時隨地轉換，不必局限於PC'),
+        'An offline ebook app for Traditional and Simplified Chinese, with bilingual proofreading',
+        '离线，可双语校对的电子书简繁转换App',
+        '離線，可雙語校對的電子書簡繁轉換App'),
+    'About recommendation LoveLetter title': _T(
+        'LoveLetter (iOS)',
+        'LoveLetter（iOS）',
+        'LoveLetter（iOS）'),
+    'About recommendation LoveLetter desc': _T(
+        'Write letters to an AI pen pal',
+        '和AI交笔友，写信',
+        '和AI交筆友，寫信'),
+    'About recommendation Sticker Cal title': _T(
+        'Sticker Cal (iOS)',
+        'Sticker Cal（iOS）',
+        'Sticker Cal（iOS）'),
+    'About recommendation Sticker Cal desc': _T(
+        'A sticker calendar. Photos turn into stickers automatically',
+        '贴纸日历，拍照后自动生成贴纸',
+        '貼紙日曆，拍照後自動生成貼紙'),
+    'About recommendation Sillycard title': _T(
+        'Sillycard on Phone (iOS)',
+        'Sillycard on Phone（iOS）',
+        'Sillycard on Phone（iOS）'),
+    'About recommendation Sillycard desc': _T(
+        'An app for organizing and editing Silly Tavern character cards',
+        '整理、编辑Silly Tavern角色卡App',
+        '整理、編輯Silly Tavern角色卡App'),
+    'About recommendation Churchill Cards title': _T(
+        'Churchill Cards (iOS)',
+        'Churchill Cards（iOS）',
+        'Churchill Cards（iOS）'),
+    'About recommendation Churchill Cards desc': _T(
+        'An iPhone card game in the style of Churchill Solitaire',
+        '类似 Churchill Solitaire 的 iPhone 纸牌',
+        '類似 Churchill Solitaire 的 iPhone 紙牌'),
+    'About recommendation What is this called title': _T(
+        'What is this called? (iOS)',
+        'What is this called?（iOS）',
+        'What is this called?（iOS）'),
+    'About recommendation What is this called desc': _T(
+        'A recording tool for word-guessing games',
+        '猜单词游戏录制工具',
+        '猜單詞遊戲錄製工具'),
     'About recommendation App Store button': _T(
         'App Store',
         'App Store',

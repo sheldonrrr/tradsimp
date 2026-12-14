@@ -352,8 +352,6 @@ def apply_cjk_font_policy(container, criteria, changed_files, policy_index):
     if policy == CJK_FONT_POLICY_KEEP:
         return False
 
-    from css_parser import css
-
     output_locale = (
         criteria[_OUTPUT_LOCALE_INDEX]
         if len(criteria) > _OUTPUT_LOCALE_INDEX else 0)
@@ -377,10 +375,7 @@ def apply_cjk_font_policy(container, criteria, changed_files, policy_index):
                 rule = existing
                 break
         if rule is None:
-            style = css.CSSStyleDeclaration()
-            style.cssText = css_text
-            sheet.add(css.CSSStyleRule(
-                selectorText=CJK_FONT_RULE_SELECTOR, style=style))
+            sheet.add(u'%s { %s }' % (CJK_FONT_RULE_SELECTOR, css_text))
             sheet_changed = True
         else:
             if _normalize_css(rule.style.cssText) == _normalize_css(css_text):

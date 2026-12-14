@@ -87,13 +87,55 @@ Note: This code is based on the Calibre plugin Diap's Editing Toolbag
 # Default size when no saved geometry (library conversion wizard)
 LIBRARY_CONVERSION_DIALOG_SIZE = QSize(760, 760)
 LIBRARY_STATUS_DIALOG_SIZE = QSize(720, 680)
-ABOUT_DIALOG_SIZE = QSize(620, 560)
+ABOUT_DIALOG_SIZE = QSize(620, 1120)
+ABOUT_DIALOG_FIRST_RUN_SIZE = QSize(620, 560)
 ZHCONVERT_DIALOG_SIZE = QSize(780, 640)
 DICT_MANAGER_DIALOG_SIZE = QSize(860, 640)
 
 NOWTINY_SITE_URL = 'https://www.nowtiny.xyz/en'
 IOS_APP_STORE_URL = (
     'https://apps.apple.com/us/app/trad-simp-chinese-conversion/id6801521061')
+# US store links, so the page does not follow the UI language into another region.
+# Introductions match the one-line summaries on nowtiny.xyz.
+LOVELETTER_APP_STORE_URL = 'https://apps.apple.com/us/app/id6761346980'
+STICKER_CAL_APP_STORE_URL = 'https://apps.apple.com/us/app/id6819140989'
+SILLYCARD_APP_STORE_URL = 'https://apps.apple.com/us/app/id6761961303'
+CHURCHILL_CARDS_APP_STORE_URL = (
+    'https://apps.apple.com/us/app/churchill-cards/id6839167415')
+WHAT_IS_THIS_CALLED_APP_STORE_URL = (
+    'https://apps.apple.com/us/app/what-is-this-called/id6844370763')
+NOWTINY_OTHER_APPS = (
+    (
+        'About recommendation iOS title',
+        'About recommendation iOS desc',
+        IOS_APP_STORE_URL,
+    ),
+    (
+        'About recommendation LoveLetter title',
+        'About recommendation LoveLetter desc',
+        LOVELETTER_APP_STORE_URL,
+    ),
+    (
+        'About recommendation Sticker Cal title',
+        'About recommendation Sticker Cal desc',
+        STICKER_CAL_APP_STORE_URL,
+    ),
+    (
+        'About recommendation Sillycard title',
+        'About recommendation Sillycard desc',
+        SILLYCARD_APP_STORE_URL,
+    ),
+    (
+        'About recommendation Churchill Cards title',
+        'About recommendation Churchill Cards desc',
+        CHURCHILL_CARDS_APP_STORE_URL,
+    ),
+    (
+        'About recommendation What is this called title',
+        'About recommendation What is this called desc',
+        WHAT_IS_THIS_CALLED_APP_STORE_URL,
+    ),
+)
 NOWTINY_PLUGIN_MARKDOWN_URL = 'https://www.mobileread.com/forums/showthread.php?p=4591602'
 NOWTINY_PLUGIN_ASKAI_URL = 'https://www.mobileread.com/forums/showthread.php?t=370613'
 NOWTINY_PLUGIN_SIMPLE_GOAL_URL = (
@@ -102,6 +144,8 @@ BOOKTOAST_PLUGIN_URL = (
     'https://www.mobileread.com/forums/showthread.php?p=4610192#post4610192')
 NO_UPDATES_PLUGIN_URL = (
     'https://www.mobileread.com/forums/showthread.php?t=376315')
+PAGELOOK_PLUGIN_URL = (
+    'https://www.mobileread.com/forums/showthread.php?p=4624454#post4624454')
 XIAOHONGSHU_FEEDBACK_URL = 'http://xhslink.com/o/hdgQctdOte'
 
 # Cached OpenCC character markers for 简/繁 detection in symbol examples.
@@ -1050,7 +1094,7 @@ class PluginAboutDialog(QDialog):
         self.apply_translations()
 
     def _build_ui(self):
-        self.setMinimumSize(ABOUT_DIALOG_SIZE)
+        self.setMinimumSize(QSize(620, 560))
         layout = QVBoxLayout(self)
         configure_layout(layout, 'dialog')
 
@@ -1231,6 +1275,14 @@ class PluginAboutDialog(QDialog):
             self.recommend_no_updates_btn, 0, Qt.AlignRight | Qt.AlignVCenter)
         content_layout.addWidget(self.recommend_no_updates_card)
 
+        (
+            self.recommend_pagelook_card,
+            self.recommend_pagelook_title,
+            self.recommend_pagelook_desc,
+            self.recommend_pagelook_btn,
+        ) = self._make_about_link_card(feat_font, PAGELOOK_PLUGIN_URL)
+        content_layout.addWidget(self.recommend_pagelook_card)
+
         self.recommend_note_label = QLabel()
         self.recommend_note_label.setWordWrap(True)
         content_layout.addWidget(self.recommend_note_label)
@@ -1239,27 +1291,11 @@ class PluginAboutDialog(QDialog):
         self.also_heading_label.setFont(feat_font)
         content_layout.addWidget(self.also_heading_label)
 
-        self.recommend_ios_card = QWidget()
-        style_recommend_card(self.recommend_ios_card)
-        ios_layout = QHBoxLayout(self.recommend_ios_card)
-        ios_layout.setContentsMargins(12, 10, 12, 10)
-        ios_layout.setSpacing(12)
-        ios_text_layout = QVBoxLayout()
-        ios_text_layout.setContentsMargins(0, 0, 0, 0)
-        ios_text_layout.setSpacing(2)
-        self.recommend_ios_title = QLabel()
-        self.recommend_ios_title.setFont(feat_font)
-        ios_text_layout.addWidget(self.recommend_ios_title)
-        self.recommend_ios_desc = QLabel()
-        self.recommend_ios_desc.setWordWrap(True)
-        ios_text_layout.addWidget(self.recommend_ios_desc)
-        ios_layout.addLayout(ios_text_layout, 1)
-        self.recommend_ios_btn = QPushButton()
-        self.recommend_ios_btn.setCursor(Qt.PointingHandCursor)
-        self.recommend_ios_btn.clicked.connect(self._open_ios_app)
-        ios_layout.addWidget(
-            self.recommend_ios_btn, 0, Qt.AlignRight | Qt.AlignVCenter)
-        content_layout.addWidget(self.recommend_ios_card)
+        self.other_app_cards = []
+        for title_key, desc_key, url in NOWTINY_OTHER_APPS:
+            card, title, desc, button = self._make_about_link_card(feat_font, url)
+            content_layout.addWidget(card)
+            self.other_app_cards.append((card, title, desc, button, title_key, desc_key))
 
         self.recommend_site_link_label = QLabel()
         self.recommend_site_link_label.setWordWrap(True)
@@ -1282,6 +1318,7 @@ class PluginAboutDialog(QDialog):
         self.button_box.accepted.connect(self.accept)
         layout.addWidget(self.button_box)
         apply_dialog_stylesheet(self)
+        self.resize(self._about_dialog_size())
 
     def apply_translations(self):
         self.setWindowTitle(_('About Chinese Conversion · 简繁转换'))
@@ -1327,11 +1364,20 @@ class PluginAboutDialog(QDialog):
             'About recommendation No Updates desc'))
         self.recommend_no_updates_btn.setText(_(
             'About recommendation Open button'))
+        self.recommend_pagelook_title.setText(_(
+            'About recommendation Pagelook title'))
+        self.recommend_pagelook_desc.setText(_(
+            'About recommendation Pagelook desc'))
+        self.recommend_pagelook_btn.setText(_(
+            'About recommendation Open button'))
         self.recommend_note_label.setText(_('About MobileRead note'))
         self.also_heading_label.setText(_('About also from Nowtiny'))
-        self.recommend_ios_title.setText(_('About recommendation iOS title'))
-        self.recommend_ios_desc.setText(_('About recommendation iOS desc'))
-        self.recommend_ios_btn.setText(_('About recommendation App Store button'))
+        app_store_label = _('About recommendation App Store button')
+        for card, title, desc, button, title_key, desc_key in self.other_app_cards:
+            title.setText(_(title_key))
+            desc.setText(_(desc_key))
+            button.setText(app_store_label)
+            style_recommend_card(card)
         self.recommend_site_link_label.setText(
             _('About recommendations site link').format(url=NOWTINY_SITE_URL))
         self.feedback_link_label.setText(
@@ -1341,7 +1387,7 @@ class PluginAboutDialog(QDialog):
         style_recommend_card(self.recommend_simple_goal_card)
         style_recommend_card(self.recommend_booktoast_card)
         style_recommend_card(self.recommend_no_updates_card)
-        style_recommend_card(self.recommend_ios_card)
+        style_recommend_card(self.recommend_pagelook_card)
         show_full_about = not self.first_run
         show_feedback_link = show_full_about and get_ui_language() == UI_LANG_ZH_CN
         self.first_run_lang_row.setVisible(self.first_run)
@@ -1357,9 +1403,11 @@ class PluginAboutDialog(QDialog):
         self.recommend_simple_goal_card.setVisible(show_full_about)
         self.recommend_booktoast_card.setVisible(show_full_about)
         self.recommend_no_updates_card.setVisible(show_full_about)
+        self.recommend_pagelook_card.setVisible(show_full_about)
         self.recommend_note_label.setVisible(show_full_about)
         self.also_heading_label.setVisible(show_full_about)
-        self.recommend_ios_card.setVisible(show_full_about)
+        for card, _title, _desc, _button, _title_key, _desc_key in self.other_app_cards:
+            card.setVisible(show_full_about)
         self.recommend_site_link_label.setVisible(show_full_about)
         self.feedback_link_label.setVisible(show_feedback_link)
         ok_btn = self.button_box.button(QDialogButtonBox.Ok)
@@ -1396,8 +1444,45 @@ class PluginAboutDialog(QDialog):
     def _open_no_updates_plugin(self):
         open_url(QUrl(NO_UPDATES_PLUGIN_URL))
 
-    def _open_ios_app(self):
-        open_url(QUrl(IOS_APP_STORE_URL))
+    def _about_dialog_size(self):
+        size = ABOUT_DIALOG_FIRST_RUN_SIZE if self.first_run else ABOUT_DIALOG_SIZE
+        screen = QApplication.primaryScreen()
+        if screen is None:
+            return size
+        avail = screen.availableGeometry()
+        return QSize(
+            min(size.width(), max(480, avail.width() - 32)),
+            min(size.height(), max(480, avail.height() - 32)),
+        )
+
+    def _make_about_link_card(self, title_font, url):
+        card = QWidget()
+        style_recommend_card(card)
+        row = QHBoxLayout(card)
+        row.setContentsMargins(12, 10, 12, 10)
+        row.setSpacing(12)
+        text_layout = QVBoxLayout()
+        text_layout.setContentsMargins(0, 0, 0, 0)
+        text_layout.setSpacing(2)
+        title = QLabel()
+        title.setFont(title_font)
+        text_layout.addWidget(title)
+        desc = QLabel()
+        desc.setWordWrap(True)
+        text_layout.addWidget(desc)
+        row.addLayout(text_layout, 1)
+        button = QPushButton()
+        button.setCursor(Qt.PointingHandCursor)
+        button.setProperty('store_url', url)
+        button.clicked.connect(self._open_other_app)
+        row.addWidget(button, 0, Qt.AlignRight | Qt.AlignVCenter)
+        return card, title, desc, button
+
+    def _open_other_app(self, _checked=False):
+        button = self.sender()
+        if button is None:
+            return
+        open_url(QUrl(str(button.property('store_url'))))
 
     def mark_first_run_complete(self):
         if self.first_run:
