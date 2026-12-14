@@ -136,16 +136,12 @@ NOWTINY_OTHER_APPS = (
         WHAT_IS_THIS_CALLED_APP_STORE_URL,
     ),
 )
-NOWTINY_PLUGIN_MARKDOWN_URL = 'https://www.mobileread.com/forums/showthread.php?p=4591602'
-NOWTINY_PLUGIN_ASKAI_URL = 'https://www.mobileread.com/forums/showthread.php?t=370613'
-NOWTINY_PLUGIN_SIMPLE_GOAL_URL = (
-    'https://www.mobileread.com/forums/showthread.php?p=4602877')
-BOOKTOAST_PLUGIN_URL = (
-    'https://www.mobileread.com/forums/showthread.php?p=4610192#post4610192')
-NO_UPDATES_PLUGIN_URL = (
-    'https://www.mobileread.com/forums/showthread.php?t=376315')
-PAGELOOK_PLUGIN_URL = (
-    'https://www.mobileread.com/forums/showthread.php?p=4624454#post4624454')
+NOWTINY_PLUGIN_MARKDOWN_URL = 'https://nowtiny.xyz/about_calibre-markdown/'
+NOWTINY_PLUGIN_ASKAI_URL = 'https://nowtiny.xyz/about_calibre-ask-ai/'
+NOWTINY_PLUGIN_SIMPLE_GOAL_URL = 'https://nowtiny.xyz/about_simple-goal/'
+BOOKTOAST_PLUGIN_URL = 'https://nowtiny.xyz/about_booktoast/'
+NO_UPDATES_PLUGIN_URL = 'https://nowtiny.xyz/about_no-update/'
+PAGELOOK_PLUGIN_URL = 'https://nowtiny.xyz/about_layout/'
 XIAOHONGSHU_FEEDBACK_URL = 'http://xhslink.com/o/hdgQctdOte'
 
 # Cached OpenCC character markers for 简/繁 detection in symbol examples.

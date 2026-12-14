@@ -10,7 +10,8 @@ import time
 from datetime import datetime
 
 from calibre_plugins.chinese_text_conversion.__init__ import (
-    PLUGIN_RELEASE_THREAD_URL, PLUGIN_SAFE_NAME, PLUGIN_VERSION)
+    PLUGIN_RELEASE_THREAD_URL, PLUGIN_SAFE_NAME, PLUGIN_VERSION,
+    PLUGIN_WHATS_NEW_URL)
 from calibre_plugins.chinese_text_conversion.i18n import (
     _, translate, UI_LANG_ZH_CN, UI_LANG_ZH_HK, UI_LANG_ZH_TW)
 from calibre_plugins.chinese_text_conversion.script_tags import (
@@ -18,7 +19,7 @@ from calibre_plugins.chinese_text_conversion.script_tags import (
 
 
 def confirm_and_open_release_notes(parent):
-    '''Ask before opening the MobileRead release page in a browser.'''
+    '''Ask before opening this plugin's Nowtiny page in a browser.'''
     from calibre.gui2 import open_url, question_dialog
     try:
         from qt.core import QUrl
@@ -33,7 +34,7 @@ def confirm_and_open_release_notes(parent):
         no_text=_('Cancel'),
     )
     if proceed:
-        open_url(QUrl(PLUGIN_RELEASE_THREAD_URL))
+        open_url(QUrl(PLUGIN_WHATS_NEW_URL))
 
 
 _NON_CHINESE_ZH_VARIANTS = ('zh-latn', 'zh-cyrl', 'zh-bopo', 'zh-mong')

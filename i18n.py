@@ -1818,9 +1818,9 @@ _MESSAGES = {
     "What's new": _T("What's new ↗", '新版本说明 ↗', '新版本說明 ↗'),
     'Check for updates': _T('New version features ↗', '新版本功能 ↗', '新版本功能 ↗'),
     'Open release notes confirm': _T(
-        'This will open the MobileRead release page in your browser.',
-        '将在浏览器中打开 MobileRead 发布页，查看本插件的新版本说明。',
-        '將在瀏覽器中開啟 MobileRead 發佈頁，查看此外掛的新版本說明。'),
+        'This will open the Nowtiny page for this plugin in your browser.',
+        '将在浏览器中打开 Nowtiny 页面，查看本插件的新版本说明。',
+        '將在瀏覽器中開啟 Nowtiny 頁面，查看此外掛的新版本說明。'),
     'Open in browser': _T('Open in browser ↗', '在浏览器中打开 ↗', '在瀏覽器中開啟 ↗'),
     'About Chinese Conversion · 简繁转换': _T(
         'About Chinese Conversion · 简繁转换',
@@ -1833,9 +1833,9 @@ _MESSAGES = {
         '最新更新（{date}）：{note}',
         '最新更新（{date}）：{note}'),
     'About whats new': _T(
-        'Fixes a crash when converting books in calibre 9.20. Reported by user Q***.',
-        '修复在 calibre 9.20 中转换书籍时的崩溃。由用户 Q*** 反馈。',
-        '修復在 calibre 9.20 中轉換書籍時的崩潰。由用戶 Q*** 回報。'),
+        'Fixes a crash when converting books in calibre 9.20. Reported by user C***.',
+        '修复在 calibre 9.20 中转换书籍时的崩溃。由用户 C*** 反馈。',
+        '修復在 calibre 9.20 中轉換書籍時的崩潰。由用戶 C*** 回報。'),
     'Plugin description': _T(
         'An offline Simplified–Traditional conversion, with no LLM involved. '
         'Extras include a bilingual view that shows both scripts together, '
@@ -2016,9 +2016,9 @@ _MESSAGES = {
         '打开 calibre 时随机展示过往的高亮文字。',
         '打開 calibre 時隨機展示過往的高亮文字。'),
     'About recommendation No Updates title': _T(
-        'No Updates (for calibre)',
-        'No Updates（for calibre）',
-        'No Updates（for calibre）'),
+        'No Update (for calibre)',
+        'No Update（for calibre）',
+        'No Update（for calibre）'),
     'About recommendation No Updates desc': _T(
         'Turn off calibre\'s new-version reminder in one click. Plugin update notices stay on.',
         '一键关闭 calibre 的新版本更新提醒，不影响插件更新通知。',
@@ -2028,9 +2028,9 @@ _MESSAGES = {
         'Pagelook（for calibre）',
         'Pagelook（for calibre）'),
     'About recommendation Pagelook desc': _T(
-        'Sets the calibre viewer reading layout the way Apple Books does. Set it once, and every book uses it.',
-        '用 Apple Books 的方式设置 calibre 阅读器版式。设置一次，之后每本书都使用。',
-        '用 Apple Books 的方式設定 calibre 閱讀器版式。設定一次，之後每本書都使用。'),
+        'Easily set line height instantly. Sets the calibre viewer reading layout the way Apple Books does.',
+        '轻松立刻设置行距。用 Apple Books 的方式设置 calibre 阅读器版式。',
+        '輕鬆立刻設定行距。用 Apple Books 的方式設定 calibre 閱讀器版式。'),
     'About also from Nowtiny': _T(
         'Also from Nowtiny',
         'Nowtiny 的其他工具',
@@ -2088,15 +2088,15 @@ _MESSAGES = {
         'App Store',
         'App Store'),
     'About recommendation Open button': _T(
-        'MobileRead',
-        'MobileRead',
-        'MobileRead',
-        'MobileRead'),
+        'Nowtiny',
+        'Nowtiny',
+        'Nowtiny',
+        'Nowtiny'),
     'About MobileRead note': _T(
-        'Note: MobileRead is the developer page for calibre plugin releases and more version updates.',
-        '注：MobileRead 是 calibre 插件发布和更多版本更新信息的开发者页面。',
-        '註：MobileRead 是 calibre 外掛發佈與更多版本更新資訊的開發者頁面。',
-        '註：MobileRead 是 calibre 外掛發佈與更多版本更新資訊的開發者頁面。'),
+        'Note: each plugin button opens its Nowtiny page.',
+        '注：每个插件按钮会打开对应的 Nowtiny 页面。',
+        '註：每個外掛按鈕會開啟對應的 Nowtiny 頁面。',
+        '註：每個外掛按鈕會開啟對應的 Nowtiny 頁面。'),
     'About recommendations site link': _T(
         'Explore more on <a href="{url}">Nowtiny</a>',
         '在 <a href="{url}">Nowtiny</a> 查看更多工具',
