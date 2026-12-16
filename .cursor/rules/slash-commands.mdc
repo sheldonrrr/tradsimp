@@ -1,5 +1,5 @@
 ---
-description: High-frequency slash commands /push /pack /build /upgrade-version /update-opencc
+description: High-frequency slash commands /push /pack /build /upgrade-version /update-opencc /check-opencc
 alwaysApply: true
 ---
 
@@ -12,6 +12,7 @@ alwaysApply: true
 | `/build` | Same zip as `/pack`: `bash scripts/package.sh` → `dist/chinese_text_conversion-X.Y.Z.zip` |
 | `/upgrade-version` | Bump version per `.cursor/rules/version-update.mdc` |
 | `/update-opencc` | Refresh bundled OpenCC dictionaries from upstream. See `.cursor/commands/update-opencc.md` |
+| `/check-opencc` | Check the newest OpenCC. If dictionaries moved, sync them, then drop extension rows upstream now covers. See `.cursor/commands/check-opencc.md` |
 
 When the user invokes one of these (via slash command or by saying the same intent), follow the matching prompt in `.cursor/commands/<name>.md` exactly.
 
@@ -25,4 +26,5 @@ Use clear English with connecting words (not telegraphic keyword stacks), e.g. �
 - Push target: current branch’s upstream; if on `main`, push to `origin/main`.
 - Never force-push unless the user explicitly asks.
 - `/upgrade-version` does not commit or pack unless combined with `/push` / `/pack`.
-- `/update-opencc` refreshes dictionaries only. It does not bump the plugin version, commit, or pack unless combined with `/upgrade-version` / `/push` / `/pack`.
+- `/update-opencc` refreshes dictionaries only. It does not bump the plugin version, commit, or pack unless combined with `/upgrade-version` / `/push` / `/pack`. After a copy, drop `ExtensionPhrases.txt` rows whose upstream result already matches. See `.cursor/rules/opencc-extension.mdc`.
+- `/check-opencc` looks up the newest OpenCC first. It syncs only when dictionary or config data changed, then shrinks the extension the same way. It does not bump, commit, or pack unless combined with those commands.

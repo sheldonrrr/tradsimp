@@ -1,0 +1,15 @@
+---
+description: Bundled simp-to-trad extension phrases sit ahead of OpenCC and shrink when upstream covers them
+alwaysApply: true
+---
+
+# OpenCC extension phrases
+
+`resources/opencc_python/dictionary/ExtensionPhrases.txt` is a plugin overlay for simplified-to-traditional. It is not an upstream dictionary.
+
+- Do not add it to `UPSTREAM_TXT_FILES` in `scripts/sync_opencc.py`. `/update-opencc` must not overwrite it.
+- Do not put these fixes into `STCharacters.txt` or `STPhrases.txt`. Those files are replaced from upstream.
+- Order on `s2*` conversions: `UserPhrases.txt`, then `ExtensionPhrases.txt`, then OpenCC. The overlay is on by default, including mainland `s2t` output.
+- It is also registered for segmentation and for Jieba, so the key stays one word.
+- The same targets are locked through the MediaWiki post-pass. That pass applies only regional word lists (zh2TW, zh2HK, zh2CN), never the character tables.
+- After every OpenCC sync, drop a row only when upstream OpenCC already equals the target and the regional word pass, without this lock, leaves that target unchanged. If the word pass rewrites it, keep the row. The file only gets shorter.

@@ -125,6 +125,7 @@ _OPENCC_JIEBA_PHRASE_FILES = (
     'STPhrases.txt',
     'TWPhrasesRev.txt',
     'HKPhrasesRev.txt',
+    'ExtensionPhrases.txt',
     'UserPhrases.txt',
 )
 

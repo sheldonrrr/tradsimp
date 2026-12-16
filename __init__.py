@@ -9,11 +9,11 @@ PLUGIN_NAME_EN = 'Chinese Conversion'
 PLUGIN_SAFE_NAME = 'chinese_text_conversion'
 # Calibre catalog static parser: must be a plain string literal, not join()/computed.
 PLUGIN_DESCRIPTION = 'Offline ebook conversion powered by OpenCC, with an optional ZhConvert online short-text tool. Community-maintained.'
-PLUGIN_VERSION_TUPLE = (4, 1, 18)
-PLUGIN_VERSION = '4.1.18'
+PLUGIN_VERSION_TUPLE = (4, 2, 24)
+PLUGIN_VERSION = '4.2.24'
 PLUGIN_MINIMUM_CALIBRE_VERSION = (6, 0, 0)
-PLUGIN_RELEASED = '13 Dec, 2026'
-PLUGIN_ABOUT_LAST_UPDATED = '2026-12-13'
+PLUGIN_RELEASED = '15 Dec, 2026'
+PLUGIN_ABOUT_LAST_UPDATED = '2026-12-15'
 PLUGIN_RELEASE_THREAD_URL = (
     'https://www.mobileread.com/forums/showthread.php?t=373788')
 PLUGIN_WHATS_NEW_URL = 'https://nowtiny.xyz/about_calibre-zh-conversion/'

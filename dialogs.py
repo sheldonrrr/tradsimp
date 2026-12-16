@@ -104,6 +104,8 @@ CHURCHILL_CARDS_APP_STORE_URL = (
     'https://apps.apple.com/us/app/churchill-cards/id6839167415')
 WHAT_IS_THIS_CALLED_APP_STORE_URL = (
     'https://apps.apple.com/us/app/what-is-this-called/id6844370763')
+BREAKTODO_APP_STORE_URL = (
+    'https://apps.apple.com/us/app/breaktodo-ai-拆分任务-adhd-必备/id6761316720')
 NOWTINY_OTHER_APPS = (
     (
         'About recommendation iOS title',
@@ -134,6 +136,11 @@ NOWTINY_OTHER_APPS = (
         'About recommendation What is this called title',
         'About recommendation What is this called desc',
         WHAT_IS_THIS_CALLED_APP_STORE_URL,
+    ),
+    (
+        'About recommendation BreakTodo title',
+        'About recommendation BreakTodo desc',
+        BREAKTODO_APP_STORE_URL,
     ),
 )
 NOWTINY_PLUGIN_MARKDOWN_URL = 'https://nowtiny.xyz/about_calibre-markdown/'

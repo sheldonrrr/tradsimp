@@ -21,7 +21,7 @@ Read this block first. After every run, rewrite it so the next run can stop or s
 ## Faster path
 
 1. Read **Last sync** above. Do not clone if a checkout already exists.
-2. Prefer the local checkout at `../OpenCC` (sibling of this repo). Use another path only when the user passes one, or when `../OpenCC` is missing.
+2. Prefer the local checkout at `../gh/OpenCC`. Use another path only when the user passes one, or when `../gh/OpenCC` is missing. `/check-opencc` runs `git pull` there first; this command uses the checkout as it is unless the user asks to pull.
 3. In that checkout run `git rev-parse HEAD` and `git log -1 --format='%h%n%ci%n%s'`.
 4. If `HEAD` equals **Last checked commit**, stop. Say the dictionaries are already at that commit and quote the recorded subject and date. Do not copy files.
 5. If `HEAD` differs, run `git log <last-checked>..HEAD -- data/dictionary data/config`.
@@ -33,7 +33,7 @@ Read this block first. After every run, rewrite it so the next run can stop or s
 
 1. The pin inside the plugin is `resources/opencc_python/dictionary/readme.txt` (`commit <sha> (<tag>)`). **Last sync** should match it; if they disagree, trust the dictionary files and `readme.txt`, then fix this block.
 2. `/update-opencc` with no argument: follow **Faster path**. Sync only when `data/dictionary` or `data/config` moved since **Last checked commit**. Label a release tag as `ver.X.Y.Z`. Label unreleased `master` as `ver.X.Y.Z-dev` from the unpublished `NEWS.md` heading. Do not invent a released version.
-3. `/update-opencc ver.1.2.3`, a commit sha, or `master`: use that ref, from `../OpenCC` when it contains the ref.
+3. `/update-opencc ver.1.2.3`, a commit sha, or `master`: use that ref, from `../gh/OpenCC` when it contains the ref.
 4. State the chosen ref, tag label, and whether it is a release or unreleased `master` before editing.
 
 ## Sync
@@ -61,7 +61,7 @@ These must match the pin written to `dictionary/readme.txt`:
 2. `i18n.py` → the About features lines that mention `OpenCC ver.…` dictionaries
 3. **Last sync** in this file → bundled commit, commit date, subject, label, source, and today’s check date
 
-Do not hand-edit dictionary files after the script. Do not change `opencc.py` unless upstream’s text-dictionary format itself changed and the current loader cannot read the new files.
+Do not hand-edit upstream dictionary files after the script. The one exception is deleting rows from `ExtensionPhrases.txt` in **After the sync**. Do not change `opencc.py` unless upstream’s text-dictionary format itself changed and the current loader cannot read the new files.
 
 ## Verify
 
@@ -76,7 +76,8 @@ The commit and tag in those places must be the same string. **Last sync** in thi
 
 ## After the sync
 
-- Rewrite **Last sync** before answering: synced date, last-checked date, source path, full and short commit, commit date, subject, label, and whether the 17 `.txt` files matched.
+- Shrink `resources/opencc_python/dictionary/ExtensionPhrases.txt`. For each data row, convert the simplified key with the synced dictionaries only (no extension file): a `STPhrases.txt` hit uses the first target, otherwise each character uses the first `STCharacters.txt` target. Delete the row only when that result equals the row's target and `zhconv_loader.convert_text` for `zh-tw` and `zh-hk`, run on that target without the extension lock, leaves the target unchanged. That pass uses regional words only. If either pass rewrites it, keep the row. Keep the `#` header. Do not add rows. See `.cursor/rules/opencc-extension.mdc`.
+- Rewrite **Last sync** before answering: synced date, last-checked date, source path, full and short commit, commit date, subject, label, and whether the 17 `.txt` files matched. Name any extension rows removed.
 - Do **not** commit or push unless the user also ran `/push` or asked to commit.
 - Do **not** package unless the user also ran `/pack` or `/build`.
 - Do **not** bump the plugin version unless the user also ran `/upgrade-version`.

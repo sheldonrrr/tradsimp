@@ -93,6 +93,8 @@ FORCED_PIVOT_REVERSE = {
 # segmentation so shorter TSPhrases hits cannot split 義大利 / 滑鼠 etc.
 REGIONAL_REVERSE_PHRASE_DICTS = ('TWPhrasesRev.txt', 'HKPhrasesRev.txt')
 USER_PHRASES_FILE = 'UserPhrases.txt'
+# Bundled simp-to-trad overlay. Not synced from upstream OpenCC.
+EXTENSION_PHRASES_FILE = 'ExtensionPhrases.txt'
 
 
 class OpenCC:
@@ -735,6 +737,7 @@ class OpenCC:
         for chain in setting_json.get('conversion_chain'):
             self._add_dict_chain(self._dict_chain, chain.get('dict'))
 
+        self._prepend_extension_phrases()
         self._prepend_user_phrases()
 
         self._normalization_chain_data = []
@@ -857,6 +860,41 @@ class OpenCC:
             return False
         return bool(data)
 
+    def extension_zhconv_update(self):
+        """
+        Identity map of extension targets.
+
+        Regional-word replacements run after OpenCC. These targets win on
+        the same key, so that pass cannot rewrite an extension result.
+        """
+        try:
+            data = self._dict_file_bytes(EXTENSION_PHRASES_FILE)
+        except Exception:
+            return None
+        if not data:
+            return None
+        update = {}
+        text = data.decode('utf-8', errors='replace')
+        for line in text.splitlines():
+            line = line.strip()
+            if not line or line.startswith('#') or '\t' not in line:
+                continue
+            _key, raw_value = line.split('\t', 1)
+            target = raw_value.split(' ')[0].strip()
+            if target:
+                update[target] = target
+        return update or None
+
+    def _prepend_extension_phrases(self):
+        """Put ExtensionPhrases.txt ahead of OpenCC on simplified-to-traditional."""
+        if not (self.conversion or '').startswith('s2'):
+            return
+        self._prepend_txt_to_chain(
+            self._dict_chain, EXTENSION_PHRASES_FILE, first_short_circuit=True)
+        self._prepend_txt_to_chain(
+            self._segmentation_chain, EXTENSION_PHRASES_FILE,
+            first_short_circuit=False)
+
     def _prepend_user_phrases(self):
         """Put UserPhrases.txt first in conversion and segmentation groups."""
         if not self._user_phrases_present():
@@ -866,6 +904,24 @@ class OpenCC:
         self._prepend_txt_to_chain(
             self._segmentation_chain, USER_PHRASES_FILE, first_short_circuit=False)
 
+    def _insert_phrase_override(self, children, filename):
+        """
+        Insert filename where a same-length key beats later OpenCC phrase dicts.
+
+        A file placed as a sibling before the phrase union is flattened away
+        when that union runs, so STPhrases would still win. The union keeps the
+        first dictionary when two keys have the same length.
+        """
+        for child in children:
+            if (isinstance(child, tuple) and len(child) == 3
+                    and child[0] == 'group' and child[1] == 'union'):
+                if filename not in child[2]:
+                    child[2].insert(0, filename)
+                return True
+        if filename not in children:
+            children.insert(0, filename)
+        return True
+
     def _prepend_txt_to_chain(self, chain, filename, first_short_circuit):
         if not chain:
             if first_short_circuit:
@@ -873,6 +929,16 @@ class OpenCC:
             else:
                 chain.append(('group', 'union', [filename]))
             return
+        if first_short_circuit:
+            for item in chain:
+                if not (isinstance(item, tuple) and len(item) == 3
+                        and item[0] == 'group'):
+                    continue
+                _, policy, children = item
+                if policy != 'short_circuit':
+                    continue
+                self._insert_phrase_override(children, filename)
+                return
         for item in chain:
             if isinstance(item, tuple) and len(item) == 3 and item[0] == 'group':
                 _, policy, children = item

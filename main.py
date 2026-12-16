@@ -1004,9 +1004,9 @@ def mediawiki_target_locale(criteria):
 
 def apply_converter_mediawiki_zhconv(converter, criteria, verbose=False):
     """
-    Optional MediaWiki zhconv post-pass after OpenCC.
-    Uses vendored pure-Python gumblex/zhconv (same MediaWiki tables family as
-    zhconv-rs). Gracefully no-ops if tables fail to load.
+    Optional Wikipedia regional-word pass after OpenCC.
+    Uses the locale word list from vendored gumblex/zhconv (zh2TW, zh2HK, zh2CN).
+    Does not apply zh2Hant / zh2Hans, so character choices stay with OpenCC.
     """
     locale = mediawiki_target_locale(criteria)
     conversion = getattr(converter, 'conversion', None)
@@ -1020,7 +1020,15 @@ def apply_converter_mediawiki_zhconv(converter, criteria, verbose=False):
         return None
 
     from calibre_plugins.chinese_text_conversion.resources.zhconv_loader import (
-        convert_text, is_available)
+        convert_text, has_regional_locale, is_available)
+
+    if not has_regional_locale(locale):
+        if hasattr(converter, 'set_post_convert'):
+            converter.set_post_convert(None)
+        if verbose:
+            print(_('MediaWiki zhconv layer: {0}').format(
+                _('skipped; OpenCC keeps the characters')))
+        return None
 
     if not is_available():
         if hasattr(converter, 'set_post_convert'):
@@ -1031,8 +1039,15 @@ def apply_converter_mediawiki_zhconv(converter, criteria, verbose=False):
 
     label = 'zhconv:{0}'.format(locale)
 
-    def _post(text, _locale=locale):
-        return convert_text(text, _locale)
+    def _post(text, _locale=locale, _converter=converter):
+        update = None
+        lock = getattr(_converter, 'extension_zhconv_update', None)
+        if callable(lock):
+            try:
+                update = lock()
+            except Exception:
+                update = None
+        return convert_text(text, _locale, update=update)
 
     converter.set_post_convert(_post, label=label)
     if verbose:

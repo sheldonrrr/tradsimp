@@ -1,0 +1,31 @@
+# ExtensionPhrases.txt — plugin overlay for simplified-to-traditional.
+# Not part of the OpenCC sync. scripts/sync_opencc.py must not overwrite it.
+# Priority: UserPhrases.txt, then this file, then OpenCC.
+# Each target is also locked through the later regional-word pass.
+#
+# Checked against OpenCC master d2d21fd on 2026-12-15
+# (ver.1.4.3-dev, unpublished; newest tag ver.1.4.2).
+# Format: simplified source <TAB> traditional target. First target is used.
+英里	英里
+十里	十里
+百里	百里
+万里	萬里
+万里长征	萬里長征
+长征	長征
+咸阳	咸陽
+征服	征服
+出征	出征
+东征	東征
+西征	西征
+南征	南征
+北征	北征
+征讨	征討
+征人	征人
+托盘	托盤
+干预	干預
+百里挑一	百里挑一
+市里	市里
+称重	秤重
+赢利	營利
+为	為
+众	眾

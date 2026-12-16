@@ -4,13 +4,14 @@ Follow the project rule in `.cursor/rules/version-update.mdc` end-to-end.
 
 ## Target version
 
-- If the user wrote a version after the command (e.g. `/upgrade-version 3.5.5`), use that `X.Y.Z`.
-- Otherwise infer the next version from `PLUGIN_VERSION` in `__init__.py`:
-  - features → MINOR + 1, keep BUILD
-  - breaking → MAJOR + 1, keep BUILD
-  - The third number is the local test count. Do not add 1 to it here, and do not reset it to 0.
-- State the chosen version before editing; if ambiguous, ask once.
-- Do not run `scripts/bump-build.sh`. `caldbg-tsc-ag` already adds 1. Packaging is `/build` and does not add 1.
+`X.Y.Z` splits in two. `X.Y` is the version users see. `Z` is the test build. It only increases, and a version bump never resets it.
+
+- A full `X.Y.Z` (for example `/upgrade-version 3.5.5`) is used as written.
+- Two numbers, such as `/upgrade-version 1.3` while the current version is `1.2.3`, change only the visible version. Keep the latest build, so the result is `1.3.3`.
+- The same when the user says “upgrade the version to 1.3” without a third number. `1.3` means change the first and second numbers. Do not write `1.3.0`.
+- If they name no number, infer the next visible version from `PLUGIN_VERSION` in `__init__.py` and still keep the current build: features raise the second number, breaking changes raise the first.
+- State the chosen `X.Y.Z` before editing.
+- Do not run `scripts/bump-build.sh`. `caldbg-tsc-ag` already adds 1 to the build. Packaging is `/build` and does not add 1.
 
 ## Required updates (keep it simple)
 

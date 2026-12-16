@@ -10,8 +10,21 @@ import sys
 ZHCONV_VERSION = '1.4.3'
 ZHCONV_PACKAGE = 'calibre_plugins.chinese_text_conversion.resources.zhconv'
 
+# OpenCC already converts characters and its own regional phrases.
+# After that, only these Wikipedia word lists are applied. zh2Hant / zh2Hans
+# are character tables and are not used here.
+_REGIONAL_TABLES = {
+    'zh-tw': 'zh2TW',
+    'zh-hk': 'zh2HK',
+    'zh-mo': 'zh2HK',
+    'zh-cn': 'zh2CN',
+    'zh-sg': 'zh2SG',
+    'zh-my': 'zh2SG',
+}
+
 _zhconv_module = None
 _zhconv_failed = False
+_phrase_cache = {}
 
 
 def _resources_dir():
@@ -97,15 +110,90 @@ def get_zhconv():
         return None
 
 
-def convert_text(text, locale):
-    """Convert text to a MediaWiki locale tag, or return text unchanged on failure."""
+def has_regional_locale(locale):
+    """True when this locale has a Wikipedia word list beyond character conversion."""
+    return locale in _REGIONAL_TABLES
+
+
+def _regional_phrases(module, locale):
+    table = _REGIONAL_TABLES.get(locale)
+    if not table:
+        return None
+    cached = _phrase_cache.get(table)
+    if cached is not None:
+        return cached
+    raw = {}
+    dictionaries = getattr(module, 'zhcdicts', None) or {}
+    raw = dictionaries.get(table) or {}
+    phrases = {}
+    prefixes = set()
+    for key, value in raw.items():
+        if not key or len(key) < 2 or key == value:
+            continue
+        phrases[key] = value
+        for index in range(len(key)):
+            prefixes.add(key[:index + 1])
+    cached = (phrases, frozenset(prefixes))
+    _phrase_cache[table] = cached
+    return cached
+
+
+def _match_phrases(text, phrases, prefixes):
+    """Longest match over a word list. Characters with no word hit stay put."""
+    pieces = []
+    length = len(text)
+    pos = 0
+    while pos < length:
+        index = pos
+        frag = text[pos]
+        chosen = None
+        chosen_at = 0
+        while index < length and frag in prefixes:
+            if frag in phrases:
+                chosen = phrases[frag]
+                chosen_at = index
+            index += 1
+            frag = text[pos:index + 1]
+        if chosen is None:
+            pieces.append(text[pos])
+            pos += 1
+        else:
+            pieces.append(chosen)
+            pos = chosen_at + 1
+    return ''.join(pieces)
+
+
+def convert_text(text, locale, update=None):
+    """Apply Wikipedia regional words after OpenCC, or return text unchanged.
+
+    Character tables (zh2Hant / zh2Hans) are not applied. OpenCC has already
+    chosen those glyphs. update wins on the same key, so extension targets
+    stay intact when a regional word would rewrite them.
+    """
     if text is None or locale is None:
         return text
     module = get_zhconv()
     if module is None:
         return text
     try:
-        return module.convert(text, locale)
+        packed = _regional_phrases(module, locale)
+        if not packed:
+            return text
+        phrases, prefixes = packed
+        if update:
+            phrases = dict(phrases)
+            extra = set()
+            for key, value in update.items():
+                if not key:
+                    continue
+                phrases[key] = value
+                for index in range(len(key)):
+                    extra.add(key[:index + 1])
+            if extra:
+                prefixes = prefixes | extra
+        if not phrases:
+            return text
+        return _match_phrases(text, phrases, prefixes)
     except Exception:
         return text
 

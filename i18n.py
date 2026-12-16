@@ -69,9 +69,9 @@ _MESSAGES = {
         'Sheldon（Hopkins1 社区分支维护）',
         'Sheldon（Hopkins1 社群分支維護）'),
     'Plugin catalog released': _T(
-        'Released: 13 Dec, 2026',
-        '发布：2026年12月13日',
-        '發佈：2026年12月13日'),
+        'Released: 15 Dec, 2026',
+        '发布：2026年12月15日',
+        '發佈：2026年12月15日'),
     'Plugin catalog calibre requirement': _T(
         'Requires calibre 6.0.0 or later',
         '需要 calibre 6.0.0 或更高版本',
@@ -461,34 +461,22 @@ _MESSAGES = {
         '替换为目标地区用词',
         '替換為目標地區用詞'),
     'Use target region phrases help': _T(
-        'Still OpenCC, not another library. Unchecked, OpenCC only swaps character shapes, '
-        'so “软件” becomes “軟件”. Checked, OpenCC also uses its regional phrase list '
-        'and replaces the whole word, so toward Taiwan “软件” becomes “軟體” '
-        'and “程序” becomes “程式”.',
-        '仍使用 OpenCC，不另调其他库。不勾选时 OpenCC 只换字形，例如「软件」变成「軟件」。'
-        '勾选后额外启用 OpenCC 的地区用词表，整词换成当地说法，'
-        '例如转到台湾时「软件」变成「軟體」，「程序」变成「程式」。',
-        '仍使用 OpenCC，不另調其他庫。不勾選時 OpenCC 只換字形，例如「软件」變成「軟件」。'
-        '勾選後額外啟用 OpenCC 的地區用詞表，整詞換成當地說法，'
-        '例如轉到臺灣時「软件」變成「軟體」，「程序」變成「程式」。'),
+        'Replaces a whole word with the wording of the target region. '
+        'Toward Taiwan, “软件” becomes “軟體”, and “程序” becomes “程式”.',
+        '把整词换成目标地区的说法。转到台湾时，「软件」变成「軟體」，「程序」变成「程式」。',
+        '把整詞換成目標地區的說法。轉到臺灣時，「软件」變成「軟體」，「程序」變成「程式」。'),
     'Check to allow region specific word replacements if available': _T(
         'Check to allow region specific word replacements if available',
         '勾选以在可用时进行地区惯用词语替换', '勾選以在可用時進行地區慣用詞語替換'),
     'Use Jieba segmentation (experimental)': _T(
-        'Smarter word segmentation (Jieba; uncheck for OpenCC mmseg)',
+        'Smarter word segmentation',
         '智能分词后再转换',
         '智慧分詞後再轉換'),
     'Use Jieba segmentation help': _T(
-        'On = Jieba: cuts by words, so compounds are less often mis-split (e.g. 王后); '
-        'first use may be slower. '
-        'Off = OpenCC mmseg: dictionary longest-match, faster. '
-        'Jieba and mmseg are different segmentation methods, each with a different focus.',
-        '勾选 = Jieba：按词组切，减少「王后」这类被拆错；首次稍慢。'
-        '不勾选 = OpenCC mmseg：按词库最长匹配，更快。'
-        'Jieba 和 mmseg 是不同的分词方案，侧重不同。',
-        '勾選 = Jieba：按詞組切，減少「王后」這類被拆錯；首次稍慢。'
-        '不勾選 = OpenCC mmseg：按詞庫最長匹配，更快。'
-        'Jieba 和 mmseg 是不同的分詞方案，側重不同。'),
+        'Splits the text into words before converting, so a word such as “王后” '
+        'is less likely to be broken apart. The first run can be a little slower.',
+        '先按词切开再转换，减少「王后」这类词被拆开。第一次会稍慢一点。',
+        '先按詞切開再轉換，減少「王后」這類詞被拆開。第一次會稍慢一點。'),
     'OpenCC segmentation mode: {0}': _T(
         'OpenCC segmentation mode: {0}',
         'OpenCC 分词模式：{0}',
@@ -522,20 +510,23 @@ _MESSAGES = {
         '智能分词后再转换（默认：开）',
         '智慧分詞後再轉換（預設：開）'),
     'MediaWiki post-processing': _T(
-        'MediaWiki post-processing',
-        'MediaWiki后处理',
-        'MediaWiki後處理'),
+        'Wikipedia regional words',
+        '维基地区用词',
+        '維基地區用詞'),
     'MediaWiki post-processing help': _T(
-        'More friendly handling of some regional vocabulary. '
-        'After OpenCC, applies an extra MediaWiki conversion pass '
-        'for Wikipedia-style proper nouns and regional phrases; '
-        'may change some OpenCC choices.',
-        '对于一些本地词汇会更加友好。'
-        '在 OpenCC 之后再套一层 MediaWiki 转换，有助于维基风格专名与地区词更稳；'
-        '可能改写部分 OpenCC 结果。',
-        '對於一些本地詞彙會更加友好。'
-        '在 OpenCC 之後再套一層 MediaWiki 轉換，有助於維基風格專名與地區詞更穩；'
-        '可能改寫部分 OpenCC 結果。'),
+        'Adds regional words used on Wikipedia for Taiwan, Hong Kong, or mainland. '
+        'Only words of two characters or more are changed. '
+        'A name can still change, such as “三藩市” to “舊金山”.',
+        '补上台湾、香港或大陆在维基百科里的地区用词。'
+        '只改两个字及以上的词。'
+        '少数地名、人名仍会变，例如「三藩市」变成「舊金山」。',
+        '補上台灣、香港或大陸在維基百科裡的地區用詞。'
+        '只改兩個字及以上的詞。'
+        '少數地名、人名仍會變，例如「三藩市」變成「舊金山」。'),
+    'skipped; OpenCC keeps the characters': _T(
+        'skipped; OpenCC keeps the characters',
+        '已跳过；单字仍由 OpenCC 决定',
+        '已跳過；單字仍由 OpenCC 決定'),
     'Apply MediaWiki post-processing after OpenCC (Default: False)': _T(
         'Apply MediaWiki post-processing after OpenCC (Default: off)',
         'OpenCC 后再做 MediaWiki 后处理（默认：关）',
@@ -1414,9 +1405,9 @@ _MESSAGES = {
         '已将中文字体统一为黑体风格。',
         '已將中文字體統一為黑體風格。'),
     'Log mediawiki applied': _T(
-        'After OpenCC, ran the local MediaWiki post-processing pass.',
-        '已在 OpenCC 之后做了本机 MediaWiki 后处理。',
-        '已在 OpenCC 之後做了本機 MediaWiki 後處理。'),
+        'After OpenCC, replaced Wikipedia regional words of two characters or more.',
+        '已在 OpenCC 之后只替换了两个字及以上的维基地区用词。',
+        '已在 OpenCC 之後只替換了兩個字及以上的維基地區用詞。'),
     'Log target phrases applied': _T(
         'Used regional phrases for the target locale.',
         '已使用目标地区的惯用词。',
@@ -1833,9 +1824,15 @@ _MESSAGES = {
         '最新更新（{date}）：{note}',
         '最新更新（{date}）：{note}'),
     'About whats new': _T(
-        'Fixes a crash when converting books in calibre 9.20. Reported by user C***.',
-        '修复在 calibre 9.20 中转换书籍时的崩溃。由用户 C*** 反馈。',
-        '修復在 calibre 9.20 中轉換書籍時的崩潰。由用戶 C*** 回報。'),
+        'Words such as 英里, 咸陽, 征服, and 征人 now keep the intended traditional form. '
+        'Wikipedia regional wording only changes words of two characters or more. '
+        'Thanks to user jam********* on GitHub.',
+        '「英里、咸阳、征服、征人」等词会保持应有的繁体写法。'
+        '维基地区用词只替换两个字及以上的词。'
+        '感谢 GitHub 用户 jam********* 的反馈。',
+        '「英里、咸陽、征服、征人」等詞會保持應有的繁體寫法。'
+        '維基地區用詞只替換兩個字及以上的詞。'
+        '感謝 GitHub 用戶 jam********* 的回饋。'),
     'Plugin description': _T(
         'An offline Simplified–Traditional conversion, with no LLM involved. '
         'Extras include a bilingual view that shows both scripts together, '
@@ -2083,6 +2080,14 @@ _MESSAGES = {
         'A recording tool for word-guessing games',
         '猜单词游戏录制工具',
         '猜單詞遊戲錄製工具'),
+    'About recommendation BreakTodo title': _T(
+        'BreakTodo (iOS)',
+        'BreakTodo（iOS）',
+        'BreakTodo（iOS）'),
+    'About recommendation BreakTodo desc': _T(
+        'Add detail to a task by sending messages. Ask AI only for advice.',
+        '用发消息的方式丰富任务信息。需要时再请 AI 给建议。',
+        '用發訊息的方式豐富任務資訊。需要時再請 AI 給建議。'),
     'About recommendation App Store button': _T(
         'App Store',
         'App Store',
