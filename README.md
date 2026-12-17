@@ -8,7 +8,7 @@ Convert Simplified and Traditional Chinese ebooks locally with built-in **OpenCC
 
 This repository continues development and maintenance of Hopkins’s [Chinese Text Conversion](https://www.mobileread.com/forums/showthread.php?t=275572) plugin for Calibre.
 
-**Current version: 4.2.24** · Requires Calibre 6.0 or later · Type: **Main library toolbar action**
+**Current version: 5.0.26** · Requires Calibre 6.0 or later · Type: **Main library toolbar action**
 
 ---
 
@@ -39,7 +39,7 @@ Then install again via **Load plugin from file**.
 - **Traditional ↔ Simplified Chinese**, plus **regional Traditional variants** (Mainland, Hong Kong, and Taiwan usage)
 - **Quotation marks** (Western vs. East Asian styles), **horizontal/vertical layout**, and **punctuation** adjustments
 - Process **EPUB / AZW3** books in the library: conversion **adds a new book** and **does not modify** the original file
-- UI languages: **English**, **简体中文**, **繁体中文（台湾）**, **繁体中文（香港）**
+- UI languages: **English**, **简体中文**, **繁体中文（台湾）**, **繁体中文（香港）**, **日本語**, **Tiếng Việt**
 - Conversion uses smarter word segmentation (**Jieba**) by default. Uncheck **Smarter word segmentation** to use **OpenCC mmseg** (dictionary longest-match, faster). Jieba can improve phrase-level accuracy for some texts (e.g. avoiding wrong cuts like 王后; first use may be a bit slower).
 - **Forced conversion (coverage first)** normalizes mixed Simplified/Traditional text through a Simplified pivot before rebuilding the selected Traditional form. It uses only the bundled OpenCC rules and can convert more text at the cost of regional-wording precision. It is not typo proofreading. The option requires bilingual annotation so the original remains visible below. Bilingual annotation is off by default.
 - Generated library books receive an identifying title suffix by default, such as `_繁體中文_香港_双语标注_07-29_21-34`. The ending records the local month, day, hour, and minute; books generated in the same minute receive `_2`, `_3`, and so on. The suffix can be disabled in Advanced options.

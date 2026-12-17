@@ -2,14 +2,22 @@
 
 __license__ = 'GPL v3'
 
-# UI language: 0=English, 1=Simplified Chinese, 2=Traditional (Taiwan), 3=Traditional (Hong Kong)
+# UI language: 0=English, 1=Simplified Chinese, 2=Traditional (Taiwan),
+# 3=Traditional (Hong Kong), 4=Japanese, 5=Vietnamese.
+# Saved prefs store the integer. New languages stay at the end so 0–3 do not move.
 # All user-visible strings must use _('msgid') or ngettext() from this module.
 UI_LANG_EN = 0
 UI_LANG_ZH_CN = 1
 UI_LANG_ZH_TW = 2
 UI_LANG_ZH_HK = 3
+UI_LANG_JA = 4
+UI_LANG_VI = 5
 
-UI_LANG_CODES = ('en', 'zh_CN', 'zh_TW', 'zh_HK')
+UI_LANG_CODES = ('en', 'zh_CN', 'zh_TW', 'zh_HK', 'ja', 'vi')
+_UI_LANGS = frozenset((
+    UI_LANG_EN, UI_LANG_ZH_CN, UI_LANG_ZH_TW, UI_LANG_ZH_HK,
+    UI_LANG_JA, UI_LANG_VI,
+))
 TRADITIONAL_UI_LANGS = frozenset((UI_LANG_ZH_TW, UI_LANG_ZH_HK))
 
 # Taiwan → Hong Kong UI wording (applied to zh_TW strings for UI_LANG_ZH_HK).
@@ -45,10 +53,26 @@ def _traditional_chinese_for_hong_kong(text):
     return text
 
 
+def _load_extra_catalogs():
+    '''Japanese and Vietnamese overlays, keyed by the English msgid.'''
+    try:
+        from calibre_plugins.chinese_text_conversion.i18n_ja import MESSAGES as ja
+        from calibre_plugins.chinese_text_conversion.i18n_vi import MESSAGES as vi
+    except ImportError:
+        from i18n_ja import MESSAGES as ja
+        from i18n_vi import MESSAGES as vi
+    return ja, vi
+
+
 def _finalize_message_catalog():
-    for entry in _MESSAGES.values():
+    ja, vi = _load_extra_catalogs()
+    for key, entry in _MESSAGES.items():
         entry[UI_LANG_ZH_HK] = _traditional_chinese_for_hong_kong(
             entry[UI_LANG_ZH_TW])
+        # Missing overlay entries stay in English. Chinese sample glyphs
+        # (quote demos, title-suffix markers) are left that way on purpose.
+        entry[UI_LANG_JA] = ja.get(key, entry[UI_LANG_EN])
+        entry[UI_LANG_VI] = vi.get(key, entry[UI_LANG_EN])
 
 
 # English msgid -> per-language string
@@ -69,9 +93,9 @@ _MESSAGES = {
         'Sheldon（Hopkins1 社区分支维护）',
         'Sheldon（Hopkins1 社群分支維護）'),
     'Plugin catalog released': _T(
-        'Released: 15 Dec, 2026',
-        '发布：2026年12月15日',
-        '發佈：2026年12月15日'),
+        'Released: 16 Dec, 2026',
+        '发布：2026年12月16日',
+        '發佈：2026年12月16日'),
     'Plugin catalog calibre requirement': _T(
         'Requires calibre 6.0.0 or later',
         '需要 calibre 6.0.0 或更高版本',
@@ -1824,15 +1848,12 @@ _MESSAGES = {
         '最新更新（{date}）：{note}',
         '最新更新（{date}）：{note}'),
     'About whats new': _T(
-        'Words such as 英里, 咸陽, 征服, and 征人 now keep the intended traditional form. '
-        'Wikipedia regional wording only changes words of two characters or more. '
-        'Thanks to user jam********* on GitHub.',
-        '「英里、咸阳、征服、征人」等词会保持应有的繁体写法。'
-        '维基地区用词只替换两个字及以上的词。'
-        '感谢 GitHub 用户 jam********* 的反馈。',
-        '「英里、咸陽、征服、征人」等詞會保持應有的繁體寫法。'
-        '維基地區用詞只替換兩個字及以上的詞。'
-        '感謝 GitHub 用戶 jam********* 的回饋。'),
+        'The interface can now be shown in Japanese and Vietnamese. '
+        'Choose 日本語 or Tiếng Việt under Interface Language.',
+        '界面现在可以选择日语和越南语。'
+        '在「界面语言」里选择「日本語」或「Tiếng Việt」。',
+        '介面現在可以選擇日語和越南語。'
+        '在「介面語言」裡選擇「日本語」或「Tiếng Việt」。'),
     'Plugin description': _T(
         'An offline Simplified–Traditional conversion, with no LLM involved. '
         'Extras include a bilingual view that shows both scripts together, '
@@ -1891,21 +1912,21 @@ _MESSAGES = {
         '• Batch convert EPUB/AZW3 in the library; adds new books, originals unchanged\n'
         '• Optional ZhConvert online window for manually entered short text (never reads books)\n'
         '• Library conversion log shows character counts, process time, and OpenCC replacement statistics\n'
-        '• Optional conversion summary stored in book Comments; OpenCC ver.1.4.3-dev dictionaries; UI: English, Simplified Chinese, Traditional (Taiwan / Hong Kong)',
+        '• Optional conversion summary stored in book Comments; OpenCC ver.1.4.3-dev dictionaries; UI: English, Simplified Chinese, Traditional (Taiwan / Hong Kong), Japanese, Vietnamese',
         '• 繁体 ↔ 简体，以及繁体地区用词互转（大陆 / 香港 / 台湾）\n'
         '• 香港 ↔ 台湾繁体互转；简繁/繁简流程中支持香港、台湾惯用词语模式\n'
         '• 引号样式、从左到右/从上到下的排版与标点调整\n'
         '• 在书库中批量处理 EPUB / AZW3；生成新书，不修改原书\n'
         '• 可选的繁化姬在线短文本窗口，仅处理手动输入的文字（不读取书籍）\n'
         '• 书库转换日志展示字符数、耗时与 OpenCC 替换统计\n'
-        '• 可选将转换摘要写入书籍简介；OpenCC ver.1.4.3-dev 词库；界面可选 English / 简体中文 / 繁体（台湾）/ 繁体（香港）',
+        '• 可选将转换摘要写入书籍简介；OpenCC ver.1.4.3-dev 词库；界面可选 English / 简体中文 / 繁体（台湾）/ 繁体（香港）/ 日本語 / Tiếng Việt',
         '• 繁體 ↔ 簡體，以及繁體地區用詞互轉（大陸 / 香港 / 臺灣）\n'
         '• 香港 ↔ 臺灣繁體互轉；簡繁/繁簡流程中支援香港、臺灣慣用詞語模式\n'
         '• 引號樣式、從左到右/從上到下的排版與標點調整\n'
         '• 在書庫中批次處理 EPUB / AZW3；產生新書，不修改原書\n'
         '• 可選的繁化姬線上短文字視窗，僅處理手動輸入的文字（不讀取書籍）\n'
         '• 書庫轉換日誌展示字元數、耗時與 OpenCC 替換統計\n'
-        '• 可選將轉換摘要寫入書籍簡介；OpenCC ver.1.4.3-dev 詞庫；介面可選 English / 簡體中文 / 繁體（台灣）/ 繁體（香港）'),
+        '• 可選將轉換摘要寫入書籍簡介；OpenCC ver.1.4.3-dev 詞庫；介面可選 English / 簡體中文 / 繁體（台灣）/ 繁體（香港）/ 日本語 / Tiếng Việt'),
     'About quick start': _T(
         'About quick start',
         '快速上手',
@@ -2149,7 +2170,7 @@ _finalize_message_catalog()
 
 
 def normalize_ui_language(lang_index):
-    if lang_index in (UI_LANG_EN, UI_LANG_ZH_CN, UI_LANG_ZH_TW, UI_LANG_ZH_HK):
+    if lang_index in _UI_LANGS:
         return lang_index
     return detect_calibre_ui_language()
 
@@ -2161,6 +2182,8 @@ def ui_language_combo_items():
         '简体中文',
         '繁體中文（臺灣）',
         '繁體中文（香港）',
+        '日本語',
+        'Tiếng Việt',
     ]
 
 
@@ -2174,7 +2197,7 @@ def get_ui_language():
 
 
 def detect_calibre_ui_language():
-    '''Map calibre GUI language to plugin UI language (EN / zh_CN / zh_TW / zh_HK).'''
+    '''Map calibre GUI language to plugin UI language.'''
     try:
         from calibre.utils.localization import get_lang
         lang = (get_lang() or '').replace('-', '_').lower()
@@ -2190,6 +2213,11 @@ def detect_calibre_ui_language():
         return UI_LANG_ZH_TW
     if lang.startswith('zh'):
         return UI_LANG_ZH_CN
+    base = lang.split('_', 1)[0]
+    if base == 'ja':
+        return UI_LANG_JA
+    if base == 'vi':
+        return UI_LANG_VI
     return UI_LANG_EN
 
 
@@ -2203,7 +2231,7 @@ def translate(message, lang=None):
     entry = _MESSAGES.get(message)
     if entry is None:
         return message
-    if lang not in (UI_LANG_EN, UI_LANG_ZH_CN, UI_LANG_ZH_TW, UI_LANG_ZH_HK):
+    if lang not in _UI_LANGS:
         lang = _current_ui_lang
     return entry.get(lang, message)
 
@@ -2213,7 +2241,7 @@ def _(message):
 
 
 def ngettext(singular, plural, n):
-    '''Plugin-catalog plural strings (English / 简体 / 繁体台湾 / 繁体香港).'''
+    '''Plugin-catalog plural strings (English / 简体 / 繁体 / 日本語 / Tiếng Việt).'''
     if n == 1:
         return _(singular)
     return _(plural)

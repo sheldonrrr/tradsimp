@@ -38,6 +38,8 @@ PLUGIN_FILES = [
     'ui_style.py',
     'dialogs.py',
     'i18n.py',
+    'i18n_ja.py',
+    'i18n_vi.py',
     'main.py',
     'zhconvert_api.py',
     'vision_ocr.py',
