@@ -12,7 +12,7 @@ MESSAGES = {
     'Plugin catalog description': (
         'Chuyển sách điện tử giản thể và phồn thể ngoại tuyến bằng OpenCC, kèm công cụ văn bản ngắn trực tuyến ZhConvert (tùy chọn). Bản cộng đồng bảo trì.'),
     'Plugin catalog author': 'Sheldon (nhánh cộng đồng của Hopkins1)',
-    'Plugin catalog released': 'Phát hành: 16 tháng 12, 2026',
+    'Plugin catalog released': 'Phát hành: 17 tháng 12, 2026',
     'Plugin catalog calibre requirement': 'Cần calibre 6.0.0 trở lên',
     'Plugin catalog platforms': 'Nền tảng: linux, osx, windows',
     'Brand dialog tagline': 'Chuyển sách điện tử ngoại tuyến, kèm công cụ văn bản ngắn trực tuyến tùy chọn',
@@ -639,9 +639,9 @@ MESSAGES = {
     'About Chinese Conversion · 简繁转换': 'Giới thiệu Chinese Conversion · 简繁转换',
     'Version {}': 'Phiên bản {}',
     'Version: {}': 'Phiên bản: {}',
-    'About latest update': 'Cập nhật mới nhất ({date}): {note}',
+    'About latest update': 'Sửa gần đây ({date}): {note}',
     'About whats new': (
-        'Giao diện nay có tiếng Nhật và tiếng Việt. Chọn 日本語 hoặc Tiếng Việt trong Ngôn ngữ giao diện.'),
+        'Cảm ơn p***** đã góp ý. Liên kết chương vẫn giữ nguyên khi đổi hướng chữ hoặc phông tiếng Trung, và chú thích chỉ có hình vẫn mở được sau khi xóa ảnh.'),
     'Plugin description': (
         'Cách chuyển giản–phồn ngoại tuyến, không có LLM. Thêm chế độ song ngữ hiện cả hai dạng chữ, xóa ảnh, khoảng trắng đầu đoạn và phông nhúng, cùng một chế độ chuyển mọi chữ. Mục tiêu là chuyển sách điện tử đơn giản, miễn phí và dễ dùng. EPUB hiện cho kết quả tốt nhất.'),
     'About MobileRead link': '<a href="{url}">Chủ đề phát hành trên MobileRead</a>',

@@ -93,9 +93,9 @@ _MESSAGES = {
         'Sheldon（Hopkins1 社区分支维护）',
         'Sheldon（Hopkins1 社群分支維護）'),
     'Plugin catalog released': _T(
-        'Released: 16 Dec, 2026',
-        '发布：2026年12月16日',
-        '發佈：2026年12月16日'),
+        'Released: 17 Dec, 2026',
+        '发布：2026年12月17日',
+        '發佈：2026年12月17日'),
     'Plugin catalog calibre requirement': _T(
         'Requires calibre 6.0.0 or later',
         '需要 calibre 6.0.0 或更高版本',
@@ -1844,16 +1844,13 @@ _MESSAGES = {
     'Version {}': _T('Version {}', '版本 {}', '版本 {}'),
     'Version: {}': _T('Version: {}', '版本：{}', '版本：{}'),
     'About latest update': _T(
-        'Latest update ({date}): {note}',
-        '最新更新（{date}）：{note}',
-        '最新更新（{date}）：{note}'),
+        'Recent fix ({date}): {note}',
+        '最近修复（{date}）：{note}',
+        '最近修復（{date}）：{note}'),
     'About whats new': _T(
-        'The interface can now be shown in Japanese and Vietnamese. '
-        'Choose 日本語 or Tiếng Việt under Interface Language.',
-        '界面现在可以选择日语和越南语。'
-        '在「界面语言」里选择「日本語」或「Tiếng Việt」。',
-        '介面現在可以選擇日語和越南語。'
-        '在「介面語言」裡選擇「日本語」或「Tiếng Việt」。'),
+        'Thanks to p***** for the feedback. Chapter links stay intact when the text direction or Chinese font changes, and a footnote that was only a small image can still be opened after images are removed.',
+        '感谢 p***** 的反馈。更改文字方向或统一中文字体后，章节链接仍然有效；移除图片后，原先只有小图标的脚注仍然可以打开。',
+        '感謝 p***** 的回饋。更改文字方向或統一中文字體後，章節連結仍然有效；移除圖片後，原先只有小圖示的註腳仍然可以打開。'),
     'Plugin description': _T(
         'An offline Simplified–Traditional conversion, with no LLM involved. '
         'Extras include a bilingual view that shows both scripts together, '

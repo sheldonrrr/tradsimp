@@ -33,6 +33,9 @@ from calibre_plugins.chinese_text_conversion.resources.bilingual import (
     BILINGUAL_MODE_FULL, align_conversion_segments,
     format_bilingual_html, normalize_bilingual_mode, strip_bilingual_annotations,
 )
+from calibre_plugins.chinese_text_conversion.resources.body_class import (
+    append_calibre_chinese_text_class,
+)
 from calibre_plugins.chinese_text_conversion.resources.cjk_fonts import (
     CJK_FONT_POLICY_KEEP, CJK_FONT_STYLE_MARKER, apply_cjk_font_policy,
     cjk_font_style_block, normalize_cjk_font_policy, strip_cjk_font_style_blocks,
@@ -332,15 +335,8 @@ class HTML_TextProcessor(HTMLParser):
         self._at_paragraph_start = False
         return False
 
-    def _ensure_body_chinese_text_class(self, tag_text):
-        if "calibre-chinese_text" in tag_text:
-            return tag_text
-        if "class=" in tag_text:
-            return re.sub(
-                r"class=(['\"])(.+)\1",
-                r"class=\1\2 calibre-chinese_text\1",
-                tag_text)
-        return re.sub(r"<body", r'<body class="calibre-chinese_text"', tag_text)
+    def _ensure_body_chinese_text_class(self, tag_text, attrs):
+        return append_calibre_chinese_text_class(tag_text, attrs)
 
     def _maybe_inject_bilingual_style(self):
         if self._bilingual_style_injected or not self._bilingual_enabled():
@@ -379,7 +375,7 @@ class HTML_TextProcessor(HTMLParser):
                 self.criteria[OUTPUT_ORIENTATION] != 0
                 or self._bilingual_enabled()
                 or self._cjk_font_unify_enabled()):
-            tag_text = self._ensure_body_chinese_text_class(tag_text)
+            tag_text = self._ensure_body_chinese_text_class(tag_text, attrs)
             if self._bilingual_enabled() and not self._bilingual_style_injected:
                 # No </head> seen (unusual markup) — inject style before body.
                 self._maybe_inject_bilingual_style()

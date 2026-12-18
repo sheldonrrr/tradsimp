@@ -152,6 +152,48 @@ def _remove_package_items(container, names, changed_files):
     return removed_any
 
 
+def _mark_footnote_image_links(container, image_names, changed_files):
+    """Leave a text marker in image-only footnote links before the icons go."""
+    if not image_names:
+        return False
+    try:
+        from calibre_plugins.chinese_text_conversion.resources.footnote_markers import (
+            mark_image_only_footnote_links,
+        )
+    except Exception:
+        return False
+
+    targets = set(image_names)
+    changed_any = False
+    for name, mt in list(container.mime_map.items()):
+        if mt not in OEB_DOCS:
+            continue
+        try:
+            root = container.parsed(name)
+        except Exception:
+            continue
+
+        def resolve(href, base=name):
+            try:
+                return container.href_to_name(href, base)
+            except Exception:
+                return None
+
+        try:
+            marked = mark_image_only_footnote_links(root, targets, resolve)
+        except Exception:
+            continue
+        if not marked:
+            continue
+        try:
+            container.dirty(name)
+        except Exception:
+            pass
+        _mark_changed(changed_files, name)
+        changed_any = True
+    return changed_any
+
+
 def _scrub_links_to_names(container, target_names, changed_files):
     if not target_names:
         return False
@@ -249,6 +291,8 @@ def apply_resource_stripping(container, criteria, changed_files):
 
     if remove_images:
         image_names = _collect_names(container, _is_image_item)
+        if image_names and _mark_footnote_image_links(container, image_names, changed_files):
+            changed = True
         if image_names and _scrub_links_to_names(container, image_names, changed_files):
             changed = True
         if image_names and _remove_package_items(container, image_names, changed_files):

@@ -12,7 +12,7 @@ MESSAGES = {
     'Plugin catalog description': (
         'OpenCC によるオフラインの電子書籍簡繁変換。任意で繁化姫のオンライン短文ツールも使えます。コミュニティ保守版。'),
     'Plugin catalog author': 'Sheldon（Hopkins1 のコミュニティフォーク）',
-    'Plugin catalog released': '公開：2026年12月16日',
+    'Plugin catalog released': '公開：2026年12月17日',
     'Plugin catalog calibre requirement': 'calibre 6.0.0 以降が必要です',
     'Plugin catalog platforms': '対応環境：linux、osx、windows',
     'Brand dialog tagline': 'オフラインの電子書籍簡繁変換。任意のオンライン短文ツール付き',
@@ -640,9 +640,9 @@ MESSAGES = {
     'About Chinese Conversion · 简繁转换': 'Chinese Conversion · 簡繁変換 について',
     'Version {}': 'バージョン {}',
     'Version: {}': 'バージョン：{}',
-    'About latest update': '最新の更新（{date}）：{note}',
+    'About latest update': '最近の修正（{date}）：{note}',
     'About whats new': (
-        '表示言語に日本語とベトナム語を追加しました。表示言語から「日本語」または「Tiếng Việt」を選べます。'),
+        'p***** さんの指摘に感謝します。文字方向や中国語フォントを変えても章へのリンクは残り、画像だけの脚注も、画像を削除したあと開けます。'),
     'Plugin description': (
         'LLM を使わない、オフラインの簡繁変換です。対訳表示、画像の削除、段落先頭の空白の削除、埋め込みフォントの削除、すべての字を変換するモードもあります。簡単で無料で使いやすい電子書籍の簡繁変換を目指しています。いまは EPUB がいちばん安定します。'),
     'About MobileRead link': '<a href="{url}">MobileRead の公開スレッド</a>',

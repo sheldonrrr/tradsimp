@@ -5,14 +5,14 @@ __license__   = 'GPL v3'
 import os, re
 
 try:
-    from qt.core import (Qt, QUrl, QEvent, QVBoxLayout, QLabel, QComboBox, QApplication, QSizePolicy,
+    from qt.core import (Qt, QUrl, QEvent, QIcon, QStyle, QVBoxLayout, QLabel, QComboBox, QApplication, QSizePolicy,
                   QGroupBox, QButtonGroup, QRadioButton, QDialogButtonBox, QHBoxLayout,
                   QProgressDialog, QSize, QDialog, QCheckBox, QSpinBox, QScrollArea, QWidget,
                   QPushButton, QPlainTextEdit, QProgressBar, QObject, QThread, pyqtSignal, pyqtSlot,
                   QListWidget, QListWidgetItem, QAbstractItemView, QTableWidget,
                   QTableWidgetItem, QLineEdit, QCompleter, QHeaderView, QStringListModel)
 except ImportError:
-    from PyQt5.Qt import (Qt, QVBoxLayout, QLabel, QComboBox, QApplication, QSizePolicy,
+    from PyQt5.Qt import (Qt, QIcon, QStyle, QVBoxLayout, QLabel, QComboBox, QApplication, QSizePolicy,
                           QGroupBox, QButtonGroup, QRadioButton, QDialogButtonBox, QHBoxLayout,
                           QProgressDialog, QSize, QDialog, QCheckBox, QSpinBox, QScrollArea, QWidget,
                           QPushButton, QPlainTextEdit, QProgressBar, QListWidget, QListWidgetItem,
@@ -3519,6 +3519,31 @@ class ConversionDialog(Dialog):
         return self.punctuation_dialog.getRegex()
 
 
+def _dialog_standard_icon(widget, pixmap_name):
+    '''Calibre's dialog check (ok.png) or the close mark, from the current style.'''
+    style = widget.style()
+    pixmap = getattr(QStyle, pixmap_name, None)
+    if pixmap is None:
+        enum = getattr(QStyle, 'StandardPixmap', None)
+        pixmap = getattr(enum, pixmap_name, None) if enum is not None else None
+    icon = QIcon()
+    if pixmap is not None:
+        try:
+            icon = style.standardIcon(pixmap)
+        except TypeError:
+            icon = style.standardIcon(pixmap, None, widget)
+    if icon is not None and not icon.isNull():
+        return icon
+    loader = getattr(QIcon, 'ic', None)
+    if loader is None:
+        return QIcon()
+    filename = 'ok.png' if pixmap_name == 'SP_DialogOkButton' else 'window-close.png'
+    try:
+        return loader(filename)
+    except Exception:
+        return QIcon()
+
+
 class LibraryConversionStatusDialog(QDialog):
     '''Processing / complete status and text preview when converting library books.'''
 
@@ -3599,6 +3624,7 @@ class LibraryConversionStatusDialog(QDialog):
         self.close_btn = self.button_box.button(QDialogButtonBox.Close)
         self.close_btn.setEnabled(False)
         self.close_btn.setText(_('Close'))
+        self._sync_close_button_icon()
         self.button_box.rejected.connect(self.reject)
         layout.addWidget(self.button_box)
         apply_dialog_stylesheet(self)
@@ -3625,6 +3651,15 @@ class LibraryConversionStatusDialog(QDialog):
         self.hide_btn.setEnabled(True)
         self.hide_btn.setVisible(True)
         self.close_btn.setEnabled(False)
+        self._sync_close_button_icon()
+
+    def _sync_close_button_icon(self):
+        '''A check while finished, so the button does not look like a failure.'''
+        done = not self._processing and self.close_btn.isEnabled()
+        icon = _dialog_standard_icon(
+            self, 'SP_DialogOkButton' if done else 'SP_DialogCloseButton')
+        if icon is not None and not icon.isNull():
+            self.close_btn.setIcon(icon)
 
     def set_complete(self, completed_images=None):
         self._processing = False
@@ -3638,11 +3673,13 @@ class LibraryConversionStatusDialog(QDialog):
         self.hide_btn.setEnabled(False)
         self.hide_btn.setVisible(False)
         self.close_btn.setEnabled(True)
+        self._sync_close_button_icon()
 
     def apply_translations(self):
         self.setWindowTitle(_('Chinese Conversion'))
         self.hide_btn.setText(_('Hide'))
         self.close_btn.setText(_('Close'))
+        self._sync_close_button_icon()
         self.headline.setText(_('Processing progress'))
         if self.close_btn.isEnabled():
             if not self.status_label.text():
