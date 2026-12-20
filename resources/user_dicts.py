@@ -89,6 +89,42 @@ MANAGED_DICT_FILES = (
     'CJK_Compatibility_Ideographs.txt',
 )
 
+# User-facing names for the dictionary manager. Filenames stay internal.
+DICT_DISPLAY_MSGIDS = {
+    USER_PHRASES_FILE: 'Dictionary name custom phrases',
+    'STPhrases.txt': 'Dictionary name s2t phrases',
+    'STPhrases_GeneratedFromRegionalPhrases.txt': 'Dictionary name regional phrases',
+    'STCharacters.txt': 'Dictionary name s2t characters',
+    'TSPhrases.txt': 'Dictionary name t2s phrases',
+    'TSCharacters.txt': 'Dictionary name t2s characters',
+    'TSCharactersExt.txt': 'Dictionary name t2s extra characters',
+    'TWPhrases.txt': 'Dictionary name Taiwan phrases',
+    'TWPhrasesRev.txt': 'Dictionary name Taiwan phrases reverse',
+    'TWVariants.txt': 'Dictionary name Taiwan variants',
+    'TWVariantsPhrases.txt': 'Dictionary name Taiwan variant phrases',
+    'TWVariantsRev.txt': 'Dictionary name Taiwan variants reverse',
+    'TWVariantsRevPhrases.txt': 'Dictionary name Taiwan variant phrases reverse',
+    'HKPhrases.txt': 'Dictionary name Hong Kong phrases',
+    'HKPhrasesRev.txt': 'Dictionary name Hong Kong phrases reverse',
+    'HKVariants.txt': 'Dictionary name Hong Kong variants',
+    'HKVariantsPhrases.txt': 'Dictionary name Hong Kong variant phrases',
+    'HKVariantsRev.txt': 'Dictionary name Hong Kong variants reverse',
+    'HKVariantsRevPhrases.txt': 'Dictionary name Hong Kong variant phrases reverse',
+    'JPShinjitaiCharacters.txt': 'Dictionary name Japanese characters',
+    'JPShinjitaiPhrases.txt': 'Dictionary name Japanese phrases',
+    'JPShinjitaiCharactersRev.txt': 'Dictionary name Japanese characters reverse',
+    'CJK_Compatibility_Ideographs.txt': 'Dictionary name compatibility characters',
+}
+
+
+def dictionary_display_name(name):
+    '''Friendly label for a managed dictionary file.'''
+    from calibre_plugins.chinese_text_conversion.i18n import _
+    msgid = DICT_DISPLAY_MSGIDS.get(name)
+    if msgid:
+        return _(msgid)
+    return name or ''
+
 
 def _user_phrases_has_data(text):
     for line in (text or '').splitlines():
@@ -291,6 +327,18 @@ def bundled_opencc_pin():
 
 def bundled_opencc_tag():
     return bundled_opencc_pin()[1]
+
+
+def friendly_opencc_tag(tag=None):
+    '''Short dictionary version for the UI, without a development suffix.'''
+    if tag is None:
+        tag = bundled_opencc_tag()
+    text = str(tag or '').strip()
+    if text.endswith('-dev'):
+        text = text[:-4]
+    if text.startswith('ver.'):
+        text = text[4:]
+    return text or str(tag or '')
 
 
 def phrase_direction_label(direction):

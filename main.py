@@ -15,7 +15,8 @@ except ImportError:
 
 from calibre.gui2.tweak_book.plugin import Tool
 from calibre.gui2.tweak_book import editor_name
-from calibre.gui2 import error_dialog, info_dialog, question_dialog
+from calibre_plugins.chinese_text_conversion.notices import (
+    ask_confirm, show_notice, show_problem)
 from calibre.ebooks.oeb.polish.container import OEB_DOCS, OEB_STYLES, get_container
 try:
     from calibre.ebooks.oeb.polish.toc import get_toc, find_existing_ncx_toc, commit_toc
@@ -569,7 +570,7 @@ class TradSimpChinese(Tool):
     def dispatcher(self):
         container = self.current_container  # The book being edited as a container object
         if not container:
-            return info_dialog(self.gui, _('No book open'),
+            return show_notice(self.gui, _('No book open'),
                         _('Need to have a book open first.'), show=True)
 
         self.filesChanged = False
@@ -603,7 +604,7 @@ class TradSimpChinese(Tool):
                     OCR_LARGE_IMAGE_COUNT_THRESHOLD, count_image_resources)
                 image_count = count_image_resources(self.current_container)
                 if image_count >= OCR_LARGE_IMAGE_COUNT_THRESHOLD:
-                    proceed = question_dialog(
+                    proceed = ask_confirm(
                         self.gui,
                         _('Vision OCR large job notice'),
                         _('Vision OCR large job summary').format(image_count),
@@ -617,7 +618,7 @@ class TradSimpChinese(Tool):
                 if criteria[ENABLE_VISION_OCR]:
                     notice = get_missing_ocr_language_notice(criteria[INPUT_LOCALE])
                     if notice:
-                        proceed = question_dialog(
+                        proceed = ask_confirm(
                             self.gui,
                             _('Vision OCR language notice'),
                             _('Vision OCR language notice summary'),
@@ -643,7 +644,7 @@ class TradSimpChinese(Tool):
                 conversion = get_configuration(criteria)
 ##                print("Conversion: ", conversion);
                 if conversion == 'unsupported_conversion':
-                    info_dialog(self.gui, _('No Changes'),
+                    show_notice(self.gui, _('No Changes'),
                     _('The output configuration selected is not supported.\n Please use a different Input/Output Language Styles combination'), show=True)
                 else:
                     QApplication.setOverrideCursor(QCursor(Qt.WaitCursor))
@@ -661,7 +662,7 @@ class TradSimpChinese(Tool):
                 QApplication.restoreOverrideCursor()
                 # Something bad happened report the error to the user
                 import traceback
-                error_dialog(self.gui, _('Failed'),
+                show_problem(self.gui, _('Failed'),
                     _('Failed to convert Chinese, click "Show details" for more info'),
                     det_msg=traceback.format_exc(), show=True)
                 # Revert to the saved restore point
@@ -677,7 +678,7 @@ class TradSimpChinese(Tool):
                     # have made
                     self.boss.apply_container_update_to_gui()
                 elif conversion != 'unsupported_conversion':
-                    info_dialog(self.gui, _('No Changes'),
+                    show_notice(self.gui, _('No Changes'),
                                 _('No text meeting your criteria was found to change.\nNo changes made.'), show=True)
                 if conversion != 'unsupported_conversion':
                     from calibre_plugins.chinese_text_conversion.library_flow import (
@@ -685,7 +686,7 @@ class TradSimpChinese(Tool):
                     )
                     diagnostic_log = format_conversion_diagnostics_log(self.converter)
                     if diagnostic_log:
-                        info_dialog(
+                        show_notice(
                             self.gui,
                             _('Conversion diagnostics'),
                             _('Conversion completed with suspicious text that may need review.'),
@@ -699,7 +700,7 @@ class TradSimpChinese(Tool):
             # Only convert the selected file
             name = editor_name(self.gui.central.current_editor)
             if not name or container.mime_map[name] not in OEB_DOCS:
-                return info_dialog(self.gui, _('Cannot Process'),
+                return show_notice(self.gui, _('Cannot Process'),
                         _('No file open for editing or the current file is not an (x)html file.'), show=True)
 
             data = container.raw_data(name)

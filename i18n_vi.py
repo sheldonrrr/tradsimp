@@ -46,9 +46,13 @@ MESSAGES = {
     'OpenCC dictionary version: {}': 'Từ điển OpenCC: {}',
     'OpenCC dictionary version with local: {0} + {1} files ({2})': (
         'Từ điển OpenCC: {0} + bản máy (các tệp {1}: {2})'),
+    'OpenCC dictionary version with custom': (
+        'Từ điển OpenCC: {}. Đang dùng các chỉnh sửa tùy chỉnh của bạn'),
     'Local OpenCC dictionaries: {}': 'Từ điển OpenCC trên máy: {}',
     'OpenCC dictionaries intro': (
-        'Quản lý từ điển tùy chỉnh tại đây. Với vài mục thêm, hãy dùng mục đầu bên trái, UserPhrases.txt (tệp từ điển tùy chỉnh). Mục đã lưu được dùng trước khi chuyển. Các mục còn lại là từ điển OpenCC đi kèm. Mỗi dòng một cặp: từ gốc, rồi phím Tab (không phải dấu cách), rồi từ đích. Lưu sẽ ghi một bản trên máy và thay tệp đi kèm cùng tên. Bản trên máy sẽ chặn các bản cập nhật từ điển sau này của plugin cho đến khi bạn xóa dữ liệu tùy chỉnh.'),
+        'Đây là danh sách từ OpenCC đi kèm. Nếu sửa và lưu, lần chuyển sẽ dùng bản trên máy của bạn. Dòng bắt đầu bằng # chỉ là ghi chú và không được dùng khi chuyển.'),
+    'Dictionary tip': 'Gợi ý',
+    'Dictionary tip hint': 'Hiện ghi chú của từ điển đang chọn.',
     'Dictionary comment lines hint': (
         'Dòng màu xám bắt đầu bằng # chỉ là ghi chú. Chúng không được dùng khi chuyển. Xóa # ở đầu dòng để dòng đó có hiệu lực.'),
     'UserPhrases.txt template': (
@@ -66,22 +70,47 @@ MESSAGES = {
         '# Xóa dữ liệu tùy chỉnh sẽ làm trống tệp này.\n'),
     '{} (bundled)': '{} (đi kèm)',
     '{} (local)': '{} (trên máy)',
+    '{} (custom)': '{} (đã tùy chỉnh)',
     '{} (custom dictionary file)': '{} (tệp từ điển tùy chỉnh)',
     'Bundled OpenCC: {} ({})': 'Từ điển OpenCC đi kèm: {} ({})',
+    'Built-in dictionaries: {}': 'Từ điển có sẵn: {}',
+    'Dictionary name custom phrases': 'Cụm từ của tôi',
+    'Dictionary name s2t phrases': 'Cụm từ giản thể sang phồn thể',
+    'Dictionary name regional phrases': 'Cách nói theo vùng',
+    'Dictionary name s2t characters': 'Chữ giản thể sang phồn thể',
+    'Dictionary name t2s phrases': 'Cụm từ phồn thể sang giản thể',
+    'Dictionary name t2s characters': 'Chữ phồn thể sang giản thể',
+    'Dictionary name t2s extra characters': 'Chữ bổ sung phồn thể sang giản thể',
+    'Dictionary name Taiwan phrases': 'Cách nói Đài Loan',
+    'Dictionary name Taiwan phrases reverse': 'Cách nói Đài Loan, chiều ngược',
+    'Dictionary name Taiwan variants': 'Dạng chữ Đài Loan',
+    'Dictionary name Taiwan variant phrases': 'Cụm từ dạng chữ Đài Loan',
+    'Dictionary name Taiwan variants reverse': 'Dạng chữ Đài Loan, chiều ngược',
+    'Dictionary name Taiwan variant phrases reverse': 'Cụm từ dạng chữ Đài Loan, chiều ngược',
+    'Dictionary name Hong Kong phrases': 'Cách nói Hồng Kông',
+    'Dictionary name Hong Kong phrases reverse': 'Cách nói Hồng Kông, chiều ngược',
+    'Dictionary name Hong Kong variants': 'Dạng chữ Hồng Kông',
+    'Dictionary name Hong Kong variant phrases': 'Cụm từ dạng chữ Hồng Kông',
+    'Dictionary name Hong Kong variants reverse': 'Dạng chữ Hồng Kông, chiều ngược',
+    'Dictionary name Hong Kong variant phrases reverse': 'Cụm từ dạng chữ Hồng Kông, chiều ngược',
+    'Dictionary name Japanese characters': 'Chữ Nhật dạng mới',
+    'Dictionary name Japanese phrases': 'Cụm từ chữ Nhật dạng mới',
+    'Dictionary name Japanese characters reverse': 'Chữ Nhật dạng mới, chiều ngược',
+    'Dictionary name compatibility characters': 'Chữ tương thích',
     'Save local dictionary': 'Lưu từ điển tùy chỉnh',
     'Delete custom data': 'Xóa dữ liệu tùy chỉnh',
     'Open dictionary folder': 'Mở thư mục từ điển tùy chỉnh',
-    'Save changes to {}?': 'Lưu các thay đổi vào {}?',
+    'Save changes to {}?': 'Lưu các thay đổi của “{}”?',
     'Restore the bundled OpenCC file for {}? Local edits will be discarded.': (
-        'Xóa bản trên máy của {}? Tệp OpenCC đi kèm sẽ được dùng lại.'),
+        'Xóa các chỉnh sửa tùy chỉnh của “{}”? Lần chuyển sẽ dùng lại từ điển có sẵn.'),
     'Delete custom phrase data? The default instructions will be restored.': (
         'Xóa dữ liệu cụm từ tùy chỉnh? Hướng dẫn mặc định của ngôn ngữ hiện tại sẽ được khôi phục.'),
-    'Saved local dictionary: {}': 'Đã lưu từ điển tùy chỉnh: {}',
-    'Restored bundled dictionary: {}': 'Đã xóa dữ liệu tùy chỉnh của {}. Tệp đi kèm đang được dùng lại.',
+    'Saved local dictionary: {}': 'Đã lưu. Lần chuyển sẽ dùng bản tùy chỉnh của “{}”.',
+    'Restored bundled dictionary: {}': 'Đã xóa chỉnh sửa tùy chỉnh của “{}”. Từ điển có sẵn đang được dùng lại.',
     'Custom data cleared. Default instructions restored.': (
         'Đã xóa dữ liệu tùy chỉnh và khôi phục hướng dẫn mặc định của ngôn ngữ hiện tại.'),
-    'Could not save the local dictionary.': 'Không lưu được từ điển tùy chỉnh.',
-    'This dictionary is already using the bundled file.': 'Từ điển này không có dữ liệu tùy chỉnh.',
+    'Could not save the local dictionary.': 'Không lưu được từ điển này. Hãy thử lại.',
+    'This dictionary is already using the bundled file.': 'Từ điển này không có chỉnh sửa tùy chỉnh để xóa.',
     'Phrase direction s2t': 'Giản thể → phồn thể (chung)',
     'Phrase direction s2tw': 'Giản thể → Đài Loan',
     'Phrase direction s2hk': 'Giản thể → Hồng Kông',
@@ -91,7 +120,7 @@ MESSAGES = {
     'Phrase direction t2tw': 'Phồn thể → Đài Loan',
     'Phrase direction t2hk': 'Phồn thể → Hồng Kông',
     'Custom phrases intro': (
-        'Thêm các cặp cụm từ của bạn. Chọn hướng chuyển, rồi nhập cụm gốc và cụm thay thế. Không cần phím Tab. Tìm trong danh sách để khỏi thêm cùng một cụm gốc hai lần.'),
+        'Danh sách này dùng để thêm cụm từ của bạn. Khi chuyển, các cụm này được dùng trước. Chọn hướng chuyển, nhập cụm gốc và cụm đích, rồi bấm Thêm.'),
     'Search custom phrases': 'Tìm cụm đã thêm',
     'Conversion direction': 'Hướng chuyển',
     'Original phrase': 'Cụm gốc',
@@ -105,7 +134,7 @@ MESSAGES = {
     'Select a phrase to delete.': 'Chọn một cụm trong danh sách để xóa.',
     'Clear custom phrases?': 'Xóa mọi cụm tùy chỉnh? Không hoàn tác được.',
     'No custom phrases to clear.': 'Không có cụm tùy chỉnh để xóa.',
-    'Cleared custom phrases.': 'Đã xóa các cụm tùy chỉnh.',
+    'Cleared custom phrases.': 'Đã xóa các cụm từ tùy chỉnh của bạn.',
     'Conversion mode:': 'Chế độ chuyển:',
     'Convert to:': 'Chuyển thành:',
     'Text to send:': 'Chữ sẽ gửi:',
@@ -123,6 +152,7 @@ MESSAGES = {
         'Công cụ trực tuyến tùy chọn: chỉ chữ nhập tại đây được gửi tới dịch vụ bên thứ ba. Chương trình này dùng <a href="{url}">API ZhConvert</a>; dùng ZhConvert cho mục đích thương mại phải trả phí. Chuyển sách điện tử vẫn hoàn toàn ngoại tuyến.'),
     'Contacting ZhConvert…': 'Đang kết nối ZhConvert…',
     'ZhConvert result metadata': 'Chế độ: {converter} · Mô-đun: {modules} · Từ điển: {revision}',
+    'ZhConvert result ready': 'Đã chuyển sang {mode}.',
     'Enter text before sending.': 'Hãy nhập chữ trước khi gửi.',
     'The selected conversion mode is not supported.': 'Chế độ chuyển đã chọn không được hỗ trợ.',
     'The text is too long for this short-text tool.': 'Chữ quá dài so với công cụ văn bản ngắn này.',
@@ -253,7 +283,7 @@ MESSAGES = {
     'Chinese script mark not one book': (
         'Mỗi lần chỉ thêm dấu cho một sách. Đang chọn {count} sách: {titles}.'),
     'Chinese script mark already': (
-        'Đã có dấu: “{title}” đã có cột giản/phồn: {marks}. Không thêm lại.'),
+        '“{title}” đã có dấu giản/phồn: {marks}.'),
     'Chinese script mark added': 'Đã thêm dấu giản/phồn cho “{title}”: {marks}.',
     'Chinese script mark added restart': (
         'Đã thêm dấu giản/phồn cho “{title}”: {marks}. Khởi động lại calibre để thấy cột này trong thư viện.'),
@@ -310,9 +340,9 @@ MESSAGES = {
     'Progress stage lighter output': 'Đang xóa phông/ảnh…',
     'Enable Vision OCR image enhancement': 'Bật tăng cường ảnh bằng Vision OCR',
     'Vision OCR help': 'Nhận chữ Trung trong ảnh và đưa vào phép chuyển (chỉ trên hệ thống được hỗ trợ).',
-    'Vision OCR unsupported': 'Vision OCR không được hỗ trợ',
+    'Vision OCR unsupported': 'Nhận chữ trong ảnh chưa dùng được',
     'Vision OCR unsupported message': (
-        'Vision OCR cần macOS 12 trở lên và Vision Framework trên máy hoạt động được. OCR đã tắt cho lần chuyển này.'),
+        'Đọc chữ Trung trong ảnh cần macOS 12 trở lên. Tính năng này đã tắt cho lần chuyển này.'),
     'Vision OCR language notice': 'Thông báo ngôn ngữ Vision OCR',
     'Vision OCR language notice summary': 'Ngôn ngữ OCR ưu tiên hiện không có trên thiết bị macOS này.',
     'OCR language missing problem': 'Thiếu ngôn ngữ OCR ưu tiên ({}) trên hệ thống này.',
@@ -363,19 +393,19 @@ MESSAGES = {
         'Không dùng cụm từ vùng khi chuyển Hồng Kông ↔ Đài Loan. Chỉ chỉnh dạng chữ; không đổi cách nói theo vùng.'),
     'Convert Chinese Text Simplified/Traditional': 'Chuyển giản–phồn',
     'No book open': 'Chưa mở sách',
-    'Need to have a book open first.': 'Hãy mở một sách trước.',
+    'Need to have a book open first.': 'Hãy mở một sách trước, rồi mới chuyển.',
     'Before: Text Conversion': 'Trước: chuyển chữ',
     'No Changes': 'Không đổi',
     'The output configuration selected is not supported.\n Please use a different Input/Output Language Styles combination': (
-        'Cấu hình đầu ra đã chọn không được hỗ trợ.\nHãy dùng một cặp kiểu ngôn ngữ đầu vào/đầu ra khác.'),
+        'Cặp ngôn ngữ này không chuyển được. Hãy chọn hướng chuyển khác.'),
     'Failed': 'Thất bại',
     'Failed to convert Chinese, click "Show details" for more info': (
         'Chuyển tiếng Trung thất bại, bấm “Hiện chi tiết” để xem thêm'),
     'No text meeting your criteria was found to change.\nNo changes made.': (
-        'Không thấy chữ nào khớp điều kiện để đổi.\nKhông thay đổi gì.'),
+        'Không có nội dung nào cần đổi.'),
     'Cannot Process': 'Không xử lý được',
     'No file open for editing or the current file is not an (x)html file.': (
-        'Không có tệp đang mở để sửa, hoặc tệp hiện tại không phải tệp (x)html.'),
+        'Hãy mở một tệp HTML trong trình soạn, rồi mới chuyển.'),
     'Converting': 'Đang chuyển',
     'OK': 'OK',
     'Start Processing': 'Bắt đầu xử lý',
@@ -401,7 +431,7 @@ MESSAGES = {
     'Background conversion is still running. You can reopen this window when processing completes.': (
         'Việc chuyển nền vẫn đang chạy. Cửa sổ này sẽ hiện lại khi xử lý xong.'),
     'Hide': 'Ẩn',
-    'Library conversion is already running.': 'Đang chuyển thư viện.',
+    'Library conversion is already running.': 'Thư viện đang được chuyển. Hãy đợi lần này xong rồi thử lại.',
     'No changes for “{}”; no new book created.': '“{}” không có thay đổi dùng được; không tạo sách mới.',
     'Source: {}\nNew book: {}\nLibrary id: {}\nFormat: {}\nSuffix: {}': (
         'Sách gốc: {}\nSách mới: {}\nMã thư viện: {}\nĐịnh dạng: {}\nHậu tố: {}'),
@@ -509,10 +539,13 @@ MESSAGES = {
     '----Log conversion stats end----': '----Kết thúc thống kê chuyển----',
     '----Log conversion diagnostics begin----': '----Bắt đầu chẩn đoán chuyển----',
     '----Log conversion diagnostics end----': '----Kết thúc chẩn đoán chuyển----',
-    'Conversion diagnostics: {} suspicious hits': 'Chẩn đoán chuyển: {} chỗ đáng ngờ',
-    '  Traditional-only input in Simplified mode: {}': '  Đầu vào chỉ phồn thể trong chế độ giản thể: {}',
-    '  Ambiguous character fallbacks: {}': '  Chữ nhiều dạng, dùng dạng thường gặp: {}',
-    '  Mixed input: {} (context: {})': '  Đầu vào lẫn lộn: {} (ngữ cảnh: {})',
+    'Conversion diagnostics: {} suspicious hits': 'Hãy xem {} chỗ này:',
+    'Conversion diagnostics': 'Hãy xem lại một phần chữ đã chuyển',
+    'Conversion completed with suspicious text that may need review.': (
+        'Chuyển xong. Một vài chữ nên xem lại một chút.'),
+    '  Traditional-only input in Simplified mode: {}': '  Chữ phồn thể gặp khi chuyển sang giản thể: {}',
+    '  Ambiguous character fallbacks: {}': '  Chữ có nhiều cách viết: {}',
+    '  Mixed input: {} (context: {})': '  Chữ lẫn giản thể và phồn thể: {} (chữ gần đó: {})',
     '  Ambiguous fallback: {} → {}': '  Một chữ, nhiều dạng: {} → {}',
     '… and {} more samples not shown': '… còn {} mẫu chưa hiện',
     'Conversion stats total characters: {}': 'Tổng số chữ: {}',
@@ -629,7 +662,7 @@ MESSAGES = {
     'No books selected': 'Chưa chọn sách',
     'Select one or more books in the library, then run Chinese Conversion.': (
         'Chọn một hoặc nhiều sách trong thư viện, rồi chạy chuyển giản–phồn.'),
-    'No conversion options were selected.': 'Chưa chọn tùy chọn chuyển nào.',
+    'No conversion options were selected.': 'Hãy chọn ít nhất một tùy chọn chuyển, rồi thử lại.',
     'Skipped (no EPUB/AZW3):': 'Đã bỏ qua (không có EPUB/AZW3):',
     'Conversion complete': 'Chuyển xong',
     'Converted text in one book:': 'Đã chuyển chữ trong một sách:',
@@ -648,7 +681,7 @@ MESSAGES = {
     'Version: {}': 'Phiên bản: {}',
     'About latest update': 'Cập nhật mới nhất ({date}): {note}',
     'About whats new': (
-        'Các tùy chọn như xóa ảnh vẫn chạy khi hướng ngôn ngữ và hướng chữ giữ nguyên.'),
+        'Lời nhắc dễ hiểu hơn, và cửa sổ từ điển tùy chỉnh cũng dễ dùng hơn.'),
     'Plugin description': (
         'Cách chuyển giản–phồn ngoại tuyến, không có LLM. Thêm chế độ song ngữ hiện cả hai dạng chữ, xóa ảnh, khoảng trắng đầu đoạn và phông nhúng, cùng một chế độ chuyển mọi chữ. Mục tiêu là chuyển sách điện tử đơn giản, miễn phí và dễ dùng. EPUB hiện cho kết quả tốt nhất.'),
     'About MobileRead link': '<a href="{url}">Chủ đề phát hành trên MobileRead</a>',
@@ -739,5 +772,6 @@ MESSAGES = {
         'Một số sách đã chọn không được đánh dấu là tiếng Trung hoặc tiếng Nhật.'),
     'Skip listed books': 'Bỏ qua các sách trong danh sách',
     'Skipped (language not Chinese/Japanese):': 'Đã bỏ qua (ngôn ngữ không phải Trung/Nhật):',
-    'All selected books were skipped by language check.': 'Mọi sách đã chọn đều bị bỏ qua vì kiểm tra ngôn ngữ.',
+    'All selected books were skipped by language check.': (
+        'Không chuyển sách nào đã chọn, vì ngôn ngữ không phải tiếng Trung hay tiếng Nhật.'),
 }

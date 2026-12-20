@@ -16,7 +16,8 @@ except ImportError:
     from PyQt5.QtCore import QObject, QThread, QTimer, Qt, pyqtSignal, pyqtSlot
 
 from calibre.gui2.actions import InterfaceAction
-from calibre.gui2 import error_dialog, info_dialog, question_dialog
+from calibre_plugins.chinese_text_conversion.notices import (
+    ask_confirm, show_notice, show_problem)
 from calibre.ebooks.oeb.polish.container import get_container
 from calibre_plugins.chinese_text_conversion import PLUGIN_NAME
 from calibre_plugins.chinese_text_conversion.icons import apply_action_icon
@@ -406,13 +407,13 @@ class ChineseTextAction(InterfaceAction):
     def _convert_selected_books(self, minimal=False):
         db = self.gui.current_db
         if db is None:
-            return error_dialog(
+            return show_problem(
                 self.gui, _('No library open'),
                 _('Open a calibre library first.'), show=True)
 
         book_ids = self._selected_book_ids()
         if not book_ids:
-            return error_dialog(
+            return show_problem(
                 self.gui, _('No books selected'),
                 _('Select one or more books in the library, then run Chinese Conversion.'),
                 show=True)
@@ -451,7 +452,7 @@ class ChineseTextAction(InterfaceAction):
         if criteria[ENABLE_VISION_OCR]:
             notice = get_missing_ocr_language_notice(criteria[INPUT_LOCALE])
             if notice:
-                proceed = question_dialog(
+                proceed = ask_confirm(
                     self.gui,
                     _('Vision OCR language notice'),
                     _('Vision OCR language notice summary'),
@@ -463,13 +464,13 @@ class ChineseTextAction(InterfaceAction):
                 if not proceed:
                     return
         if not criteria_has_selected_work(criteria):
-            return info_dialog(
+            return show_notice(
                 self.gui, _('No Changes'),
                 _('No conversion options were selected.'), show=True)
 
         conversion = get_configuration(criteria)
         if conversion == 'unsupported_conversion':
-            return info_dialog(
+            return show_notice(
                 self.gui, _('No Changes'),
                 _('The output configuration selected is not supported.\n Please use a different Input/Output Language Styles combination'),
                 show=True)
@@ -496,17 +497,17 @@ class ChineseTextAction(InterfaceAction):
 
         if not work:
             if skipped_language:
-                return info_dialog(
+                return show_notice(
                     self.gui, _('Cannot Process'),
                     _('All selected books were skipped by language check.'),
                     show=True)
-            return error_dialog(
+            return show_problem(
                 self.gui, _('Cannot Process'),
                 _('None of the selected books have an EPUB or AZW3 format.'),
                 show=True)
 
         if self._library_conversion_thread is not None:
-            return info_dialog(
+            return show_notice(
                 self.gui, _('Cannot Process'),
                 _('Library conversion is already running.'), show=True)
 
@@ -519,7 +520,7 @@ class ChineseTextAction(InterfaceAction):
                     item['image_count'] = 0
                 total_images += int(item['image_count'] or 0)
             if total_images >= OCR_LARGE_IMAGE_COUNT_THRESHOLD:
-                proceed = question_dialog(
+                proceed = ask_confirm(
                     self.gui,
                     _('Vision OCR large job notice'),
                     _('Vision OCR large job summary').format(total_images),
@@ -891,7 +892,7 @@ class ChineseTextAction(InterfaceAction):
             status_dlg.activateWindow()
         if failed and not created:
             det = '\n\n'.join('=== {} ===\n{}'.format(title, tb) for title, tb in failed)
-            error_dialog(
+            show_problem(
                 self.gui, _('Failed'),
                 _('Failed to convert one or more books, click "Show details" for more info'),
                 det_msg=det, show=True)

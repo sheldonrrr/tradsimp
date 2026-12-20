@@ -163,28 +163,26 @@ _MESSAGES = {
         'OpenCC dictionaries: {0} + local ({1} files: {2})',
         'OpenCC 词库：{0} + 本地（{1} 个文件：{2}）',
         'OpenCC 詞庫：{0} + 本機（{1} 個檔案：{2}）'),
+    'OpenCC dictionary version with custom': _T(
+        'OpenCC dictionaries: {}, with your custom changes',
+        'OpenCC 词库：{}，已使用你的自定义修改',
+        'OpenCC 詞庫：{}，已使用你的自訂修改'),
     'Local OpenCC dictionaries: {}': _T(
         'Local OpenCC dictionaries: {}',
         '本地 OpenCC 词库：{}',
         '本機 OpenCC 詞庫：{}'),
     'OpenCC dictionaries intro': _T(
-        'Manage custom dictionaries here. Prefer the first item on the left, '
-        'UserPhrases.txt (custom dictionary file), for small additions; '
-        'saved entries take effect first during conversion. '
-        'The other items are bundled OpenCC dictionaries. '
-        'One pair per line: source, then Tab (not Space), then target. '
-        'Save writes a local copy that replaces the bundled file of the same name. '
-        'Local copies hide later plugin dictionary updates until you delete the custom data.',
-        '在此管理自定义字典。请优先使用左侧第一项 UserPhrases.txt（自定义字典文件）做少量增补，'
-        '保存后会最优先参与转换。其余条目是 OpenCC 内置词库。'
-        '每行一组：源词，再按 Tab 键（不是空格），再写目标词。'
-        '保存会写入本地副本并替换同名内置文件。'
-        '本地副本会挡住插件后续词库更新，直到删除自定义数据。',
-        '在此管理自訂字典。請優先使用左側第一項 UserPhrases.txt（自訂字典檔）做少量增補，'
-        '儲存後會最優先參與轉換。其餘條目是 OpenCC 內建詞庫。'
-        '每行一組：源詞，再按 Tab 鍵（不是空白鍵），再寫目標詞。'
-        '儲存會寫入本機副本並取代同名內建檔案。'
-        '本機副本會擋住外掛後續詞庫更新，直到刪除自訂資料。'),
+        'This is a bundled OpenCC word list. If you edit and save it, conversion uses your local copy. '
+        'Lines that start with # are notes and are not used when converting.',
+        '这里是 OpenCC 内置词库。修改并保存后，转换会改用你保存的本地副本。'
+        '以 # 开头的行只是说明，不会用于转换。',
+        '這裡是 OpenCC 內建詞庫。修改並儲存後，轉換會改用你儲存的本機副本。'
+        '以 # 開頭的行只是說明，不會用於轉換。'),
+    'Dictionary tip': _T('Tip', '提示', '提示'),
+    'Dictionary tip hint': _T(
+        'Show the notes for the selected dictionary.',
+        '查看当前所选字典的说明。',
+        '查看目前所選字典的說明。'),
     'Dictionary comment lines hint': _T(
         'Gray lines that start with # are notes only. They are not used when converting. '
         'Delete the # at the start of a line to turn that line on.',
@@ -229,6 +227,7 @@ _MESSAGES = {
         '# 點「刪除自訂資料」會清空本檔案。\n'),
     '{} (bundled)': _T('{} (bundled)', '{}（内置）', '{}（內建）'),
     '{} (local)': _T('{} (local)', '{}（本地）', '{}（本機）'),
+    '{} (custom)': _T('{} (custom)', '{}（已自定义）', '{}（已自訂）'),
     '{} (custom dictionary file)': _T(
         '{} (custom dictionary file)',
         '{}（自定义字典文件）',
@@ -237,6 +236,76 @@ _MESSAGES = {
         'Bundled OpenCC dictionaries: {} ({})',
         '内置 OpenCC 词库：{}（{}）',
         '內建 OpenCC 詞庫：{}（{}）'),
+    'Built-in dictionaries: {}': _T(
+        'Built-in dictionaries: {}',
+        '内置词库：{}',
+        '內建詞庫：{}'),
+    'Dictionary name custom phrases': _T(
+        'My phrases', '我的词组', '我的詞組'),
+    'Dictionary name s2t phrases': _T(
+        'Simplified to Traditional phrases',
+        '简体转繁体词组',
+        '簡體轉繁體詞組'),
+    'Dictionary name regional phrases': _T(
+        'Regional phrases', '地区惯用词', '地區慣用詞'),
+    'Dictionary name s2t characters': _T(
+        'Simplified to Traditional characters',
+        '简体转繁体用字',
+        '簡體轉繁體用字'),
+    'Dictionary name t2s phrases': _T(
+        'Traditional to Simplified phrases',
+        '繁体转简体词组',
+        '繁體轉簡體詞組'),
+    'Dictionary name t2s characters': _T(
+        'Traditional to Simplified characters',
+        '繁体转简体用字',
+        '繁體轉簡體用字'),
+    'Dictionary name t2s extra characters': _T(
+        'Extra Traditional to Simplified characters',
+        '繁体转简体补充用字',
+        '繁體轉簡體補充用字'),
+    'Dictionary name Taiwan phrases': _T(
+        'Taiwan phrases', '台湾用词', '臺灣用詞'),
+    'Dictionary name Taiwan phrases reverse': _T(
+        'Taiwan phrases, reverse', '台湾用词（反向）', '臺灣用詞（反向）'),
+    'Dictionary name Taiwan variants': _T(
+        'Taiwan character variants', '台湾字形', '臺灣字形'),
+    'Dictionary name Taiwan variant phrases': _T(
+        'Taiwan variant phrases', '台湾字形词组', '臺灣字形詞組'),
+    'Dictionary name Taiwan variants reverse': _T(
+        'Taiwan character variants, reverse',
+        '台湾字形（反向）',
+        '臺灣字形（反向）'),
+    'Dictionary name Taiwan variant phrases reverse': _T(
+        'Taiwan variant phrases, reverse',
+        '台湾字形词组（反向）',
+        '臺灣字形詞組（反向）'),
+    'Dictionary name Hong Kong phrases': _T(
+        'Hong Kong phrases', '香港用词', '香港用詞'),
+    'Dictionary name Hong Kong phrases reverse': _T(
+        'Hong Kong phrases, reverse', '香港用词（反向）', '香港用詞（反向）'),
+    'Dictionary name Hong Kong variants': _T(
+        'Hong Kong character variants', '香港字形', '香港字形'),
+    'Dictionary name Hong Kong variant phrases': _T(
+        'Hong Kong variant phrases', '香港字形词组', '香港字形詞組'),
+    'Dictionary name Hong Kong variants reverse': _T(
+        'Hong Kong character variants, reverse',
+        '香港字形（反向）',
+        '香港字形（反向）'),
+    'Dictionary name Hong Kong variant phrases reverse': _T(
+        'Hong Kong variant phrases, reverse',
+        '香港字形词组（反向）',
+        '香港字形詞組（反向）'),
+    'Dictionary name Japanese characters': _T(
+        'Japanese new-form characters', '日本新字体', '日本新字體'),
+    'Dictionary name Japanese phrases': _T(
+        'Japanese new-form phrases', '日本新字体词组', '日本新字體詞組'),
+    'Dictionary name Japanese characters reverse': _T(
+        'Japanese new-form characters, reverse',
+        '日本新字体（反向）',
+        '日本新字體（反向）'),
+    'Dictionary name compatibility characters': _T(
+        'Compatibility characters', '兼容用字', '相容用字'),
     'Save local dictionary': _T(
         'Save custom dictionary', '保存自定义字典', '儲存自訂字典'),
     'Delete custom data': _T(
@@ -244,37 +313,37 @@ _MESSAGES = {
     'Open dictionary folder': _T(
         'Open dictionary folder', '打开自定义字典文件夹', '開啟自訂字典資料夾'),
     'Save changes to {}?': _T(
-        'Save changes to {}?',
-        '要保存对 {} 的修改吗？',
-        '要儲存對 {} 的修改嗎？'),
+        'Save your changes to “{}”?',
+        '要保存对「{}」的修改吗？',
+        '要儲存對「{}」的修改嗎？'),
     'Restore the bundled OpenCC file for {}? Local edits will be discarded.': _T(
-        'Delete the local copy of {}? The bundled OpenCC file will be used again.',
-        '删除 {} 的自定义数据？将恢复使用内置文件。',
-        '刪除 {} 的自訂資料？將恢復使用內建檔案。'),
+        'Remove your custom changes to “{}”? Conversion will use the built-in dictionary again.',
+        '要删除「{}」的自定义修改吗？之后会重新使用内置词库。',
+        '要刪除「{}」的自訂修改嗎？之後會重新使用內建詞庫。'),
     'Delete custom phrase data? The default instructions will be restored.': _T(
         'Delete custom phrase data? The default instructions will be restored.',
         '删除自定义词组数据？将恢复为当前语言的默认说明。',
         '刪除自訂詞組資料？將恢復為目前語言的預設說明。'),
     'Saved local dictionary: {}': _T(
-        'Saved custom dictionary: {}',
-        '已保存自定义字典：{}',
-        '已儲存自訂字典：{}'),
+        'Saved. Conversion will use your custom copy of “{}”.',
+        '已保存。之后转换会使用「{}」的自定义内容。',
+        '已儲存。之後轉換會使用「{}」的自訂內容。'),
     'Restored bundled dictionary: {}': _T(
-        'Deleted custom data for {}. The bundled file is in use again.',
-        '已删除 {} 的自定义数据，已恢复使用内置文件。',
-        '已刪除 {} 的自訂資料，已恢復使用內建檔案。'),
+        'Custom changes to “{}” were removed. The built-in dictionary is in use again.',
+        '已删除「{}」的自定义修改，并重新使用内置词库。',
+        '已刪除「{}」的自訂修改，並重新使用內建詞庫。'),
     'Custom data cleared. Default instructions restored.': _T(
         'Custom data cleared. The default instructions in the current language have been restored.',
         '已清空自定义数据，并恢复为当前语言的默认说明。',
         '已清空自訂資料，並恢復為目前語言的預設說明。'),
     'Could not save the local dictionary.': _T(
-        'Could not save the custom dictionary.',
-        '无法保存自定义字典。',
-        '無法儲存自訂字典。'),
+        'Could not save this dictionary. Please try again.',
+        '这次没能保存，请再试一次。',
+        '這次沒能儲存，請再試一次。'),
     'This dictionary is already using the bundled file.': _T(
-        'This dictionary has no custom data.',
-        '该字典没有自定义数据。',
-        '此字典沒有自訂資料。'),
+        'This dictionary has no custom changes to remove.',
+        '这份词库目前没有可删除的自定义修改。',
+        '這份詞庫目前沒有可刪除的自訂修改。'),
     'Phrase direction s2t': _T(
         'Simplified → Traditional (general)',
         '简体 → 繁体（通用）',
@@ -308,12 +377,12 @@ _MESSAGES = {
         '繁体 → 香港',
         '繁體 → 香港'),
     'Custom phrases intro': _T(
-        'Add your own phrase pairs. Choose a conversion direction, then type the original phrase and the replacement. '
-        'No Tab key is needed. Search the list to avoid adding the same original phrase twice.',
-        '在此添加自定义词组：选择转换方向，再填写原词组和目标词组，不用按 Tab。'
-        '可搜索已添加的词组，避免重复。',
-        '在此新增自訂詞組：選擇轉換方向，再填寫原詞組和目標詞組，不必按 Tab。'
-        '可搜尋已新增的詞組，避免重複。'),
+        'Use this list to add your own phrase pairs. These pairs are used first during conversion. '
+        'Choose a conversion direction, enter the original phrase and the target phrase, then click Add.',
+        '这里用来添加你自己的词组，转换时会优先使用这些词组。'
+        '选择转换方向，填写原词组和目标词组，然后点「添加」。',
+        '這裡用來新增你自己的詞組，轉換時會優先使用這些詞組。'
+        '選擇轉換方向，填寫原詞組和目標詞組，然後點「新增」。'),
     'Search custom phrases': _T(
         'Search added phrases',
         '搜索已添加的词组',
@@ -348,13 +417,13 @@ _MESSAGES = {
         '清除全部自定义词组？此操作无法撤销。',
         '清除全部自訂詞組？此操作無法還原。'),
     'No custom phrases to clear.': _T(
-        'There are no custom phrases to clear.',
+        'There are no custom phrases to remove.',
         '目前没有可清除的自定义词组。',
         '目前沒有可清除的自訂詞組。'),
     'Cleared custom phrases.': _T(
-        'Cleared custom phrases.',
-        '已清除自定义词组。',
-        '已清除自訂詞組。'),
+        'Your custom phrases were removed.',
+        '已清除你的自定义词组。',
+        '已清除你的自訂詞組。'),
     'Conversion mode:': _T('Conversion mode:', '转换模式：', '轉換模式：'),
     'Convert to:': _T('Convert to:', '转为：', '轉為：'),
     'Text to send:': _T('Text to send:', '要发送的文字：', '要傳送的文字：'),
@@ -393,6 +462,10 @@ _MESSAGES = {
         'Mode: {converter} · Modules: {modules} · Dictionary: {revision}',
         '模式：{converter} · 模块：{modules} · 词库：{revision}',
         '模式：{converter} · 模組：{modules} · 詞庫：{revision}'),
+    'ZhConvert result ready': _T(
+        'Converted to {mode}.',
+        '已转为{mode}。',
+        '已轉為{mode}。'),
     'Enter text before sending.': _T(
         'Enter text before sending.', '请先输入要发送的文字。', '請先輸入要傳送的文字。'),
     'The selected conversion mode is not supported.': _T(
@@ -815,9 +888,9 @@ _MESSAGES = {
         '增加简繁标记一次只能处理一本书。当前选中了 {count} 本：{titles}。',
         '增加簡繁標記一次只能處理一本書。目前選取了 {count} 本：{titles}。'),
     'Chinese script mark already': _T(
-        'Already marked: “{title}” already has the Simpl/Trad column: {marks}. They were not added again.',
-        '已有标签：{title}已有自定义列简繁标记：{marks}，无法重复添加。',
-        '已有標籤：{title}已有自訂欄簡繁標記：{marks}，無法重複添加。'),
+        '“{title}” already has the Simpl/Trad mark: {marks}.',
+        '《{title}》已经有简繁标记：{marks}。',
+        '《{title}》已經有簡繁標記：{marks}。'),
     'Chinese script mark added': _T(
         'Added Simpl/Trad marks to “{title}”: {marks}.',
         '已为《{title}》增加简繁标记：{marks}。',
@@ -999,13 +1072,13 @@ _MESSAGES = {
         '识别图片中的中文并参与转换（仅支持的系统可用）。',
         '辨識圖片中的中文並參與轉換（僅支援的系統可用）。'),
     'Vision OCR unsupported': _T(
-        'Vision OCR Unsupported',
-        'Vision OCR 不受支持',
-        'Vision OCR 不受支援'),
+        'Image text recognition unavailable',
+        '图片识字暂不可用',
+        '圖片識字暫不可用'),
     'Vision OCR unsupported message': _T(
-        'Vision OCR requires macOS 12 or later and a working local Vision Framework. OCR has been disabled for this conversion.',
-        'Vision OCR 需要 macOS 12 或更高版本，并且本地 Vision Framework 可用。本次转换已禁用 OCR。',
-        'Vision OCR 需要 macOS 12 或更高版本，且本機 Vision Framework 可用。本次轉換已停用 OCR。'),
+        'Reading Chinese in pictures needs macOS 12 or later. It was turned off for this conversion.',
+        '识别图片中的中文需要 macOS 12 或更高版本。本次转换已关闭这项功能。',
+        '辨識圖片中的中文需要 macOS 12 或更高版本。本次轉換已關閉這項功能。'),
     'Vision OCR language notice': _T(
         'Vision OCR Language Notice',
         'Vision OCR 语言支持提醒',
@@ -1140,27 +1213,27 @@ _MESSAGES = {
         'Convert Chinese Simplified/Traditional', '简繁中文转换', '簡繁中文轉換'),
     'No book open': _T('No book open', '未打开书籍', '未開啟書籍'),
     'Need to have a book open first.': _T(
-        'Need to have a book open first.', '请先打开一本书。', '請先開啟一本書。'),
+        'Open a book first, then convert.', '请先打开一本书，再进行转换。', '請先開啟一本書，再進行轉換。'),
     'Before: Text Conversion': _T('Before: Text Conversion', '之前：文字转换', '之前：文字轉換'),
     'No Changes': _T('No Changes', '无更改', '無變更'),
     'The output configuration selected is not supported.\n Please use a different Input/Output Language Styles combination': _T(
-        'The output configuration selected is not supported.\n Please use a different Input/Output Language Styles combination',
-        '所选输出配置不受支持。\n请使用其他输入/输出语言风格组合。',
-        '所選輸出設定不受支援。\n請使用其他輸入/輸出語言風格組合。'),
+        'This language combination cannot be converted. Please choose another conversion direction.',
+        '当前的语言组合无法转换，请另选一种转换方向。',
+        '目前的語言組合無法轉換，請另選一種轉換方向。'),
     'Failed': _T('Failed', '失败', '失敗'),
     'Failed to convert Chinese, click "Show details" for more info': _T(
         'Failed to convert Chinese, click "Show details" for more info',
         '中文转换失败，点击“显示详情”了解更多信息',
         '中文轉換失敗，點擊「顯示詳情」了解更多資訊'),
     'No text meeting your criteria was found to change.\nNo changes made.': _T(
-        'No text meeting your criteria was found to change.\nNo changes made.',
-        '未找到符合您条件的可更改文本。\n未进行任何更改。',
-        '未找到符合您條件的可變更文字。\n未進行任何變更。'),
+        'Nothing needed to be changed.',
+        '没有需要更改的内容。',
+        '沒有需要變更的內容。'),
     'Cannot Process': _T('Cannot Process', '无法处理', '無法處理'),
     'No file open for editing or the current file is not an (x)html file.': _T(
-        'No file open for editing or the current file is not an (x)html file.',
-        '没有打开可编辑的文件，或当前文件不是 (x)html 文件。',
-        '沒有開啟可編輯的檔案，或目前檔案不是 (x)html 檔案。'),
+        'Open an HTML file in the editor, then convert.',
+        '请先在编辑器中打开一个 HTML 文件，再进行转换。',
+        '請先在編輯器中開啟一個 HTML 檔案，再進行轉換。'),
     'Converting': _T('Converting', '正在转换', '正在轉換'),
     'OK': _T('OK', '确定', '確定'),
     'Start Processing': _T('Start Processing', '开始处理', '開始處理'),
@@ -1222,9 +1295,9 @@ _MESSAGES = {
         '背景轉換仍在進行。處理完成後會重新顯示此視窗。'),
     'Hide': _T('Hide', '隐藏', '隱藏'),
     'Library conversion is already running.': _T(
-        'Library conversion is already running.',
-        '书库转换正在进行中。',
-        '書庫轉換正在進行中。'),
+        'A library conversion is already running. Please wait until it finishes.',
+        '书库转换正在进行，请等这次完成后再试。',
+        '書庫轉換正在進行，請等這次完成後再試。'),
     'No changes for “{}”; no new book created.': _T(
         'No changes for “{}”; no new book created.',
         '《{}》无可用更改，未创建新书。',
@@ -1521,21 +1594,29 @@ _MESSAGES = {
         '----转换诊断结束----',
         '----轉換診斷結束----'),
     'Conversion diagnostics: {} suspicious hits': _T(
-        'Conversion diagnostics: {} suspicious hits',
-        '转换诊断：{} 处可疑命中',
-        '轉換診斷：{} 處可疑命中'),
+        'Please check these {} places:',
+        '请留意这 {} 处：',
+        '請留意這 {} 處：'),
+    'Conversion diagnostics': _T(
+        'Please review some converted text',
+        '请核对部分转换结果',
+        '請核對部分轉換結果'),
+    'Conversion completed with suspicious text that may need review.': _T(
+        'Conversion finished. A few characters may need a quick look.',
+        '转换已完成。有几处文字建议你再看一眼。',
+        '轉換已完成。有幾處文字建議你再看一眼。'),
     '  Traditional-only input in Simplified mode: {}': _T(
-        '  Traditional-only input in Simplified mode: {}',
-        '  简体模式下的繁体输入：{}',
-        '  簡體模式下的繁體輸入：{}'),
+        '  Traditional characters found while converting to Simplified: {}',
+        '  转为简体时发现的繁体字：{}',
+        '  轉為簡體時發現的繁體字：{}'),
     '  Ambiguous character fallbacks: {}': _T(
-        '  Ambiguous character fallbacks: {}',
-        '  多义字回退：{}',
-        '  多義字回退：{}'),
+        '  Characters with more than one possible form: {}',
+        '  有多种写法的字：{}',
+        '  有多種寫法的字：{}'),
     '  Mixed input: {} (context: {})': _T(
-        '  Mixed input: {} (context: {})',
-        '  混用输入：{}（上下文：{}）',
-        '  混用輸入：{}（上下文：{}）'),
+        '  Mixed script: {} (nearby text: {})',
+        '  简繁混用：{}（附近文字：{}）',
+        '  簡繁混用：{}（附近文字：{}）'),
     '  Ambiguous fallback: {} → {}': _T(
         '  One character, several forms: {} → {}',
         '  一字多形，采用常用写法：{} → {}',
@@ -1816,7 +1897,9 @@ _MESSAGES = {
         '在书库中选中一本或多本书，然后运行简繁中文转换。',
         '在書庫中選取一本或多本書，然後執行簡繁中文轉換。'),
     'No conversion options were selected.': _T(
-        'No conversion options were selected.', '未选择任何转换选项。', '未選擇任何轉換選項。'),
+        'Choose at least one conversion option, then try again.',
+        '请至少选择一项转换选项，然后再试。',
+        '請至少選擇一項轉換選項，然後再試。'),
     'Skipped (no EPUB/AZW3):': _T(
         'Skipped (no EPUB/AZW3):', '已跳过（无 EPUB/AZW3）：', '已略過（無 EPUB/AZW3）：'),
     'Conversion complete': _T('Conversion complete', '转换完成', '轉換完成'),
@@ -1837,10 +1920,9 @@ _MESSAGES = {
         '所选书籍中没有 EPUB 或 AZW3 格式。',
         '所選書籍中沒有 EPUB 或 AZW3 格式。'),
     'The output configuration selected is not supported.\n Please use a different Input/Output Language Styles combination': _T(
-        'The output configuration selected is not supported.\n'
-        ' Please use a different Input/Output Language Styles combination',
-        '所选输出配置不受支持。\n请使用其他输入/输出语言风格组合。',
-        '所選輸出設定不受支援。\n請使用其他輸入/輸出語言風格組合。'),
+        'This language combination cannot be converted. Please choose another conversion direction.',
+        '当前的语言组合无法转换，请另选一种转换方向。',
+        '目前的語言組合無法轉換，請另選一種轉換方向。'),
     'About': _T('About', '关于', '關於'),
     "What's new": _T("What's new ↗", '新版本说明 ↗', '新版本說明 ↗'),
     'Check for updates': _T('New version features ↗', '新版本功能 ↗', '新版本功能 ↗'),
@@ -1860,9 +1942,9 @@ _MESSAGES = {
         '最新更新（{date}）：{note}',
         '最新更新（{date}）：{note}'),
     'About whats new': _T(
-        'Options such as removing images still run when the language and text direction stay unchanged.',
-        '即使语言方向和文字方向不变，移除图片等选项仍会执行。',
-        '即使語言方向和文字方向不變，移除圖片等選項仍會執行。'),
+        'Reminders are clearer, and the custom dictionary window is easier to use.',
+        '提醒更清楚，自定义字典也更好用。',
+        '提醒更清楚，自訂字典也更好用。'),
     'Plugin description': _T(
         'An offline Simplified–Traditional conversion, with no LLM involved. '
         'Extras include a bilingual view that shows both scripts together, '
@@ -2170,9 +2252,9 @@ _MESSAGES = {
         '已跳过（语言不是中文/日文）：',
         '已略過（語言不是中文/日文）：'),
     'All selected books were skipped by language check.': _T(
-        'All selected books were skipped by language check.',
-        '所有所选书籍都已因语言检查被跳过。',
-        '所有所選書籍都已因語言檢查被略過。'),
+        'None of the selected books were converted, because their language is not Chinese or Japanese.',
+        '所选书籍都没有转换，因为它们的语言不是中文或日文。',
+        '所選書籍都沒有轉換，因為它們的語言不是中文或日文。'),
 }
 
 _finalize_message_catalog()

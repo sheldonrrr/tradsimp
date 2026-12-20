@@ -37,6 +37,7 @@ PLUGIN_FILES = [
     'icons.py',
     'ui_style.py',
     'dialogs.py',
+    'notices.py',
     'i18n.py',
     'i18n_ja.py',
     'i18n_vi.py',

@@ -20,12 +20,13 @@ from calibre_plugins.chinese_text_conversion.script_tags import (
 
 def confirm_and_open_release_notes(parent):
     '''Ask before opening this plugin's Nowtiny page in a browser.'''
-    from calibre.gui2 import open_url, question_dialog
+    from calibre.gui2 import open_url
+    from calibre_plugins.chinese_text_conversion.notices import ask_confirm
     try:
         from qt.core import QUrl
     except ImportError:
         from PyQt5.QtCore import QUrl
-    proceed = question_dialog(
+    proceed = ask_confirm(
         parent,
         _("What's new"),
         _('Open release notes confirm'),
@@ -188,7 +189,7 @@ def confirm_chinese_books_or_cancel(gui, flagged_books):
     if not flagged_books:
         return True
 
-    from calibre.gui2 import question_dialog
+    from calibre_plugins.chinese_text_conversion.notices import ask_confirm
 
     msg = _('Please confirm the current book language is Chinese or Japanese Kanji.')
     if len(flagged_books) == 1:
@@ -204,7 +205,7 @@ def confirm_chinese_books_or_cancel(gui, flagged_books):
             lines.append('…')
         det_msg = '\n'.join(lines)
 
-    return question_dialog(
+    return ask_confirm(
         gui, _('Language check'), msg, det_msg=det_msg,
         default_yes=False,
         yes_text=_('Continue'), no_text=_('Cancel'))
@@ -218,11 +219,11 @@ def unsupported_language_skip_set_or_cancel(gui, flagged_books):
     if not flagged_books:
         return set()
 
-    from calibre.gui2 import question_dialog
+    from calibre_plugins.chinese_text_conversion.notices import ask_confirm
 
     if len(flagged_books) == 1:
         _key, title, langs = flagged_books[0]
-        proceed = question_dialog(
+        proceed = ask_confirm(
             gui,
             _('Language check'),
             _('Please confirm the current book language is Chinese or Japanese Kanji.'),
@@ -239,7 +240,7 @@ def unsupported_language_skip_set_or_cancel(gui, flagged_books):
         lines.append('• {} ({})'.format(title, langs))
     if len(flagged_books) > 20:
         lines.append('…')
-    proceed = question_dialog(
+    proceed = ask_confirm(
         gui,
         _('Language check'),
         _('Some selected books are not marked as Chinese or Japanese.'),
@@ -782,16 +783,16 @@ def format_progress_enrichment(local_done, local_total, book_started_at, convert
 
 
 def format_opencc_dict_version_label(lang=None):
-    '''Read-only OpenCC pin plus local override summary.'''
+    '''Read-only OpenCC pin plus a short note when custom dictionaries are in use.'''
     from calibre_plugins.chinese_text_conversion.resources.user_dicts import (
-        bundled_opencc_pin, overridden_dict_names)
+        bundled_opencc_pin, friendly_opencc_tag, overridden_dict_names)
     _commit, tag = bundled_opencc_pin()
+    tag = friendly_opencc_tag(tag)
     names = overridden_dict_names()
     if not names:
         return translate('OpenCC dictionary version: {}', lang).format(tag)
     return translate(
-        'OpenCC dictionary version with local: {0} + {1} files ({2})',
-        lang).format(tag, len(names), ', '.join(names))
+        'OpenCC dictionary version with custom', lang).format(tag)
 
 
 def format_conversion_version_lines(lang=None):

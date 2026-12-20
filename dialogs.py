@@ -22,8 +22,10 @@ except ImportError:
 
 from calibre.utils.config import config_dir
 
-from calibre.gui2 import error_dialog, info_dialog, open_url, question_dialog
+from calibre.gui2 import open_url
 from calibre.gui2.tweak_book.widgets import Dialog
+from calibre_plugins.chinese_text_conversion.notices import (
+    ask_confirm, show_notice, show_problem)
 
 from calibre_plugins.chinese_text_conversion import (
     PLUGIN_ABOUT_LAST_UPDATED, PLUGIN_VERSION, PLUGIN_RELEASE_THREAD_URL)
@@ -89,7 +91,7 @@ LIBRARY_CONVERSION_DIALOG_SIZE = QSize(760, 760)
 LIBRARY_STATUS_DIALOG_SIZE = QSize(720, 680)
 ABOUT_DIALOG_SIZE = QSize(620, 1120)
 ABOUT_DIALOG_FIRST_RUN_SIZE = QSize(620, 560)
-ZHCONVERT_DIALOG_SIZE = QSize(780, 640)
+ZHCONVERT_DIALOG_SIZE = QSize(760, 720)
 DICT_MANAGER_DIALOG_SIZE = QSize(860, 640)
 
 NOWTINY_SITE_URL = 'https://www.nowtiny.xyz/en'
@@ -278,10 +280,11 @@ class ZhConvertDialog(QDialog):
         self.apply_translations()
 
     def _build_ui(self):
-        self.setMinimumSize(ZHCONVERT_DIALOG_SIZE)
+        self.setMinimumSize(QSize(680, 620))
         self.resize(ZHCONVERT_DIALOG_SIZE)
         layout = QVBoxLayout(self)
         configure_layout(layout, 'dialog')
+        layout.setSpacing(12)
 
         self.intro_label = QLabel()
         self.intro_label.setWordWrap(True)
@@ -291,7 +294,6 @@ class ZhConvertDialog(QDialog):
         mode_row = QHBoxLayout()
         configure_layout(mode_row, 'form')
         self.converter_label = QLabel()
-        configure_form_label(self.converter_label)
         mode_row.addWidget(self.converter_label)
         self.converter_combo = NoWheelComboBox()
         mode_row.addWidget(self.converter_combo, 1)
@@ -302,26 +304,36 @@ class ZhConvertDialog(QDialog):
         self.converter_combo.currentIndexChanged.connect(self._update_example)
         layout.addWidget(self.example_row)
 
+        input_header = QHBoxLayout()
+        configure_layout(input_header, 'form')
         self.input_label = QLabel()
-        layout.addWidget(self.input_label)
+        style_subheading_label(self.input_label)
+        input_header.addWidget(self.input_label)
+        input_header.addStretch(1)
+        self.input_count_label = QLabel()
+        self.input_count_label.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
+        style_help_label(self.input_count_label)
+        input_header.addWidget(self.input_count_label)
+        layout.addLayout(input_header)
         self.input_text = QPlainTextEdit()
-        self.input_text.setMinimumHeight(180)
+        self.input_text.setMinimumHeight(120)
+        self.input_text.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
         self.input_text.textChanged.connect(self._update_input_count)
         layout.addWidget(self.input_text, 1)
-        self.input_count_label = QLabel()
-        style_help_label(self.input_count_label)
-        layout.addWidget(self.input_count_label)
 
         self.output_label = QLabel()
+        style_subheading_label(self.output_label)
         layout.addWidget(self.output_label)
         self.output_text = QPlainTextEdit()
         self.output_text.setReadOnly(True)
-        self.output_text.setMinimumHeight(180)
+        self.output_text.setMinimumHeight(120)
+        self.output_text.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
         layout.addWidget(self.output_text, 1)
 
         self.result_meta_label = QLabel()
         self.result_meta_label.setWordWrap(True)
         style_help_label(self.result_meta_label)
+        self.result_meta_label.hide()
         layout.addWidget(self.result_meta_label)
 
         self.footer_note_label = QLabel()
@@ -333,21 +345,38 @@ class ZhConvertDialog(QDialog):
         style_help_label(self.footer_note_label)
         layout.addWidget(self.footer_note_label)
 
-        self.button_box = QDialogButtonBox()
-        self.clear_button = self.button_box.addButton(
-            '', QDialogButtonBox.ResetRole)
-        self.copy_button = self.button_box.addButton(
-            '', QDialogButtonBox.ActionRole)
-        self.convert_button = self.button_box.addButton(
-            '', QDialogButtonBox.AcceptRole)
-        self.close_button = self.button_box.addButton(
-            '', QDialogButtonBox.RejectRole)
+        button_row = QHBoxLayout()
+        configure_layout(button_row, 'footer')
+        self.clear_button = QPushButton()
+        self.copy_button = QPushButton()
+        self.close_button = QPushButton()
+        self.convert_button = QPushButton()
+        self.convert_button.setDefault(True)
+        self._set_action_button_icon(self.clear_button, 'edit-clear.png')
+        self._set_action_button_icon(self.copy_button, 'edit-copy.png')
+        self._set_action_button_icon(self.convert_button, 'convert.png')
         self.clear_button.clicked.connect(self._clear_text)
         self.copy_button.clicked.connect(self._copy_result)
         self.convert_button.clicked.connect(self._start_conversion)
         self.close_button.clicked.connect(self.reject)
-        layout.addWidget(self.button_box)
+        button_row.addWidget(self.clear_button)
+        button_row.addWidget(self.copy_button)
+        button_row.addStretch(1)
+        button_row.addWidget(self.close_button)
+        button_row.addWidget(self.convert_button)
+        layout.addLayout(button_row)
         apply_dialog_stylesheet(self)
+
+    def _set_action_button_icon(self, button, filename):
+        icon = _calibre_icon(filename)
+        if icon is not None and not icon.isNull():
+            button.setIcon(icon)
+            button.setIconSize(QSize(16, 16))
+
+    def _set_result_meta(self, text):
+        text = text or ''
+        self.result_meta_label.setText(text)
+        self.result_meta_label.setVisible(bool(text))
 
     def apply_translations(self):
         self.setWindowTitle(_('ZhConvert online short-text conversion'))
@@ -400,7 +429,7 @@ class ZhConvertDialog(QDialog):
             return
         self.input_text.clear()
         self.output_text.clear()
-        self.result_meta_label.clear()
+        self._set_result_meta('')
 
     def _copy_result(self):
         result = self.output_text.toPlainText()
@@ -418,7 +447,7 @@ class ZhConvertDialog(QDialog):
 
         converter = self.converter_combo.currentData()
         self.output_text.clear()
-        self.result_meta_label.setText(_('Contacting ZhConvert…'))
+        self._set_result_meta(_('Contacting ZhConvert…'))
         self._set_busy(True)
 
         thread = QThread(self)
@@ -448,12 +477,8 @@ class ZhConvertDialog(QDialog):
 
     def _conversion_succeeded(self, result):
         self.output_text.setPlainText(result.get('text') or '')
-        modules = ', '.join(result.get('used_modules') or []) or _('None')
-        revision = result.get('revision') or _('Unknown')
-        converter = result.get('converter') or self.converter_combo.currentData()
-        self.result_meta_label.setText(
-            _('ZhConvert result metadata').format(
-                converter=converter, modules=modules, revision=revision))
+        mode = self.converter_combo.currentText() or _('Unknown')
+        self._set_result_meta(_('ZhConvert result ready').format(mode=mode))
 
     def _conversion_failed(self, err):
         if not isinstance(err, ZhConvertError):
@@ -473,7 +498,7 @@ class ZhConvertDialog(QDialog):
         message = messages.get(err.kind, messages['unknown_error'])
         if err.detail and err.kind in ('api_error', 'http_error'):
             message += ' ' + err.detail
-        self.result_meta_label.setText(message)
+        self._set_result_meta(message)
 
     def _request_finished(self):
         self._thread = None
@@ -512,18 +537,20 @@ class OpenCCDictionariesDialog(QDialog):
     def _build_ui(self):
         layout = QVBoxLayout(self)
         configure_layout(layout, 'dialog')
-        self.intro_label = QLabel()
-        self.intro_label.setWordWrap(True)
-        style_help_label(self.intro_label)
-        layout.addWidget(self.intro_label)
+        header = QHBoxLayout()
+        configure_layout(header, 'form')
         self.pin_label = QLabel()
         self.pin_label.setWordWrap(True)
         style_help_label(self.pin_label)
-        layout.addWidget(self.pin_label)
-        self.comment_hint_label = QLabel()
-        self.comment_hint_label.setWordWrap(True)
-        style_help_label(self.comment_hint_label)
-        layout.addWidget(self.comment_hint_label)
+        header.addWidget(self.pin_label, 1)
+        self.tip_btn = QPushButton()
+        self.tip_btn.clicked.connect(self._show_dictionary_tip)
+        icon = _calibre_icon('dialog_information.png')
+        if icon is not None and not icon.isNull():
+            self.tip_btn.setIcon(icon)
+            self.tip_btn.setIconSize(QSize(16, 16))
+        header.addWidget(self.tip_btn)
+        layout.addLayout(header)
 
         body = QHBoxLayout()
         configure_layout(body, 'form')
@@ -649,10 +676,13 @@ class OpenCCDictionariesDialog(QDialog):
     def apply_translations(self):
         self.setWindowTitle(_('OpenCC dictionaries'))
         from calibre_plugins.chinese_text_conversion.resources.user_dicts import (
-            PHRASE_DIRECTIONS, bundled_opencc_pin, phrase_direction_label)
-        commit, tag = bundled_opencc_pin()
-        self.pin_label.setText(_('Bundled OpenCC: {} ({})').format(tag, commit))
-        self.comment_hint_label.setText(_('Dictionary comment lines hint'))
+            PHRASE_DIRECTIONS, bundled_opencc_pin, friendly_opencc_tag,
+            phrase_direction_label)
+        _commit, tag = bundled_opencc_pin()
+        self.pin_label.setText(
+            _('Built-in dictionaries: {}').format(friendly_opencc_tag(tag)))
+        self.tip_btn.setText(_('Dictionary tip'))
+        self.tip_btn.setToolTip(_('Dictionary tip hint'))
         if getattr(self, 'comment_highlighter', None) is not None:
             self.comment_highlighter.set_palette(self.editor.palette())
         self.save_btn.setText(_('Save local dictionary'))
@@ -689,12 +719,13 @@ class OpenCCDictionariesDialog(QDialog):
 
     def _item_label(self, name):
         from calibre_plugins.chinese_text_conversion.resources.user_dicts import (
-            USER_PHRASES_FILE, is_overridden)
+            USER_PHRASES_FILE, dictionary_display_name, is_overridden)
+        label = dictionary_display_name(name)
         if name == USER_PHRASES_FILE:
-            return _('{} (custom dictionary file)').format(name)
+            return label
         if is_overridden(name):
-            return _('{} (local)').format(name)
-        return _('{} (bundled)').format(name)
+            return _('{} (custom)').format(label)
+        return label
 
     def _populate_list(self):
         from calibre_plugins.chinese_text_conversion.resources.user_dicts import (
@@ -729,9 +760,12 @@ class OpenCCDictionariesDialog(QDialog):
         if name == self._current_name:
             return
         if self._current_name and self._is_dirty():
-            if question_dialog(
+            from calibre_plugins.chinese_text_conversion.resources.user_dicts import (
+                dictionary_display_name)
+            if ask_confirm(
                     self, _('Save local dictionary'),
-                    _('Save changes to {}?').format(self._current_name),
+                    _('Save changes to {}?').format(
+                        dictionary_display_name(self._current_name)),
                     default_yes=True):
                 if not self._save_named(self._current_name, self.editor.toPlainText()):
                     self._select_name(self._current_name)
@@ -779,16 +813,18 @@ class OpenCCDictionariesDialog(QDialog):
         from calibre_plugins.chinese_text_conversion.resources.user_dicts import (
             USER_PHRASES_FILE)
         phrase_mode = self._current_name == USER_PHRASES_FILE
-        if phrase_mode:
-            self.intro_label.setText(_('Custom phrases intro'))
-            self.comment_hint_label.hide()
-            self.save_btn.hide()
-            self.restore_btn.setText(_('Delete custom data'))
-        else:
-            self.intro_label.setText(_('OpenCC dictionaries intro'))
-            self.comment_hint_label.show()
-            self.save_btn.show()
-            self.restore_btn.setText(_('Delete custom data'))
+        self.save_btn.setEnabled(not phrase_mode)
+        self.restore_btn.setText(_('Delete custom data'))
+
+    def _dictionary_tip_text(self):
+        from calibre_plugins.chinese_text_conversion.resources.user_dicts import (
+            USER_PHRASES_FILE)
+        if self._current_name == USER_PHRASES_FILE:
+            return _('Custom phrases intro')
+        return _('OpenCC dictionaries intro')
+
+    def _show_dictionary_tip(self):
+        show_notice(self, _('Dictionary tip'), self._dictionary_tip_text(), show=True)
 
     def _current_phrase_direction(self):
         from calibre_plugins.chinese_text_conversion.resources.user_dicts import (
@@ -975,7 +1011,7 @@ class OpenCCDictionariesDialog(QDialog):
         try:
             save_override(name, text)
         except Exception:
-            error_dialog(
+            show_problem(
                 self, _('Save local dictionary'),
                 _('Could not save the local dictionary.'),
                 show=True)
@@ -994,28 +1030,32 @@ class OpenCCDictionariesDialog(QDialog):
         if not self._current_name or self._current_name == USER_PHRASES_FILE:
             return
         if self._save_named(self._current_name, self.editor.toPlainText()):
-            info_dialog(
+            from calibre_plugins.chinese_text_conversion.resources.user_dicts import (
+                dictionary_display_name)
+            show_notice(
                 self, _('Save local dictionary'),
-                _('Saved local dictionary: {}').format(self._current_name),
+                _('Saved local dictionary: {}').format(
+                    dictionary_display_name(self._current_name)),
                 show=True)
 
     def _restore_current(self):
         from calibre_plugins.chinese_text_conversion.resources.jieba_loader import (
             reinject_opencc_phrases)
         from calibre_plugins.chinese_text_conversion.resources.user_dicts import (
-            USER_PHRASES_FILE, clear_user_phrases, ensure_user_phrases_file,
-            has_user_phrases, is_overridden, restore_bundled)
+            USER_PHRASES_FILE, clear_user_phrases, dictionary_display_name,
+            ensure_user_phrases_file, has_user_phrases, is_overridden,
+            restore_bundled)
         name = self._current_name
         if not name:
             return
         if name == USER_PHRASES_FILE:
             if not has_user_phrases():
-                info_dialog(
+                show_notice(
                     self, _('Delete custom data'),
                     _('No custom phrases to clear.'),
                     show=True)
                 return
-            if not question_dialog(
+            if not ask_confirm(
                     self, _('Delete custom data'),
                     _('Clear custom phrases?'),
                     default_yes=False):
@@ -1030,21 +1070,22 @@ class OpenCCDictionariesDialog(QDialog):
             self.phrase_source.clear()
             self.phrase_target.clear()
             self._refresh_list_labels()
-            info_dialog(
+            show_notice(
                 self, _('Delete custom data'),
                 _('Cleared custom phrases.'),
                 show=True)
             return
         if not is_overridden(name) and not self._is_dirty():
-            info_dialog(
+            show_notice(
                 self, _('Delete custom data'),
                 _('This dictionary is already using the bundled file.'),
                 show=True)
             return
-        if not question_dialog(
+        if not ask_confirm(
                 self, _('Delete custom data'),
                 _('Restore the bundled OpenCC file for {}? '
-                  'Local edits will be discarded.').format(name),
+                  'Local edits will be discarded.').format(
+                      dictionary_display_name(name)),
                 default_yes=False):
             return
         restore_bundled(name)
@@ -1054,9 +1095,10 @@ class OpenCCDictionariesDialog(QDialog):
             pass
         self._load_named(name)
         self._refresh_list_labels()
-        info_dialog(
+        show_notice(
             self, _('Delete custom data'),
-            _('Restored bundled dictionary: {}').format(name),
+            _('Restored bundled dictionary: {}').format(
+                dictionary_display_name(name)),
             show=True)
 
     def _open_folder(self):
@@ -1072,9 +1114,12 @@ class OpenCCDictionariesDialog(QDialog):
 
     def reject(self):
         if self._current_name and self._is_dirty():
-            if question_dialog(
+            from calibre_plugins.chinese_text_conversion.resources.user_dicts import (
+                dictionary_display_name)
+            if ask_confirm(
                     self, _('Save local dictionary'),
-                    _('Save changes to {}?').format(self._current_name),
+                    _('Save changes to {}?').format(
+                        dictionary_display_name(self._current_name)),
                     default_yes=True):
                 if not self._save_named(
                         self._current_name, self.editor.toPlainText()):
@@ -2545,18 +2590,18 @@ class ConversionDialog(Dialog):
         title = _('Create Chinese script column')
         db = getattr(self.parent, 'current_db', None)
         if db is None:
-            error_dialog(
+            show_problem(
                 self, title, _('Chinese script column no library'), show=True)
             return
         book_ids = self._library_selected_book_ids()
         if not book_ids:
-            error_dialog(
+            show_problem(
                 self, title, _('Chinese script mark no selection'), show=True)
             return
         if len(book_ids) != 1:
             titles = '、'.join(
                 self._book_title(db, book_id) for book_id in book_ids[:8])
-            error_dialog(
+            show_problem(
                 self, title,
                 _('Chinese script mark not one book').format(
                     count=len(book_ids), titles=titles),
@@ -2566,7 +2611,7 @@ class ConversionDialog(Dialog):
         book_title = self._book_title(db, book_id)
         existing = read_zh_script_tokens(db, book_id)
         if existing:
-            info_dialog(
+            show_notice(
                 self, title,
                 _('Chinese script mark already').format(
                     title=book_title, marks='，'.join(existing)),
@@ -2574,14 +2619,14 @@ class ConversionDialog(Dialog):
             return
         path = self._book_format_path(db, book_id)
         if not path:
-            error_dialog(
+            show_problem(
                 self, title,
                 _('Chinese script mark no format').format(title=book_title),
                 show=True)
             return
         mark = self._script_mark_for_book(db, book_id, path)
         if not mark:
-            error_dialog(
+            show_problem(
                 self, title,
                 _('Chinese script mark unknown script').format(title=book_title),
                 show=True)
@@ -2591,14 +2636,14 @@ class ConversionDialog(Dialog):
             create_zh_script_column(db)
             wrote = write_zh_script_tokens(db, book_id, [mark])
         except Exception as err:
-            error_dialog(
+            show_problem(
                 self, title,
                 _('Chinese script mark failed').format(
                     title=book_title, marks=mark, error=err),
                 show=True)
             return
         if not wrote:
-            error_dialog(
+            show_problem(
                 self, title,
                 _('Chinese script mark failed').format(
                     title=book_title, marks=mark,
@@ -2612,7 +2657,7 @@ class ConversionDialog(Dialog):
         message_key = (
             'Chinese script mark added restart'
             if column_was_new else 'Chinese script mark added')
-        info_dialog(
+        show_notice(
             self, title,
             _(message_key).format(title=book_title, marks=mark),
             show=True)
@@ -3437,7 +3482,7 @@ class ConversionDialog(Dialog):
 
 
     def _show_vision_ocr_unsupported_notice(self):
-        info_dialog(
+        show_notice(
             self,
             _('Vision OCR unsupported'),
             _('Vision OCR unsupported message'),

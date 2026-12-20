@@ -46,9 +46,13 @@ MESSAGES = {
     'OpenCC dictionary version: {}': 'OpenCC 辞書：{}',
     'OpenCC dictionary version with local: {0} + {1} files ({2})': (
         'OpenCC 辞書：{0} + ローカル（{1} ファイル：{2}）'),
+    'OpenCC dictionary version with custom': (
+        'OpenCC 辞書：{}。カスタムの変更を使っています'),
     'Local OpenCC dictionaries: {}': 'ローカルの OpenCC 辞書：{}',
     'OpenCC dictionaries intro': (
-        'ここでカスタム辞書を管理します。少し足すだけなら、左の先頭にある UserPhrases.txt（カスタム辞書ファイル）を使ってください。保存した項目は変換時に最初に使われます。ほかの項目は同梱の OpenCC 辞書です。1行に1組：元の語、Tab（Space ではない）、変換後の語。保存すると同名の同梱ファイルの代わりにローカルコピーが使われます。ローカルコピーがあるあいだ、プラグイン側の辞書更新は入りません。カスタムデータを削除すると、また同梱ファイルに戻ります。'),
+        'ここは同梱の OpenCC 辞書です。編集して保存すると、変換は保存したローカルコピーを使います。# から始まる行は説明だけで、変換には使いません。'),
+    'Dictionary tip': 'ヒント',
+    'Dictionary tip hint': '選んでいる辞書の説明を表示します。',
     'Dictionary comment lines hint': (
         '灰色で # から始まる行は説明だけです。変換には使いません。行頭の # を消すとその行が有効になります。'),
     'UserPhrases.txt template': (
@@ -66,23 +70,48 @@ MESSAGES = {
         '# 「カスタムデータを削除」でこのファイルは空になります。\n'),
     '{} (bundled)': '{}（同梱）',
     '{} (local)': '{}（ローカル）',
+    '{} (custom)': '{}（カスタム済み）',
     '{} (custom dictionary file)': '{}（カスタム辞書ファイル）',
     'Bundled OpenCC: {} ({})': '同梱の OpenCC 辞書：{}（{}）',
+    'Built-in dictionaries: {}': '内蔵の辞書：{}',
+    'Dictionary name custom phrases': '自分の語句',
+    'Dictionary name s2t phrases': '簡体字から繁体字への語句',
+    'Dictionary name regional phrases': '地域の言い回し',
+    'Dictionary name s2t characters': '簡体字から繁体字への文字',
+    'Dictionary name t2s phrases': '繁体字から簡体字への語句',
+    'Dictionary name t2s characters': '繁体字から簡体字への文字',
+    'Dictionary name t2s extra characters': '繁体字から簡体字への追加の文字',
+    'Dictionary name Taiwan phrases': '台湾の言い回し',
+    'Dictionary name Taiwan phrases reverse': '台湾の言い回し（逆方向）',
+    'Dictionary name Taiwan variants': '台湾の字形',
+    'Dictionary name Taiwan variant phrases': '台湾の字形の語句',
+    'Dictionary name Taiwan variants reverse': '台湾の字形（逆方向）',
+    'Dictionary name Taiwan variant phrases reverse': '台湾の字形の語句（逆方向）',
+    'Dictionary name Hong Kong phrases': '香港の言い回し',
+    'Dictionary name Hong Kong phrases reverse': '香港の言い回し（逆方向）',
+    'Dictionary name Hong Kong variants': '香港の字形',
+    'Dictionary name Hong Kong variant phrases': '香港の字形の語句',
+    'Dictionary name Hong Kong variants reverse': '香港の字形（逆方向）',
+    'Dictionary name Hong Kong variant phrases reverse': '香港の字形の語句（逆方向）',
+    'Dictionary name Japanese characters': '日本の新字体',
+    'Dictionary name Japanese phrases': '日本の新字体の語句',
+    'Dictionary name Japanese characters reverse': '日本の新字体（逆方向）',
+    'Dictionary name compatibility characters': '互換用の文字',
     'Save local dictionary': 'カスタム辞書を保存',
     'Delete custom data': 'カスタムデータを削除',
     'Open dictionary folder': 'カスタム辞書のフォルダを開く',
-    'Save changes to {}?': '{} への変更を保存しますか？',
+    'Save changes to {}?': '「{}」への変更を保存しますか？',
     'Restore the bundled OpenCC file for {}? Local edits will be discarded.': (
-        '{} のローカルコピーを削除しますか？同梱の OpenCC ファイルに戻ります。'),
+        '「{}」のカスタム変更を削除しますか？変換は内蔵の辞書に戻ります。'),
     'Delete custom phrase data? The default instructions will be restored.': (
         'カスタム語句データを削除しますか？現在の言語の初期説明に戻ります。'),
-    'Saved local dictionary: {}': 'カスタム辞書を保存しました：{}',
+    'Saved local dictionary: {}': '保存しました。変換では「{}」のカスタム内容を使います。',
     'Restored bundled dictionary: {}': (
-        '{} のカスタムデータを削除し、同梱ファイルに戻しました。'),
+        '「{}」のカスタム変更を削除し、内蔵の辞書に戻しました。'),
     'Custom data cleared. Default instructions restored.': (
         'カスタムデータを消去し、現在の言語の初期説明に戻しました。'),
-    'Could not save the local dictionary.': 'カスタム辞書を保存できませんでした。',
-    'This dictionary is already using the bundled file.': 'この辞書にカスタムデータはありません。',
+    'Could not save the local dictionary.': 'この辞書を保存できませんでした。もう一度お試しください。',
+    'This dictionary is already using the bundled file.': 'この辞書に削除できるカスタム変更はありません。',
     'Phrase direction s2t': '簡体字 → 繁体字（汎用）',
     'Phrase direction s2tw': '簡体字 → 台湾',
     'Phrase direction s2hk': '簡体字 → 香港',
@@ -92,7 +121,7 @@ MESSAGES = {
     'Phrase direction t2tw': '繁体字 → 台湾',
     'Phrase direction t2hk': '繁体字 → 香港',
     'Custom phrases intro': (
-        '自分の語句ペアを追加します。変換方向を選び、元の語句と置き換えを入力します。Tab は不要です。同じ元の語句を二重に足さないよう、一覧を検索できます。'),
+        'ここは自分の語句を追加する一覧です。変換ではこれらの語句が先に使われます。変換方向を選び、元の語句と変換後の語句を入れて、「追加」を押します。'),
     'Search custom phrases': '追加済みの語句を検索',
     'Conversion direction': '変換方向',
     'Original phrase': '元の語句',
@@ -124,6 +153,7 @@ MESSAGES = {
         '任意のオンラインツールです。ここに入力した文字だけが第三者のサービスへ送られます。このプログラムは <a href="{url}">繁化姫 API</a> を使います。繁化姫の商用利用は有料です。電子書籍の変換はこれまでどおり完全にオフラインです。'),
     'Contacting ZhConvert…': '繁化姫に接続しています…',
     'ZhConvert result metadata': 'モード：{converter} · モジュール：{modules} · 辞書：{revision}',
+    'ZhConvert result ready': '{mode} に変換しました。',
     'Enter text before sending.': '送信する文字を先に入力してください。',
     'The selected conversion mode is not supported.': '選んだ変換モードには対応していません。',
     'The text is too long for this short-text tool.': '文字が長すぎて、この短文ツールでは扱えません。',
@@ -254,7 +284,7 @@ MESSAGES = {
     'Chinese script mark not one book': (
         '簡繁マークは一度に1冊だけです。いま {count} 冊選択されています：{titles}。'),
     'Chinese script mark already': (
-        'すでにマークがあります。「{title}」の簡繁列：{marks}。重ねては追加しません。'),
+        '「{title}」にはすでに簡繁マークがあります：{marks}。'),
     'Chinese script mark added': '「{title}」に簡繁マークを追加しました：{marks}。',
     'Chinese script mark added restart': (
         '「{title}」に簡繁マークを追加しました：{marks}。ライブラリにこの列を出すには calibre を再起動してください。'),
@@ -311,9 +341,9 @@ MESSAGES = {
     'Progress stage lighter output': 'フォント／画像を削除しています…',
     'Enable Vision OCR image enhancement': 'Vision OCR の画像強化を有効にする',
     'Vision OCR help': '画像内の中国語を読み取り、変換に含めます（対応しているシステムだけ）。',
-    'Vision OCR unsupported': 'Vision OCR は使えません',
+    'Vision OCR unsupported': '画像の文字読み取りは使えません',
     'Vision OCR unsupported message': (
-        'Vision OCR には macOS 12 以降と、動くローカルの Vision Framework が必要です。この変換では OCR をオフにしました。'),
+        '画像の中国語を読むには macOS 12 以降が必要です。この変換ではこの機能をオフにしました。'),
     'Vision OCR language notice': 'Vision OCR の言語について',
     'Vision OCR language notice summary': '優先する OCR 言語が、この macOS ではいま使えません。',
     'OCR language missing problem': '優先する OCR 言語（{}）がこのシステムにありません。',
@@ -364,19 +394,19 @@ MESSAGES = {
         '香港と台湾の相互変換では、地域の慣用表現は使えません。字形だけを調整し、言い方は入れ替えません。'),
     'Convert Chinese Text Simplified/Traditional': '簡繁変換',
     'No book open': '本が開いていません',
-    'Need to have a book open first.': '先に本を開いてください。',
+    'Need to have a book open first.': '先に本を開いてから変換してください。',
     'Before: Text Conversion': '変換前',
     'No Changes': '変更なし',
     'The output configuration selected is not supported.\n Please use a different Input/Output Language Styles combination': (
-        '選んだ出力設定には対応していません。\n別の入力／出力の言語スタイルを選んでください。'),
+        'この言語の組み合わせは変換できません。別の変換方向を選んでください。'),
     'Failed': '失敗',
     'Failed to convert Chinese, click "Show details" for more info': (
         '中国語の変換に失敗しました。「詳細を表示」で詳しい情報を見てください'),
     'No text meeting your criteria was found to change.\nNo changes made.': (
-        '条件に合う、変更できる文字はありませんでした。\n変更していません。'),
+        '変更が必要な内容はありませんでした。'),
     'Cannot Process': '処理できません',
     'No file open for editing or the current file is not an (x)html file.': (
-        '編集できるファイルが開いていないか、現在のファイルが (x)html ではありません。'),
+        'エディタで HTML ファイルを開いてから変換してください。'),
     'Converting': '変換しています',
     'OK': 'OK',
     'Start Processing': '処理を開始',
@@ -402,7 +432,7 @@ MESSAGES = {
     'Background conversion is still running. You can reopen this window when processing completes.': (
         'バックグラウンド変換はまだ動いています。処理が終わるとこのウィンドウが再び表示されます。'),
     'Hide': '隠す',
-    'Library conversion is already running.': 'ライブラリの変換はすでに実行中です。',
+    'Library conversion is already running.': 'ライブラリの変換が進行中です。終わるまで待ってから、もう一度お試しください。',
     'No changes for “{}”; no new book created.': '「{}」に使える変更はありません。新しい本は作りませんでした。',
     'Source: {}\nNew book: {}\nLibrary id: {}\nFormat: {}\nSuffix: {}': (
         '元の本：{}\n新しい本：{}\nライブラリ ID：{}\n形式：{}\n接尾辞：{}'),
@@ -510,10 +540,13 @@ MESSAGES = {
     '----Log conversion stats end----': '----変換の統計 終了----',
     '----Log conversion diagnostics begin----': '----変換の診断 開始----',
     '----Log conversion diagnostics end----': '----変換の診断 終了----',
-    'Conversion diagnostics: {} suspicious hits': '変換の診断：疑わしい一致 {} 件',
-    '  Traditional-only input in Simplified mode: {}': '  簡体字モードでの繁体字入力：{}',
-    '  Ambiguous character fallbacks: {}': '  複数の字形がある字のフォールバック：{}',
-    '  Mixed input: {} (context: {})': '  混在した入力：{}（前後：{}）',
+    'Conversion diagnostics: {} suspicious hits': '次の {} か所を確認してください：',
+    'Conversion diagnostics': '変換結果の一部を確認してください',
+    'Conversion completed with suspicious text that may need review.': (
+        '変換が終わりました。いくつかの文字は、一度見ておくと安心です。'),
+    '  Traditional-only input in Simplified mode: {}': '  簡体字へ変換するときに見つかった繁体字：{}',
+    '  Ambiguous character fallbacks: {}': '  書き方が複数ある字：{}',
+    '  Mixed input: {} (context: {})': '  簡繁が混ざった文字：{}（前後：{}）',
     '  Ambiguous fallback: {} → {}': '  1字に複数の形：{} → {}',
     '… and {} more samples not shown': '… ほか {} 件の例は表示していません',
     'Conversion stats total characters: {}': '文字数の合計：{}',
@@ -630,7 +663,7 @@ MESSAGES = {
     'No books selected': '本が選択されていません',
     'Select one or more books in the library, then run Chinese Conversion.': (
         'ライブラリで本を1冊以上選び、簡繁変換を実行してください。'),
-    'No conversion options were selected.': '変換オプションが選ばれていません。',
+    'No conversion options were selected.': '変換の項目を少なくとも1つ選んでから、もう一度お試しください。',
     'Skipped (no EPUB/AZW3):': 'スキップ（EPUB/AZW3 なし）：',
     'Conversion complete': '変換完了',
     'Converted text in one book:': '1冊の文字を変換しました：',
@@ -649,7 +682,7 @@ MESSAGES = {
     'Version: {}': 'バージョン：{}',
     'About latest update': '最新の更新（{date}）：{note}',
     'About whats new': (
-        '言語の方向と文字方向を変えないときでも、画像の削除などの設定は実行されます。'),
+        '案内がわかりやすくなり、カスタム辞書の画面も使いやすくなりました。'),
     'Plugin description': (
         'LLM を使わない、オフラインの簡繁変換です。対訳表示、画像の削除、段落先頭の空白の削除、埋め込みフォントの削除、すべての字を変換するモードもあります。簡単で無料で使いやすい電子書籍の簡繁変換を目指しています。いまは EPUB がいちばん安定します。'),
     'About MobileRead link': '<a href="{url}">MobileRead の公開スレッド</a>',
@@ -740,5 +773,6 @@ MESSAGES = {
         '選択した本の一部は中国語または日本語としてマークされていません。'),
     'Skip listed books': '一覧の本をスキップ',
     'Skipped (language not Chinese/Japanese):': 'スキップ（中国語／日本語ではない）：',
-    'All selected books were skipped by language check.': '選択した本はすべて、言語の確認でスキップされました。',
+    'All selected books were skipped by language check.': (
+        '選んだ本はどれも変換しませんでした。言語が中国語でも日本語でもないためです。'),
 }
