@@ -46,6 +46,7 @@ from calibre_plugins.chinese_text_conversion.script_tags import (
 from calibre_plugins.chinese_text_conversion.main import (
     PUNC_OMITS, _h2v_master_dict, getPrefs, prepare_prefs, build_criteria,
     get_configuration, get_language_code, get_resource_file, ENABLE_VISION_OCR,
+    criteria_has_selected_work,
     INCLUDE_METADATA, INPUT_LOCALE, USE_JIEBA_SEGMENTATION,
     CONVERSION_TYPE, OUTPUT_LOCALE, BILINGUAL_ANNOTATION,
     APPEND_CONVERSION_SUFFIX, STORE_CONVERSION_INFO_IN_COMMENTS,
@@ -298,6 +299,8 @@ class ChineseTextAction(InterfaceAction):
         self._action_menu = QMenu(self.gui)
         self._convert_menu_action = self._action_menu.addAction('')
         self._convert_menu_action.triggered.connect(self.convert_selected_books)
+        self._minimal_menu_action = self._action_menu.addAction('')
+        self._minimal_menu_action.triggered.connect(self.convert_selected_books_minimal)
         self._zhconvert_menu_action = self._action_menu.addAction('')
         self._zhconvert_menu_action.triggered.connect(self.open_zhconvert_dialog)
         self._dicts_menu_action = self._action_menu.addAction('')
@@ -341,6 +344,8 @@ class ChineseTextAction(InterfaceAction):
     def _update_action_translations(self):
         if getattr(self, '_convert_menu_action', None) is not None:
             self._convert_menu_action.setText(_('Convert selected books'))
+        if getattr(self, '_minimal_menu_action', None) is not None:
+            self._minimal_menu_action.setText(_('Minimal conversion'))
         if getattr(self, '_zhconvert_menu_action', None) is not None:
             self._zhconvert_menu_action.setText(
                 _('ZhConvert online short-text conversion'))
@@ -392,7 +397,13 @@ class ChineseTextAction(InterfaceAction):
         self.qaction.setEnabled(enabled)
         self.menuless_qaction.setEnabled(enabled)
 
-    def convert_selected_books(self):
+    def convert_selected_books_minimal(self, _checked=False):
+        self._convert_selected_books(minimal=True)
+
+    def convert_selected_books(self, _checked=False):
+        self._convert_selected_books(minimal=False)
+
+    def _convert_selected_books(self, minimal=False):
         db = self.gui.current_db
         if db is None:
             return error_dialog(
@@ -420,10 +431,12 @@ class ChineseTextAction(InterfaceAction):
                 break
         dlg = ConversionDialog(
             self.gui, prefs, _h2v_master_dict, PUNC_OMITS,
-            force_entire_book=True, book_font_scan_path=scan_path)
+            force_entire_book=True, book_font_scan_path=scan_path,
+            start_minimal=minimal)
         dlg.apply_translations()
         if not dlg.exec_():
             return
+        criteria = build_criteria(prefs)
 
         apply_ui_language_from_prefs(prefs)
 
@@ -435,7 +448,6 @@ class ChineseTextAction(InterfaceAction):
         if skip_book_ids is None:
             return
 
-        criteria = build_criteria(prefs)
         if criteria[ENABLE_VISION_OCR]:
             notice = get_missing_ocr_language_notice(criteria[INPUT_LOCALE])
             if notice:
@@ -450,7 +462,7 @@ class ChineseTextAction(InterfaceAction):
                 )
                 if not proceed:
                     return
-        if criteria[1] == 0 and criteria[5] == 0 and criteria[6] == 0:
+        if not criteria_has_selected_work(criteria):
             return info_dialog(
                 self.gui, _('No Changes'),
                 _('No conversion options were selected.'), show=True)

@@ -304,8 +304,7 @@ class HTML_TextProcessor(HTMLParser):
         return bool(
             criteria is not None
             and len(criteria) > REMOVE_LEADING_SPACES
-            and criteria[REMOVE_LEADING_SPACES]
-            and criteria[CONVERSION_TYPE] != 0)
+            and criteria[REMOVE_LEADING_SPACES])
 
     def _leading_indent_active(self):
         return (
@@ -923,6 +922,30 @@ def build_criteria(prefs):
         prefs.get('use_conversion_date', True),
         prefs.get('remove_leading_spaces', False),
         prefs.get('add_paragraph_gap', False))
+
+
+def criteria_has_selected_work(criteria):
+    """True when the chosen options can still change the book."""
+    if criteria[CONVERSION_TYPE] != 0:
+        return True
+    if criteria[QUOTATION_TYPE] != 0:
+        return True
+    if criteria[OUTPUT_ORIENTATION] != 0:
+        return True
+    if criteria[ENABLE_VISION_OCR]:
+        return True
+    if len(criteria) > CJK_FONT_POLICY:
+        if normalize_cjk_font_policy(criteria[CJK_FONT_POLICY]) != CJK_FONT_POLICY_KEEP:
+            return True
+    if len(criteria) > REMOVE_EMBEDDED_FONTS and criteria[REMOVE_EMBEDDED_FONTS]:
+        return True
+    if len(criteria) > REMOVE_IMAGE_FILES and criteria[REMOVE_IMAGE_FILES]:
+        return True
+    if len(criteria) > REMOVE_LEADING_SPACES and criteria[REMOVE_LEADING_SPACES]:
+        return True
+    if len(criteria) > ADD_PARAGRAPH_GAP and criteria[ADD_PARAGRAPH_GAP]:
+        return True
+    return False
 
 
 def criteria_with_ocr_enabled(criteria, enabled):
@@ -1755,9 +1778,9 @@ def _layout_notes_for_log(
     return {
         'leading_spaces': (
             int(getattr(parser, 'leading_space_hits', 0) or 0)
-            if converting and _criteria_flag(criteria, REMOVE_LEADING_SPACES)
+            if _criteria_flag(criteria, REMOVE_LEADING_SPACES)
             else None),
-        'paragraph_gap': paragraph_gap if converting else 'off',
+        'paragraph_gap': paragraph_gap,
         'fonts_removed': int(fonts_removed or 0) if _criteria_flag(criteria, REMOVE_EMBEDDED_FONTS) else None,
         'images_removed': int(images_removed or 0) if _criteria_flag(criteria, REMOVE_IMAGE_FILES) else None,
         'bilingual': bool(converting and criteria[BILINGUAL_ANNOTATION]),
@@ -1777,12 +1800,11 @@ def _layout_notes_for_log(
 
 
 def apply_paragraph_gap_if_enabled(container, criteria, changed_files):
-    """Add a small paragraph gap when that option is on and a conversion runs.
+    """Add a small paragraph gap when that option is on.
 
     Returns 'added', 'kept' (already spaced, so nothing new), or 'off'.
     """
-    if (criteria[CONVERSION_TYPE] == 0
-            or len(criteria) <= ADD_PARAGRAPH_GAP
+    if (len(criteria) <= ADD_PARAGRAPH_GAP
             or not criteria[ADD_PARAGRAPH_GAP]):
         return 'off'
     from calibre_plugins.chinese_text_conversion.resources.paragraph_gap import (

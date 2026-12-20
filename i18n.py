@@ -93,9 +93,9 @@ _MESSAGES = {
         'Sheldon（Hopkins1 社区分支维护）',
         'Sheldon（Hopkins1 社群分支維護）'),
     'Plugin catalog released': _T(
-        'Released: 17 Dec, 2026',
-        '发布：2026年12月17日',
-        '發佈：2026年12月17日'),
+        'Released: 19 Dec, 2026',
+        '发布：2026年12月19日',
+        '發佈：2026年12月19日'),
     'Plugin catalog calibre requirement': _T(
         'Requires calibre 6.0.0 or later',
         '需要 calibre 6.0.0 或更高版本',
@@ -138,6 +138,17 @@ _MESSAGES = {
         '繁化姬線上短文字轉換'),
     'Convert selected books': _T(
         'Convert selected books', '转换所选书籍', '轉換所選書籍'),
+    'Minimal conversion': _T(
+        'Convert with minimal config', '极简配置后转换', '極簡設定後轉換'),
+    'Minimal config': _T('Minimal config', '极简配置', '極簡設定'),
+    'Max config': _T('Max config', '完整配置', '完整設定'),
+    'Minimal conversion hint': _T(
+        'Choose the script and the text direction. The other settings stay the same as the full config.',
+        '只选简繁和文字方向。其他设置与完整配置相同。',
+        '只選簡繁和文字方向。其他設定與完整設定相同。'),
+    'To Simplified': _T('To Simplified', '转为简体', '轉為簡體'),
+    'To Traditional': _T('To Traditional', '转为繁体', '轉為繁體'),
+    'No changes': _T('No changes', '不更改', '不變更'),
     'OpenCC dictionaries': _T(
         'Custom dictionaries', '自定义字典', '自訂字典'),
     'Plugin version: {}': _T(
@@ -430,7 +441,8 @@ _MESSAGES = {
         'Update quotes: 「 」,『 』 -> “ ”,‘ ’',
         '更新引号：「 」、『 』 → “ ”、‘ ’',
         '更新引號：「 」、『 』 → “ ”、‘ ’'),
-    'Conversion Direction': _T('Set conversion direction', '设置转换方向', '設定轉換方向'),
+    'Conversion Direction': _T(
+        'Set language conversion direction', '设置语言转换方向', '設定語言轉換方向'),
     'No Conversion': _T('No Conversion', '不转换', '不轉換'),
     'Traditional to Simplified': _T('Traditional to Simplified', '繁体转简体', '繁體轉簡體'),
     'Simplified to Traditional': _T('Simplified to Traditional', '简体转繁体', '簡體轉繁體'),
@@ -1844,13 +1856,13 @@ _MESSAGES = {
     'Version {}': _T('Version {}', '版本 {}', '版本 {}'),
     'Version: {}': _T('Version: {}', '版本：{}', '版本：{}'),
     'About latest update': _T(
-        'Recent fix ({date}): {note}',
-        '最近修复（{date}）：{note}',
-        '最近修復（{date}）：{note}'),
+        'Latest update ({date}): {note}',
+        '最新更新（{date}）：{note}',
+        '最新更新（{date}）：{note}'),
     'About whats new': _T(
-        'Thanks to p***** for the feedback. Chapter links stay intact when the text direction or Chinese font changes, and a footnote that was only a small image can still be opened after images are removed.',
-        '感谢 p***** 的反馈。更改文字方向或统一中文字体后，章节链接仍然有效；移除图片后，原先只有小图标的脚注仍然可以打开。',
-        '感謝 p***** 的回饋。更改文字方向或統一中文字體後，章節連結仍然有效；移除圖片後，原先只有小圖示的註腳仍然可以打開。'),
+        'Options such as removing images still run when the language and text direction stay unchanged.',
+        '即使语言方向和文字方向不变，移除图片等选项仍会执行。',
+        '即使語言方向和文字方向不變，移除圖片等選項仍會執行。'),
     'Plugin description': _T(
         'An offline Simplified–Traditional conversion, with no LLM involved. '
         'Extras include a bilingual view that shows both scripts together, '

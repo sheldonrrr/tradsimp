@@ -1511,11 +1511,14 @@ class ConversionDialog(Dialog):
     #    processing (savePrefs), so casual UI language browsing does not
     #    overwrite user defaults.
     def __init__(self, parent, prefs, punc_dict, default_omitted_puncuation,
-                 force_entire_book=False, book_font_scan_path=None):
+                 force_entire_book=False, book_font_scan_path=None,
+                 start_minimal=False):
         self.prefs = prefs
         self.parent = parent
         self.force_entire_book = force_entire_book
         self.book_font_scan_path = book_font_scan_path
+        self.start_minimal = bool(start_minimal)
+        self.minimal_mode = False
         self._book_font_scan_info = None
         self._script_detect_kind = None
         self._writing_mode_kind = None
@@ -2135,6 +2138,10 @@ class ConversionDialog(Dialog):
         self.check_updates_btn = QPushButton()
         self.check_updates_btn.clicked.connect(self._open_release_thread)
         footer_layout.addWidget(self.check_updates_btn)
+        self.mode_switch_btn = QPushButton()
+        self.mode_switch_btn.clicked.connect(self._toggle_config_mode)
+        self._set_mode_switch_icon()
+        footer_layout.addWidget(self.mode_switch_btn)
         footer_layout.addStretch(1)
         self.button_box = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
         self.button_box.accepted.connect(self._ok_clicked)
@@ -2156,7 +2163,11 @@ class ConversionDialog(Dialog):
             self._apply_symbol_profile_default()
         self.about_btn.setText(_('About'))
         self.check_updates_btn.setText(_("What's new"))
-        if not self.prefs.get('about_shown', True):
+        if self.start_minimal:
+            self._enter_minimal_mode()
+        else:
+            self._apply_mode_visibility()
+        if not self.start_minimal and not self.prefs.get('about_shown', True):
             self._show_about_dialog(first_run=True)
         apply_dialog_stylesheet(self)
 
@@ -3064,6 +3075,13 @@ class ConversionDialog(Dialog):
         self.check_updates_btn.setText(_("What's new"))
         self.refresh_about_unread_dot()
         self._translate_standard_buttons(self.button_box)
+        if getattr(self, 'mode_switch_btn', None) is not None:
+            self.mode_switch_btn.setText(
+                _('Max config') if self.minimal_mode else _('Minimal config'))
+            self.setWindowTitle(
+                _('Minimal conversion') if self.minimal_mode else _('Chinese Conversion'))
+        if getattr(self, 'style_group_box', None) is not None:
+            self._apply_mode_visibility()
 
         if self.punctuation_dialog is not None:
             self.punctuation_dialog.apply_translations()
@@ -3347,7 +3365,62 @@ class ConversionDialog(Dialog):
             self._update_bilingual_example()
         self._update_conversion_info_comments_preview()
         self._sync_ocr_with_remove_images()
+        if getattr(self, 'minimal_mode', False):
+            self._apply_mode_visibility()
 
+
+    def _apply_mode_visibility(self):
+        minimal = bool(self.minimal_mode)
+        self.ui_lang_label.setVisible(not minimal)
+        self.ui_lang_combo.setVisible(not minimal)
+        self.style_group_box.setVisible(not minimal)
+        self.source_group_box.setVisible(not minimal and not self.force_entire_book)
+        self.advanced_group_box.setVisible(not minimal)
+        self._update_writing_mode_hint_text()
+        self._update_script_detect_hint_text()
+        keep_trad_to_trad = self.trad_to_trad_button.isChecked()
+        self.trad_to_trad_button.setVisible((not minimal) or keep_trad_to_trad)
+        if minimal and not keep_trad_to_trad:
+            self.trad_to_trad_help_row.setVisible(False)
+            self.trad_to_trad_help.setVisible(False)
+        self.about_btn.setVisible(True)
+        self.check_updates_btn.setVisible(True)
+        self.refresh_about_unread_dot()
+        self.mode_switch_btn.setText(
+            _('Max config') if minimal else _('Minimal config'))
+        self._set_mode_switch_icon()
+        self.setWindowTitle(
+            _('Minimal conversion') if minimal else _('Chinese Conversion'))
+
+    def _enter_minimal_mode(self):
+        self.minimal_mode = True
+        self.update_gui()
+        self._apply_mode_visibility()
+
+    def _enter_full_mode(self):
+        self.minimal_mode = False
+        self.update_gui()
+        self._apply_mode_visibility()
+
+    def _toggle_config_mode(self):
+        geometry = self.geometry()
+        maximized = self.isMaximized()
+        if self.minimal_mode:
+            self._enter_full_mode()
+        else:
+            self._enter_minimal_mode()
+        if maximized:
+            self.showMaximized()
+        else:
+            self.setGeometry(geometry)
+
+    def _set_mode_switch_icon(self):
+        if getattr(self, 'mode_switch_btn', None) is None:
+            return
+        icon = _calibre_icon('config.png')
+        if icon is not None and not icon.isNull():
+            self.mode_switch_btn.setIcon(icon)
+            self.mode_switch_btn.setIconSize(QSize(16, 16))
 
     def _ok_clicked(self):
         # save current settings into preferences and close dialog
@@ -3517,6 +3590,20 @@ class ConversionDialog(Dialog):
     def getRegex(self):
         # getter for the punctuation conversion regular expression object
         return self.punctuation_dialog.getRegex()
+
+
+def _calibre_icon(filename):
+    '''Load one of Calibre's own icons, such as config.png.'''
+    loader = getattr(QIcon, 'ic', None)
+    if loader is None:
+        return QIcon()
+    try:
+        icon = loader(filename)
+    except Exception:
+        return QIcon()
+    if icon is None:
+        return QIcon()
+    return icon
 
 
 def _dialog_standard_icon(widget, pixmap_name):
