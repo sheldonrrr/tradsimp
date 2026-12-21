@@ -93,9 +93,9 @@ _MESSAGES = {
         'Sheldon（Hopkins1 社区分支维护）',
         'Sheldon（Hopkins1 社群分支維護）'),
     'Plugin catalog released': _T(
-        'Released: 19 Dec, 2026',
-        '发布：2026年12月19日',
-        '發佈：2026年12月19日'),
+        'Released: 20 Dec, 2026',
+        '发布：2026年12月20日',
+        '發佈：2026年12月20日'),
     'Plugin catalog calibre requirement': _T(
         'Requires calibre 6.0.0 or later',
         '需要 calibre 6.0.0 或更高版本',
@@ -172,12 +172,51 @@ _MESSAGES = {
         '本地 OpenCC 词库：{}',
         '本機 OpenCC 詞庫：{}'),
     'OpenCC dictionaries intro': _T(
-        'This is a bundled OpenCC word list. If you edit and save it, conversion uses your local copy. '
+        'This is a bundled OpenCC word list. It comes from OpenCC, maintained by BYVoid: '
+        'https://github.com/BYVoid/OpenCC. If you edit and save it, conversion uses your local copy. '
         'Lines that start with # are notes and are not used when converting.',
-        '这里是 OpenCC 内置词库。修改并保存后，转换会改用你保存的本地副本。'
+        '这里是 OpenCC 内置词库。来源是 OpenCC，维护者为 BYVoid：'
+        'https://github.com/BYVoid/OpenCC。修改并保存后，转换会改用你保存的本地副本。'
         '以 # 开头的行只是说明，不会用于转换。',
-        '這裡是 OpenCC 內建詞庫。修改並儲存後，轉換會改用你儲存的本機副本。'
+        '這裡是 OpenCC 內建詞庫。來源是 OpenCC，維護者為 BYVoid：'
+        'https://github.com/BYVoid/OpenCC。修改並儲存後，轉換會改用你儲存的本機副本。'
         '以 # 開頭的行只是說明，不會用於轉換。'),
+    'Plugin phrase list intro': _T(
+        'This is the plugin phrase list. The developer maintains it, and only this plugin uses it. '
+        'It supplies simplified-to-traditional words that OpenCC does not yet cover, and it stays mutually exclusive with OpenCC. '
+        'When a later OpenCC update already gives the same result, that row is removed, so this list gets shorter as OpenCC grows. '
+        'If you edit and save it, conversion uses your local copy. '
+        'Lines that start with # are notes and are not used when converting.',
+        '这里是本插件补充词组。由开发者维护，仅用于本插件。'
+        '本表用来补上 OpenCC 尚未收录的简体转繁体词，并与 OpenCC 保持互斥。'
+        '以后 OpenCC 更新并已能得到同样结果时，对应条目会从本表去掉，所以 OpenCC 越完整，本表越短。'
+        '修改并保存后，转换会改用你保存的本地副本。'
+        '以 # 开头的行只是说明，不会用于转换。',
+        '這裡是本外掛補充詞組。由開發者維護，僅用於本外掛。'
+        '本表用來補上 OpenCC 尚未收錄的簡體轉繁體詞，並與 OpenCC 保持互斥。'
+        '以後 OpenCC 更新並已能得到同樣結果時，對應條目會從本表去掉，所以 OpenCC 越完整，本表越短。'
+        '修改並儲存後，轉換會改用你儲存的本機副本。'
+        '以 # 開頭的行只是說明，不會用於轉換。'),
+    'Kept characters intro': _T(
+        'This is the keep-character list. The developer maintains it, and only this plugin uses it. '
+        'It is not an OpenCC dictionary. A character here stays the same unless a listed word converts it. '
+        'If you edit and save it, conversion uses your local copy.',
+        '这里是未列入词组则保持原字。由开发者维护，仅用于本插件。'
+        '这不是 OpenCC 原有词库。表中的字默认保持原样，只有列入词组的词才会转换。'
+        '修改并保存后，转换会改用你保存的本地副本。',
+        '這裡是未列入詞組則保持原字。由開發者維護，僅用於本外掛。'
+        '這不是 OpenCC 原有詞庫。表中的字預設保持原樣，只有列入詞組的詞才會轉換。'
+        '修改並儲存後，轉換會改用你儲存的本機副本。'),
+    'Kept-character exceptions intro': _T(
+        'This is the exception list for kept characters. The developer maintains it, and only this plugin uses it. '
+        'It is not an OpenCC dictionary. Words here still convert, for example 模范 becomes 模範, 五岳 becomes 五嶽, and 特征 becomes 特徵. '
+        'If you edit and save it, conversion uses your local copy.',
+        '这里是仍需转换这些字的词。由开发者维护，仅用于本插件。'
+        '这不是 OpenCC 原有词库。本表列出的词仍会转换，例如模范转为模範，五岳转为五嶽，特征转为特徵。'
+        '修改并保存后，转换会改用你保存的本地副本。',
+        '這裡是仍需轉換這些字的詞。由開發者維護，僅用於本外掛。'
+        '這不是 OpenCC 原有詞庫。本表列出的詞仍會轉換，例如模范轉為模範，五岳轉為五嶽，特征轉為特徵。'
+        '修改並儲存後，轉換會改用你儲存的本機副本。'),
     'Dictionary tip': _T('Tip', '提示', '提示'),
     'Dictionary tip hint': _T(
         'Show the notes for the selected dictionary.',
@@ -242,6 +281,18 @@ _MESSAGES = {
         '內建詞庫：{}'),
     'Dictionary name custom phrases': _T(
         'My phrases', '我的词组', '我的詞組'),
+    'Dictionary name plugin phrases': _T(
+        'Plugin phrase list',
+        '本插件补充词组',
+        '本外掛補充詞組'),
+    'Dictionary name kept characters': _T(
+        'Characters kept unless listed',
+        '未列入词组则保持原字',
+        '未列入詞組則保持原字'),
+    'Dictionary name kept-character exceptions': _T(
+        'Words that still convert those characters',
+        '仍需转换这些字的词',
+        '仍需轉換這些字的詞'),
     'Dictionary name s2t phrases': _T(
         'Simplified to Traditional phrases',
         '简体转繁体词组',
@@ -306,6 +357,120 @@ _MESSAGES = {
         '日本新字體（反向）'),
     'Dictionary name compatibility characters': _T(
         'Compatibility characters', '兼容用字', '相容用字'),
+    'Dictionary header plugin phrases': _T(
+        '# Plugin phrase list. Maintained by the developer, and used only in this plugin.\n'
+        '# This list supplies simplified-to-traditional words that OpenCC does not yet cover.\n'
+        '# It stays mutually exclusive with OpenCC: a word stays here only while OpenCC still converts it differently.\n'
+        '# When a later OpenCC update already gives the same result, that row is removed, so this list gets shorter as OpenCC grows.\n'
+        '# Examples: 英里 stays 英里, 洋面 stays 洋面, 书云 becomes 書云.\n'
+        '# My phrases win over this list. Put a Tab between the two words, not a space.\n'
+        '# Lines starting with # are notes and are not used for conversion.\n',
+        '# 本插件补充词组。由开发者维护，仅用于本插件。\n'
+        '# 本表用来补上 OpenCC 尚未收录的简体转繁体词。\n'
+        '# 本表与 OpenCC 互斥：只有 OpenCC 仍会转成不同写法的词，才留在本表。\n'
+        '# 以后 OpenCC 更新并已能得到同样结果时，对应条目会从本表去掉，所以 OpenCC 越完整，本表越短。\n'
+        '# 例如：英里仍作英里，洋面仍作洋面，书云转为書云。\n'
+        '# 我的词组优先于本表。两个词中间请按 Tab 键，不要按空格。\n'
+        '# 以 # 开头的行只是说明，不会用于转换。\n',
+        '# 本外掛補充詞組。由開發者維護，僅用於本外掛。\n'
+        '# 本表用來補上 OpenCC 尚未收錄的簡體轉繁體詞。\n'
+        '# 本表與 OpenCC 互斥：只有 OpenCC 仍會轉成不同寫法的詞，才留在本表。\n'
+        '# 以後 OpenCC 更新並已能得到同樣結果時，對應條目會從本表去掉，所以 OpenCC 越完整，本表越短。\n'
+        '# 例如：英里仍作英里，洋面仍作洋面，書云轉為書云。\n'
+        '# 我的詞組優先於本表。兩個詞中間請按 Tab 鍵，不要按空白鍵。\n'
+        '# 以 # 開頭的行只是說明，不會用於轉換。\n'),
+    'Dictionary header kept characters': _T(
+        '# Characters kept unless listed. Maintained by the developer, and used only in this plugin.\n'
+        '# This is not an OpenCC dictionary. A character here stays the same unless a listed word converts it.\n'
+        '# The characters are 范, 岳, and 征. Names such as 范仲淹, 岳飞, and 长征 stay unchanged.\n'
+        '# Words that still convert are in “Words that still convert those characters”. My phrases win over this list.\n'
+        '# Lines starting with # are notes and are not used for conversion.\n',
+        '# 未列入词组则保持原字。由开发者维护，仅用于本插件。\n'
+        '# 这不是 OpenCC 原有词库。表中的字默认保持原样，只有列入词组的词才会转换。\n'
+        '# 目前有“范”“岳”“征”。范仲淹、岳飞、长征这类写法仍用原字。\n'
+        '# 仍需转换的词在“仍需转换这些字的词”。我的词组优先于本表。\n'
+        '# 以 # 开头的行只是说明，不会用于转换。\n',
+        '# 未列入詞組則保持原字。由開發者維護，僅用於本外掛。\n'
+        '# 這不是 OpenCC 原有詞庫。表中的字預設保持原樣，只有列入詞組的詞才會轉換。\n'
+        '# 目前有「范」「岳」「征」。范仲淹、岳飛、長征這類寫法仍用原字。\n'
+        '# 仍需轉換的詞在「仍需轉換這些字的詞」。我的詞組優先於本表。\n'
+        '# 以 # 開頭的行只是說明，不會用於轉換。\n'),
+    'Dictionary header kept-character exceptions': _T(
+        '# Words that still convert those characters. Maintained by the developer, and used only in this plugin.\n'
+        '# This is not an OpenCC dictionary. The keep-character rule leaves 范, 岳, and 征 unchanged, except for the words in this list.\n'
+        '# Examples: 模范 becomes 模範, 五岳 becomes 五嶽, 特征 becomes 特徵.\n'
+        '# My phrases win over this list. Put a Tab between the two words, not a space.\n'
+        '# Lines starting with # are notes and are not used for conversion.\n',
+        '# 仍需转换这些字的词。由开发者维护，仅用于本插件。\n'
+        '# 这不是 OpenCC 原有词库。保持原字的规则会让范、岳、征保持原样，只有本表列出的词才会改写。\n'
+        '# 例如：模范转为模範，五岳转为五嶽，特征转为特徵。\n'
+        '# 我的词组优先于本表。两个词中间请按 Tab 键，不要按空格。\n'
+        '# 以 # 开头的行只是说明，不会用于转换。\n',
+        '# 仍需轉換這些字的詞。由開發者維護，僅用於本外掛。\n'
+        '# 這不是 OpenCC 原有詞庫。保持原字的規則會讓范、岳、征保持原樣，只有本表列出的詞才會改寫。\n'
+        '# 例如：模范轉為模範，五岳轉為五嶽，特征轉為特徵。\n'
+        '# 我的詞組優先於本表。兩個詞中間請按 Tab 鍵，不要按空白鍵。\n'
+        '# 以 # 開頭的行只是說明，不會用於轉換。\n'),
+    'Dictionary header OpenCC source': _T(
+        '# This list comes from OpenCC.\n'
+        '# Maintainer: BYVoid\n'
+        '# Repository: https://github.com/BYVoid/OpenCC\n'
+        '# License: Apache-2.0\n'
+        '# If you edit and save it, conversion uses your local copy.\n'
+        '# Lines starting with # are notes and are not used for conversion.\n',
+        '# 本表来自 OpenCC。\n'
+        '# 维护者：BYVoid\n'
+        '# 仓库：https://github.com/BYVoid/OpenCC\n'
+        '# 许可证：Apache-2.0\n'
+        '# 修改并保存后，转换会改用你保存的本地副本。\n'
+        '# 以 # 开头的行只是说明，不会用于转换。\n',
+        '# 本表來自 OpenCC。\n'
+        '# 維護者：BYVoid\n'
+        '# 倉庫：https://github.com/BYVoid/OpenCC\n'
+        '# 授權條款：Apache-2.0\n'
+        '# 修改並儲存後，轉換會改用你儲存的本機副本。\n'
+        '# 以 # 開頭的行只是說明，不會用於轉換。\n'),
+    'Dictionary header OpenCC generated phrases': _T(
+        '# This list comes from OpenCC. OpenCC generates it from the Hong Kong and Taiwan phrase lists.\n'
+        '# Maintainer: BYVoid\n'
+        '# Repository: https://github.com/BYVoid/OpenCC\n'
+        '# License: Apache-2.0\n'
+        '# If you edit and save it, conversion uses your local copy.\n'
+        '# Lines starting with # are notes and are not used for conversion.\n',
+        '# 本表来自 OpenCC，由 OpenCC 根据香港和台湾词表生成。\n'
+        '# 维护者：BYVoid\n'
+        '# 仓库：https://github.com/BYVoid/OpenCC\n'
+        '# 许可证：Apache-2.0\n'
+        '# 修改并保存后，转换会改用你保存的本地副本。\n'
+        '# 以 # 开头的行只是说明，不会用于转换。\n',
+        '# 本表來自 OpenCC，由 OpenCC 根據香港和臺灣詞表產生。\n'
+        '# 維護者：BYVoid\n'
+        '# 倉庫：https://github.com/BYVoid/OpenCC\n'
+        '# 授權條款：Apache-2.0\n'
+        '# 修改並儲存後，轉換會改用你儲存的本機副本。\n'
+        '# 以 # 開頭的行只是說明，不會用於轉換。\n'),
+    'Dictionary header OpenCC compatibility characters': _T(
+        '# This list comes from OpenCC. The character data is from the Unicode Consortium.\n'
+        '# Unicode data: https://www.unicode.org/Public/UCD/latest/ucd/UnicodeData.txt\n'
+        '# OpenCC maintainer: BYVoid\n'
+        '# OpenCC repository: https://github.com/BYVoid/OpenCC\n'
+        '# License: Apache-2.0\n'
+        '# If you edit and save it, conversion uses your local copy.\n'
+        '# Lines starting with # are notes and are not used for conversion.\n',
+        '# 本表来自 OpenCC。其中的字形数据来自 Unicode 联盟。\n'
+        '# Unicode 数据：https://www.unicode.org/Public/UCD/latest/ucd/UnicodeData.txt\n'
+        '# OpenCC 维护者：BYVoid\n'
+        '# OpenCC 仓库：https://github.com/BYVoid/OpenCC\n'
+        '# 许可证：Apache-2.0\n'
+        '# 修改并保存后，转换会改用你保存的本地副本。\n'
+        '# 以 # 开头的行只是说明，不会用于转换。\n',
+        '# 本表來自 OpenCC。其中的字形資料來自 Unicode 聯盟。\n'
+        '# Unicode 資料：https://www.unicode.org/Public/UCD/latest/ucd/UnicodeData.txt\n'
+        '# OpenCC 維護者：BYVoid\n'
+        '# OpenCC 倉庫：https://github.com/BYVoid/OpenCC\n'
+        '# 授權條款：Apache-2.0\n'
+        '# 修改並儲存後，轉換會改用你儲存的本機副本。\n'
+        '# 以 # 開頭的行只是說明，不會用於轉換。\n'),
     'Save local dictionary': _T(
         'Save custom dictionary', '保存自定义字典', '儲存自訂字典'),
     'Delete custom data': _T(
@@ -387,6 +552,31 @@ _MESSAGES = {
         'Search added phrases',
         '搜索已添加的词组',
         '搜尋已新增的詞組'),
+    'Search results': _T(
+        'Search results',
+        '搜索结果',
+        '搜尋結果'),
+    'Search all dictionaries': _T(
+        'Search all dictionaries',
+        '搜索全部字典',
+        '搜尋全部字典'),
+    'Search all dictionaries hint': _T(
+        'Search every local dictionary, including built-in lists and your own phrases. All matching entries are shown.',
+        '搜索全部本地字典，包括内置词库和你自己添加的词组。所有相符的条目都会列出。',
+        '搜尋全部本機字典，包括內建詞庫和你自己新增的詞組。所有相符的條目都會列出。'),
+    'Dictionary': _T('Dictionary', '字典', '字典'),
+    'Dictionary search hits: {}': _T(
+        '{} matching entries',
+        '找到 {} 条相符条目',
+        '找到 {} 條相符條目'),
+    'Dictionary search no hits': _T(
+        'No matching entries.',
+        '没有找到相符的条目。',
+        '沒有找到相符的條目。'),
+    'Dictionary search blank hint': _T(
+        'Type a character or word to search all dictionaries. Press Esc to leave the search box.',
+        '输入一个字或词，即可搜索全部字典。按 Esc 可离开搜索框。',
+        '輸入一個字或詞，即可搜尋全部字典。按 Esc 可離開搜尋框。'),
     'Conversion direction': _T(
         'Conversion direction', '转换方向', '轉換方向'),
     'Original phrase': _T(
@@ -394,6 +584,16 @@ _MESSAGES = {
     'Target phrase': _T(
         'Target phrase', '目标词组', '目標詞組'),
     'Add phrase': _T('Add', '添加', '新增'),
+    'Clear search input': _T('Clear input', '清空输入', '清空輸入'),
+    'Swap phrase sides': _T('Swap', '交换', '交換'),
+    'Swap phrase sides hint': _T(
+        'Swap the original phrase and the target phrase.',
+        '交换原词组和目标词组。',
+        '交換原詞組和目標詞組。'),
+    'Search add phrase hint': _T(
+        'The searched word is filled in. Swap the two boxes if the direction is reversed, then add the pair.',
+        '已填入刚才搜索的词。如果方向反了，可先交换左右两栏，再添加。',
+        '已填入剛才搜尋的詞。如果方向反了，可先交換左右兩欄，再新增。'),
     'Update phrase': _T('Update', '更新', '更新'),
     'Delete phrase': _T('Delete', '删除', '刪除'),
     'This phrase is already added.': _T(
@@ -1942,9 +2142,9 @@ _MESSAGES = {
         '最新更新（{date}）：{note}',
         '最新更新（{date}）：{note}'),
     'About whats new': _T(
-        'Reminders are clearer, and the custom dictionary window is easier to use.',
-        '提醒更清楚，自定义字典也更好用。',
-        '提醒更清楚，自訂字典也更好用。'),
+        'A surname such as 范 or 岳 stays unchanged, 长征 stays 长征, and only listed words such as 模范, 五岳, and 特征 change form.',
+        '范仲淹、岳飞这类姓名仍用原字，长征仍作长征，模范、五岳、特征这类词才改写。',
+        '范仲淹、岳飛這類姓名仍用原字，長征仍作長征，模範、五嶽、特徵這類詞才改寫。'),
     'Plugin description': _T(
         'An offline Simplified–Traditional conversion, with no LLM involved. '
         'Extras include a bilingual view that shows both scripts together, '

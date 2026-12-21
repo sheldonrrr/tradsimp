@@ -10,14 +10,15 @@ try:
                   QProgressDialog, QSize, QDialog, QCheckBox, QSpinBox, QScrollArea, QWidget,
                   QPushButton, QPlainTextEdit, QProgressBar, QObject, QThread, pyqtSignal, pyqtSlot,
                   QListWidget, QListWidgetItem, QAbstractItemView, QTableWidget,
-                  QTableWidgetItem, QLineEdit, QCompleter, QHeaderView, QStringListModel)
+                  QTableWidgetItem, QLineEdit, QCompleter, QHeaderView, QStringListModel,
+                  QTextCursor, QBrush, QColor)
 except ImportError:
     from PyQt5.Qt import (Qt, QIcon, QStyle, QVBoxLayout, QLabel, QComboBox, QApplication, QSizePolicy,
                           QGroupBox, QButtonGroup, QRadioButton, QDialogButtonBox, QHBoxLayout,
                           QProgressDialog, QSize, QDialog, QCheckBox, QSpinBox, QScrollArea, QWidget,
                           QPushButton, QPlainTextEdit, QProgressBar, QListWidget, QListWidgetItem,
                           QAbstractItemView, QTableWidget, QTableWidgetItem, QLineEdit,
-                          QCompleter, QHeaderView)
+                          QCompleter, QHeaderView, QTextCursor, QBrush, QColor)
     from PyQt5.QtCore import QUrl, QEvent, QObject, QThread, pyqtSignal, pyqtSlot, QStringListModel
 
 from calibre.utils.config import config_dir
@@ -93,6 +94,7 @@ ABOUT_DIALOG_SIZE = QSize(620, 1120)
 ABOUT_DIALOG_FIRST_RUN_SIZE = QSize(620, 560)
 ZHCONVERT_DIALOG_SIZE = QSize(760, 720)
 DICT_MANAGER_DIALOG_SIZE = QSize(860, 640)
+SEARCH_RESULTS_NAME = '__search_results__'
 
 NOWTINY_SITE_URL = 'https://www.nowtiny.xyz/en'
 IOS_APP_STORE_URL = (
@@ -249,6 +251,88 @@ def _qt_header_stretch():
         return value
     mode = getattr(QHeaderView, 'ResizeMode', None)
     return getattr(mode, 'Stretch', None) if mode is not None else None
+
+
+_DISPLAY_CODE_RE = re.compile(
+    r'^(.) U\+([0-9A-Fa-f]{4,6})(.*)$')
+
+
+def unicode_char_label(text):
+    '''Show a single character with its Unicode code, such as 駱 U+99F1.'''
+    value = text or ''
+    if len(value) == 1:
+        return '{} U+{:04X}'.format(value, ord(value))
+    return value
+
+
+def _annotate_dict_field(value):
+    text = value or ''
+    if not text:
+        return text
+    if ' ' in text:
+        first, rest = text.split(' ', 1)
+        return '{} {}'.format(unicode_char_label(first), rest)
+    return unicode_char_label(text)
+
+
+def _strip_dict_field(value):
+    text = value or ''
+    match = _DISPLAY_CODE_RE.match(text)
+    if not match:
+        return text
+    char, _code, rest = match.group(1), match.group(2), match.group(3)
+    if rest and not rest.startswith(' '):
+        return text
+    return char + rest
+
+
+def annotate_dict_display_text(text):
+    '''Add Unicode codes to single-character dictionary fields for display.'''
+    raw = text or ''
+    lines = []
+    for line in raw.splitlines():
+        if (not line.strip() or line.lstrip().startswith('#')
+                or '\t' not in line):
+            lines.append(line)
+            continue
+        source, target = line.split('\t', 1)
+        lines.append('{}\t{}'.format(
+            _annotate_dict_field(source), _annotate_dict_field(target)))
+    result = '\n'.join(lines)
+    if raw.endswith('\n'):
+        result += '\n'
+    return result
+
+
+def strip_dict_display_codes(text):
+    '''Remove display-only Unicode codes before saving or searching.'''
+    raw = text or ''
+    lines = []
+    for line in raw.splitlines():
+        if (not line.strip() or line.lstrip().startswith('#')
+                or '\t' not in line):
+            lines.append(line)
+            continue
+        source, target = line.split('\t', 1)
+        lines.append('{}\t{}'.format(
+            _strip_dict_field(source), _strip_dict_field(target)))
+    result = '\n'.join(lines)
+    if raw.endswith('\n'):
+        result += '\n'
+    return result
+
+
+def _configure_wrap_table(table):
+    table.setWordWrap(True)
+    elide = getattr(Qt, 'ElideNone', None)
+    if elide is None:
+        elide_mode = getattr(Qt, 'TextElideMode', None)
+        elide = getattr(elide_mode, 'ElideNone', None) if elide_mode else None
+    if elide is not None:
+        table.setTextElideMode(elide)
+    header = table.horizontalHeader()
+    header.sectionResized.connect(
+        lambda *_args, current=table: current.resizeRowsToContents())
 
 
 class ZhConvertWorker(QObject):
@@ -525,13 +609,19 @@ class OpenCCDictionariesDialog(QDialog):
         self.prefs = prefs
         self._current_name = None
         self._original_text = ''
+        self._search_index = None
+        self._search_active = False
+        self._search_hit_counts = {}
+        self._search_filter_file = None
         self.setModal(True)
         self.resize(DICT_MANAGER_DIALOG_SIZE)
         self._build_ui()
         apply_dialog_stylesheet(self)
         self.comment_highlighter.set_palette(self.editor.palette())
         self._populate_list()
-        if self.file_list.count():
+        if self.file_list.count() > 1:
+            self.file_list.setCurrentRow(1)
+        elif self.file_list.count():
             self.file_list.setCurrentRow(0)
 
     def _build_ui(self):
@@ -552,6 +642,28 @@ class OpenCCDictionariesDialog(QDialog):
         header.addWidget(self.tip_btn)
         layout.addLayout(header)
 
+        search_row = QHBoxLayout()
+        configure_layout(search_row, 'form')
+        self.dict_search = QLineEdit()
+        self.dict_search.textChanged.connect(self._on_dict_search_changed)
+        self.dict_search.installEventFilter(self)
+        search_row.addWidget(self.dict_search, 1)
+        self.search_clear_btn = QPushButton()
+        self.search_clear_btn.clicked.connect(self._on_search_clear)
+        self.search_clear_btn.setEnabled(False)
+        search_row.addWidget(self.search_clear_btn)
+        self.search_add_btn = QPushButton()
+        self.search_add_btn.clicked.connect(self._on_search_add_phrase)
+        self.search_add_btn.setEnabled(False)
+        search_row.addWidget(self.search_add_btn)
+        layout.addLayout(search_row)
+        self.dict_search_status = QLabel()
+        self.dict_search_status.setWordWrap(False)
+        style_help_label(self.dict_search_status)
+        status_height = self.dict_search_status.fontMetrics().height() + 6
+        self.dict_search_status.setFixedHeight(status_height)
+        layout.addWidget(self.dict_search_status)
+
         body = QHBoxLayout()
         configure_layout(body, 'form')
         self.file_list = QListWidget()
@@ -560,17 +672,19 @@ class OpenCCDictionariesDialog(QDialog):
         self.file_list.currentItemChanged.connect(self._on_current_item_changed)
         body.addWidget(self.file_list)
         self.editor = QPlainTextEdit()
-        wrap_mode = getattr(QPlainTextEdit, 'NoWrap', None)
+        wrap_mode = getattr(QPlainTextEdit, 'WidgetWidth', None)
         if wrap_mode is None:
-            wrap_mode = QPlainTextEdit.LineWrapMode.NoWrap
+            wrap_mode = QPlainTextEdit.LineWrapMode.WidgetWidth
         self.editor.setLineWrapMode(wrap_mode)
         self.comment_highlighter = attach_comment_line_highlighter(self.editor)
         self.phrase_panel = self._build_phrase_panel()
+        self.search_panel = self._build_search_panel()
         right = QWidget()
         right_layout = QVBoxLayout(right)
         configure_layout(right_layout, 'zero')
         right_layout.addWidget(self.editor, 1)
         right_layout.addWidget(self.phrase_panel, 1)
+        right_layout.addWidget(self.search_panel, 1)
         body.addWidget(right, 1)
         layout.addLayout(body, 1)
 
@@ -598,9 +712,6 @@ class OpenCCDictionariesDialog(QDialog):
         panel = QWidget()
         layout = QVBoxLayout(panel)
         configure_layout(layout, 'form')
-        self.phrase_search = QLineEdit()
-        self.phrase_search.textChanged.connect(self._filter_phrase_table)
-        layout.addWidget(self.phrase_search)
         self.phrase_table = QTableWidget(0, 3)
         self.phrase_table.setSelectionBehavior(QAbstractItemView.SelectRows)
         self.phrase_table.setSelectionMode(QAbstractItemView.SingleSelection)
@@ -610,6 +721,7 @@ class OpenCCDictionariesDialog(QDialog):
         self.phrase_table.setEditTriggers(no_edit)
         self.phrase_table.verticalHeader().setVisible(False)
         self.phrase_table.setSelectionBehavior(QAbstractItemView.SelectRows)
+        _configure_wrap_table(self.phrase_table)
         header = self.phrase_table.horizontalHeader()
         contents_mode = _qt_header_resize_to_contents()
         stretch_mode = _qt_header_stretch()
@@ -646,6 +758,9 @@ class OpenCCDictionariesDialog(QDialog):
         self._source_completer.activated.connect(self._on_source_completer_activated)
         self.phrase_source.setCompleter(self._source_completer)
         pair.addWidget(self.phrase_source, 1)
+        self.phrase_swap_btn = QPushButton()
+        self.phrase_swap_btn.clicked.connect(self._on_phrase_swap)
+        pair.addWidget(self.phrase_swap_btn)
         self.phrase_target_label = QLabel()
         configure_form_label(self.phrase_target_label)
         pair.addWidget(self.phrase_target_label)
@@ -673,6 +788,37 @@ class OpenCCDictionariesDialog(QDialog):
         panel.hide()
         return panel
 
+    def _build_search_panel(self):
+        panel = QWidget()
+        layout = QVBoxLayout(panel)
+        configure_layout(layout, 'zero')
+        self.search_blank_label = QLabel()
+        self.search_blank_label.setWordWrap(True)
+        self.search_blank_label.setAlignment(
+            getattr(Qt, 'AlignCenter', None) or Qt.AlignmentFlag.AlignCenter)
+        style_help_label(self.search_blank_label)
+        layout.addWidget(self.search_blank_label, 1)
+        self.search_table = QTableWidget(0, 3)
+        self.search_table.setSelectionBehavior(QAbstractItemView.SelectRows)
+        self.search_table.setSelectionMode(QAbstractItemView.SingleSelection)
+        no_edit = getattr(QAbstractItemView, 'NoEditTriggers', None)
+        if no_edit is None:
+            no_edit = QAbstractItemView.EditTrigger.NoEditTriggers
+        self.search_table.setEditTriggers(no_edit)
+        self.search_table.verticalHeader().setVisible(False)
+        _configure_wrap_table(self.search_table)
+        header = self.search_table.horizontalHeader()
+        contents_mode = _qt_header_resize_to_contents()
+        stretch_mode = _qt_header_stretch()
+        if contents_mode is not None:
+            header.setSectionResizeMode(0, contents_mode)
+            header.setSectionResizeMode(1, stretch_mode or contents_mode)
+            header.setSectionResizeMode(2, stretch_mode or contents_mode)
+        self.search_table.cellDoubleClicked.connect(self._on_search_result_activated)
+        layout.addWidget(self.search_table, 1)
+        panel.hide()
+        return panel
+
     def apply_translations(self):
         self.setWindowTitle(_('OpenCC dictionaries'))
         from calibre_plugins.chinese_text_conversion.resources.user_dicts import (
@@ -688,7 +834,18 @@ class OpenCCDictionariesDialog(QDialog):
         self.save_btn.setText(_('Save local dictionary'))
         self.restore_btn.setText(_('Delete custom data'))
         self.folder_btn.setText(_('Open dictionary folder'))
-        self.phrase_search.setPlaceholderText(_('Search custom phrases'))
+        self.dict_search.setPlaceholderText(_('Search all dictionaries'))
+        self.dict_search.setToolTip('')
+        self.search_blank_label.setText(_('Dictionary search blank hint'))
+        self._refresh_search_status()
+        self.search_table.setHorizontalHeaderLabels([
+            _('Dictionary'),
+            _('Original phrase'),
+            _('Target phrase'),
+        ])
+        if self._search_active:
+            self._ensure_search_result_item()
+            self._reload_search_results()
         self.phrase_table.setHorizontalHeaderLabels([
             _('Conversion direction'),
             _('Original phrase'),
@@ -709,7 +866,11 @@ class OpenCCDictionariesDialog(QDialog):
         self.phrase_target_label.setText(_('Target phrase'))
         self.phrase_source.setPlaceholderText(_('Original phrase'))
         self.phrase_target.setPlaceholderText(_('Target phrase'))
+        self.phrase_swap_btn.setText(_('Swap phrase sides'))
+        self.phrase_swap_btn.setToolTip(_('Swap phrase sides hint'))
         self.phrase_add_btn.setText(_('Add phrase'))
+        self.search_clear_btn.setText(_('Clear search input'))
+        self.search_add_btn.setText(_('Add phrase'))
         self.phrase_update_btn.setText(_('Update phrase'))
         self.phrase_delete_btn.setText(_('Delete phrase'))
         self._refresh_phrase_chrome()
@@ -720,11 +881,15 @@ class OpenCCDictionariesDialog(QDialog):
     def _item_label(self, name):
         from calibre_plugins.chinese_text_conversion.resources.user_dicts import (
             USER_PHRASES_FILE, dictionary_display_name, is_overridden)
-        label = dictionary_display_name(name)
-        if name == USER_PHRASES_FILE:
-            return label
-        if is_overridden(name):
-            return _('{} (custom)').format(label)
+        if name == SEARCH_RESULTS_NAME:
+            label = _('Search results')
+        else:
+            label = dictionary_display_name(name)
+            if name != USER_PHRASES_FILE and is_overridden(name):
+                label = _('{} (custom)').format(label)
+        count = self._search_hit_counts.get(name)
+        if count:
+            return '{}({})'.format(label, count)
         return label
 
     def _populate_list(self):
@@ -732,24 +897,39 @@ class OpenCCDictionariesDialog(QDialog):
             MANAGED_DICT_FILES)
         self.file_list.blockSignals(True)
         self.file_list.clear()
+        search_item = QListWidgetItem(self._item_label(SEARCH_RESULTS_NAME))
+        search_item.setData(Qt.UserRole, SEARCH_RESULTS_NAME)
+        self.file_list.addItem(search_item)
         for name in MANAGED_DICT_FILES:
             item = QListWidgetItem(self._item_label(name))
             item.setData(Qt.UserRole, name)
             self.file_list.addItem(item)
         self.file_list.blockSignals(False)
 
+    def _search_hit_brush(self):
+        window = self.palette().window()
+        if hasattr(window, 'color'):
+            window = window.color()
+        if window.lightness() < 128:
+            return QBrush(QColor(92, 74, 28))
+        return QBrush(QColor(246, 227, 176))
+
     def _refresh_list_labels(self):
+        hit_brush = self._search_hit_brush()
+        clear_brush = QBrush()
         for row in range(self.file_list.count()):
             item = self.file_list.item(row)
             name = item.data(Qt.UserRole)
             item.setText(self._item_label(name))
+            if self._search_hit_counts.get(name):
+                item.setBackground(hit_brush)
+            else:
+                item.setBackground(clear_brush)
 
     def _is_dirty(self):
         from calibre_plugins.chinese_text_conversion.resources.user_dicts import (
             USER_PHRASES_FILE)
         if self._current_name == USER_PHRASES_FILE:
-            return False
-        if self.editor.isHidden():
             return False
         return self.editor.toPlainText() != self._original_text
 
@@ -757,7 +937,21 @@ class OpenCCDictionariesDialog(QDialog):
         if current is None:
             return
         name = current.data(Qt.UserRole)
+        query = (self.dict_search.text() or '').strip()
+        if name == SEARCH_RESULTS_NAME:
+            self._search_active = True
+            self._search_filter_file = None
+            self._show_search_panel()
+            self._reload_search_results()
+            return
+        if query:
+            self._search_active = True
+            self._search_filter_file = name
+            self._show_search_panel()
+            self._reload_search_results()
+            return
         if name == self._current_name:
+            self._restore_dict_view()
             return
         if self._current_name and self._is_dirty():
             from calibre_plugins.chinese_text_conversion.resources.user_dicts import (
@@ -796,24 +990,44 @@ class OpenCCDictionariesDialog(QDialog):
             self._refresh_list_labels()
             return
         self._show_text_editor()
-        self._original_text = read_effective_dict_text(name)
+        self._original_text = annotate_dict_display_text(
+            read_effective_dict_text(name))
         self.editor.setPlainText(self._original_text)
 
     def _show_phrase_panel(self):
         self.editor.hide()
+        self.search_panel.hide()
         self.phrase_panel.show()
         self._refresh_phrase_chrome()
 
     def _show_text_editor(self):
         self.phrase_panel.hide()
+        self.search_panel.hide()
         self.editor.show()
         self._refresh_phrase_chrome()
+
+    def _show_search_panel(self):
+        self.editor.hide()
+        self.phrase_panel.hide()
+        self.search_panel.show()
+        self._refresh_phrase_chrome()
+
+    def _restore_dict_view(self):
+        from calibre_plugins.chinese_text_conversion.resources.user_dicts import (
+            USER_PHRASES_FILE)
+        if self._current_name == USER_PHRASES_FILE:
+            self._show_phrase_panel()
+            self._reload_phrase_table()
+            return
+        self._show_text_editor()
 
     def _refresh_phrase_chrome(self):
         from calibre_plugins.chinese_text_conversion.resources.user_dicts import (
             USER_PHRASES_FILE)
         phrase_mode = self._current_name == USER_PHRASES_FILE
-        self.save_btn.setEnabled(not phrase_mode)
+        search_mode = not self.search_panel.isHidden()
+        self.save_btn.setEnabled(not phrase_mode and not search_mode)
+        self.restore_btn.setEnabled(not search_mode)
         self.restore_btn.setText(_('Delete custom data'))
 
     def _dictionary_tip_text(self):
@@ -821,6 +1035,12 @@ class OpenCCDictionariesDialog(QDialog):
             USER_PHRASES_FILE)
         if self._current_name == USER_PHRASES_FILE:
             return _('Custom phrases intro')
+        if self._current_name == 'ExtensionPhrases.txt':
+            return _('Plugin phrase list intro')
+        if self._current_name == 'KeepCharacters.txt':
+            return _('Kept characters intro')
+        if self._current_name == 'KeepCharacterExceptions.txt':
+            return _('Kept-character exceptions intro')
         return _('OpenCC dictionaries intro')
 
     def _show_dictionary_tip(self):
@@ -845,30 +1065,298 @@ class OpenCCDictionariesDialog(QDialog):
     def _reload_phrase_table(self):
         from calibre_plugins.chinese_text_conversion.resources.user_dicts import (
             load_user_phrases, phrase_direction_label, user_phrase_sources)
-        query = (self.phrase_search.text() or '').strip().lower()
         self.phrase_table.blockSignals(True)
         self.phrase_table.setRowCount(0)
         for phrase in load_user_phrases():
-            haystack = ' '.join((
-                phrase_direction_label(phrase['direction']),
-                phrase['source'],
-                phrase['target'],
-            )).lower()
-            if query and query not in haystack:
-                continue
             row = self.phrase_table.rowCount()
             self.phrase_table.insertRow(row)
             direction_item = QTableWidgetItem(
                 phrase_direction_label(phrase['direction']))
             direction_item.setData(Qt.UserRole, phrase)
             self.phrase_table.setItem(row, 0, direction_item)
-            self.phrase_table.setItem(row, 1, QTableWidgetItem(phrase['source']))
-            self.phrase_table.setItem(row, 2, QTableWidgetItem(phrase['target']))
+            self.phrase_table.setItem(
+                row, 1, QTableWidgetItem(unicode_char_label(phrase['source'])))
+            self.phrase_table.setItem(
+                row, 2, QTableWidgetItem(unicode_char_label(phrase['target'])))
         self.phrase_table.blockSignals(False)
+        self.phrase_table.resizeRowsToContents()
         self._source_model.setStringList(user_phrase_sources())
 
-    def _filter_phrase_table(self, _text=None):
-        self._reload_phrase_table()
+    def _invalidate_search_index(self):
+        self._search_index = None
+
+    def _search_result_row(self):
+        for row in range(self.file_list.count()):
+            item = self.file_list.item(row)
+            if item is not None and item.data(Qt.UserRole) == SEARCH_RESULTS_NAME:
+                return row
+        return -1
+
+    def _ensure_search_result_item(self):
+        row = self._search_result_row()
+        if row >= 0:
+            item = self.file_list.item(row)
+            item.setText(self._item_label(SEARCH_RESULTS_NAME))
+            return item
+        item = QListWidgetItem(self._item_label(SEARCH_RESULTS_NAME))
+        item.setData(Qt.UserRole, SEARCH_RESULTS_NAME)
+        self.file_list.insertItem(0, item)
+        return item
+
+    def _select_search_results(self):
+        self._ensure_search_result_item()
+        self._select_name(SEARCH_RESULTS_NAME)
+
+    def _enter_search_mode(self):
+        self._search_active = True
+        self._search_filter_file = None
+        self._select_search_results()
+        self._show_search_panel()
+        self._reload_search_results()
+
+    def _leave_search_focus(self):
+        self.dict_search.clearFocus()
+        if (self.dict_search.text() or '').strip():
+            return
+        self._search_active = False
+        self._search_filter_file = None
+        self._search_hit_counts = {}
+        self._refresh_list_labels()
+        self._refresh_search_status()
+        if self._current_name:
+            self._select_name(self._current_name)
+        self._restore_dict_view()
+
+    def _on_dict_search_changed(self, text):
+        query = (text or '').strip()
+        if self._current_name and self._is_dirty():
+            self._invalidate_search_index()
+        self._enter_search_mode()
+
+    def eventFilter(self, obj, event):
+        if obj is getattr(self, 'dict_search', None):
+            event_type = event.type()
+            focus_in = getattr(QEvent, 'FocusIn', None)
+            if focus_in is None:
+                focus_in = QEvent.Type.FocusIn
+            key_press = getattr(QEvent, 'KeyPress', None)
+            if key_press is None:
+                key_press = QEvent.Type.KeyPress
+            if event_type == focus_in:
+                self._enter_search_mode()
+            elif event_type == key_press:
+                escape = getattr(Qt, 'Key_Escape', None)
+                if escape is None:
+                    escape = Qt.Key.Key_Escape
+                if event.key() == escape:
+                    self._leave_search_focus()
+                    return True
+        return QDialog.eventFilter(self, obj, event)
+
+    def _dictionary_search_text(self, name):
+        from calibre_plugins.chinese_text_conversion.resources.user_dicts import (
+            USER_PHRASES_FILE, read_effective_dict_text)
+        if name == self._current_name and name != USER_PHRASES_FILE:
+            return strip_dict_display_codes(self.editor.toPlainText())
+        return read_effective_dict_text(name)
+
+    def _build_search_index(self):
+        from calibre_plugins.chinese_text_conversion.resources.user_dicts import (
+            MANAGED_DICT_FILES, USER_PHRASES_FILE, dictionary_display_name,
+            load_user_phrases, phrase_direction_label)
+        entries = []
+        for name in MANAGED_DICT_FILES:
+            label = dictionary_display_name(name)
+            if name == USER_PHRASES_FILE:
+                for phrase in load_user_phrases():
+                    entries.append({
+                        'file': name,
+                        'dictionary': '{} · {}'.format(
+                            label, phrase_direction_label(phrase['direction'])),
+                        'source': phrase['source'],
+                        'target': phrase['target'],
+                        'line': None,
+                        'direction': phrase['direction'],
+                    })
+                continue
+            text = self._dictionary_search_text(name)
+            for line_no, line in enumerate(text.splitlines()):
+                stripped = line.strip()
+                if not stripped or stripped.startswith('#') or '\t' not in stripped:
+                    continue
+                source, raw_target = stripped.split('\t', 1)
+                source = source.strip()
+                target = raw_target.split(' ')[0].strip()
+                if not source:
+                    continue
+                entries.append({
+                    'file': name,
+                    'dictionary': label,
+                    'source': source,
+                    'target': target,
+                    'line': line_no,
+                    'direction': None,
+                })
+        self._search_index = entries
+        return entries
+
+    def _reload_search_results(self):
+        raw = self.dict_search.text() or ''
+        query = raw.strip().lower()
+        self.search_clear_btn.setEnabled(bool(raw))
+        if not query:
+            self.search_table.setRowCount(0)
+            self.search_table.hide()
+            self.search_blank_label.show()
+            self.search_add_btn.setEnabled(False)
+            self._search_hit_counts = {}
+            self._search_filter_file = None
+            self._refresh_list_labels()
+            self._refresh_search_status()
+            return
+        self.search_blank_label.hide()
+        self.search_table.show()
+        entries = self._search_index
+        if entries is None:
+            entries = self._build_search_index()
+        counts = {SEARCH_RESULTS_NAME: 0}
+        matched = []
+        for entry in entries:
+            haystack = ' '.join((
+                entry['dictionary'],
+                entry['source'],
+                entry['target'],
+            )).lower()
+            if query not in haystack:
+                continue
+            matched.append(entry)
+            counts[SEARCH_RESULTS_NAME] = counts.get(SEARCH_RESULTS_NAME, 0) + 1
+            counts[entry['file']] = counts.get(entry['file'], 0) + 1
+        self._search_hit_counts = counts
+        self._refresh_list_labels()
+        self.search_table.blockSignals(True)
+        self.search_table.setRowCount(0)
+        hits = 0
+        for entry in matched:
+            if (self._search_filter_file
+                    and entry['file'] != self._search_filter_file):
+                continue
+            row = self.search_table.rowCount()
+            self.search_table.insertRow(row)
+            dict_item = QTableWidgetItem(entry['dictionary'])
+            dict_item.setData(Qt.UserRole, entry)
+            self.search_table.setItem(row, 0, dict_item)
+            self.search_table.setItem(
+                row, 1, QTableWidgetItem(unicode_char_label(entry['source'])))
+            self.search_table.setItem(
+                row, 2, QTableWidgetItem(unicode_char_label(entry['target'])))
+            hits += 1
+        self.search_table.blockSignals(False)
+        self.search_table.resizeRowsToContents()
+        self.search_add_btn.setEnabled(hits == 0)
+        self._refresh_search_status(hits)
+
+    def _refresh_search_status(self, hits=None):
+        query = (self.dict_search.text() or '').strip()
+        if not query:
+            self.dict_search_status.setText('')
+            return
+        if hits is None:
+            hits = self.search_table.rowCount()
+        if hits:
+            self.dict_search_status.setText(
+                _('Dictionary search hits: {}').format(hits))
+        else:
+            self.dict_search_status.setText(_('Dictionary search no hits'))
+
+    def _selected_search_entry(self):
+        items = self.search_table.selectedItems()
+        if not items:
+            return None
+        item = self.search_table.item(items[0].row(), 0)
+        if item is None:
+            return None
+        return item.data(Qt.UserRole)
+
+    def _on_search_result_activated(self, _row, _column):
+        entry = self._selected_search_entry()
+        if not entry:
+            return
+        self._open_search_entry(entry)
+
+    def _on_search_clear(self):
+        if not (self.dict_search.text() or ''):
+            return
+        self.dict_search.clear()
+        self.dict_search.setFocus()
+
+    def _on_search_add_phrase(self):
+        from calibre_plugins.chinese_text_conversion.resources.user_dicts import (
+            USER_PHRASES_FILE)
+        query = (self.dict_search.text() or '').strip()
+        if not query:
+            return
+        self.dict_search.blockSignals(True)
+        self.dict_search.clear()
+        self.dict_search.blockSignals(False)
+        self.dict_search.clearFocus()
+        self._search_active = False
+        self._search_filter_file = None
+        self._search_hit_counts = {}
+        self._refresh_list_labels()
+        self._refresh_search_status()
+        self.search_clear_btn.setEnabled(False)
+        self.search_add_btn.setEnabled(False)
+        self._select_name(USER_PHRASES_FILE)
+        self._load_named(USER_PHRASES_FILE)
+        self.phrase_table.clearSelection()
+        self.phrase_source.setText(query)
+        self.phrase_target.clear()
+        self.phrase_target.setFocus()
+        self._set_phrase_hint(_('Search add phrase hint'))
+
+    def _open_search_entry(self, entry):
+        from calibre_plugins.chinese_text_conversion.resources.user_dicts import (
+            USER_PHRASES_FILE)
+        name = entry.get('file')
+        if not name:
+            return
+        if self._current_name and self._current_name != name and self._is_dirty():
+            from calibre_plugins.chinese_text_conversion.resources.user_dicts import (
+                dictionary_display_name)
+            if ask_confirm(
+                    self, _('Save local dictionary'),
+                    _('Save changes to {}?').format(
+                        dictionary_display_name(self._current_name)),
+                    default_yes=True):
+                if not self._save_named(
+                        self._current_name, self.editor.toPlainText()):
+                    return
+        self._select_name(name)
+        if name != self._current_name:
+            self._load_named(name)
+        else:
+            self._restore_dict_view()
+        if name == USER_PHRASES_FILE:
+            self._select_phrase_row(entry.get('direction'), entry.get('source'))
+            return
+        line_no = entry.get('line')
+        if line_no is None:
+            return
+        block = self.editor.document().findBlockByLineNumber(int(line_no))
+        if not block.isValid():
+            return
+        cursor = self.editor.textCursor()
+        start = block.position()
+        end = start + max(0, block.length() - 1)
+        cursor.setPosition(start)
+        keep_anchor = getattr(
+            getattr(QTextCursor, 'MoveMode', QTextCursor), 'KeepAnchor', None)
+        if keep_anchor is None:
+            keep_anchor = QTextCursor.KeepAnchor
+        cursor.setPosition(end, keep_anchor)
+        self.editor.setTextCursor(cursor)
+        self.editor.centerCursor()
 
     def _selected_phrase(self):
         items = self.phrase_table.selectedItems()
@@ -923,6 +1411,28 @@ class OpenCCDictionariesDialog(QDialog):
         self._select_phrase_row(existing['direction'], existing['source'])
         self._set_phrase_hint(_('This phrase is already added.'))
 
+    def _on_phrase_swap(self):
+        from calibre_plugins.chinese_text_conversion.resources.user_dicts import (
+            PHRASE_DIRECTION_S2T, PHRASE_DIRECTION_S2TW, PHRASE_DIRECTION_S2HK,
+            PHRASE_DIRECTION_T2S, PHRASE_DIRECTION_TW2S, PHRASE_DIRECTION_HK2S)
+        source = self.phrase_source.text()
+        target = self.phrase_target.text()
+        self.phrase_source.setText(target)
+        self.phrase_target.setText(source)
+        reverse = {
+            PHRASE_DIRECTION_S2T: PHRASE_DIRECTION_T2S,
+            PHRASE_DIRECTION_T2S: PHRASE_DIRECTION_S2T,
+            PHRASE_DIRECTION_S2TW: PHRASE_DIRECTION_TW2S,
+            PHRASE_DIRECTION_TW2S: PHRASE_DIRECTION_S2TW,
+            PHRASE_DIRECTION_S2HK: PHRASE_DIRECTION_HK2S,
+            PHRASE_DIRECTION_HK2S: PHRASE_DIRECTION_S2HK,
+        }.get(self._current_phrase_direction())
+        if reverse:
+            found = self.phrase_direction.findData(reverse)
+            if found >= 0:
+                self.phrase_direction.setCurrentIndex(found)
+        self._set_phrase_hint('')
+
     def _on_phrase_add(self):
         from calibre_plugins.chinese_text_conversion.resources.jieba_loader import (
             reinject_opencc_phrases)
@@ -948,6 +1458,7 @@ class OpenCCDictionariesDialog(QDialog):
         self._reload_phrase_table()
         self._select_phrase_row(phrase['direction'], phrase['source'])
         self._refresh_list_labels()
+        self._invalidate_search_index()
         self._set_phrase_hint('')
 
     def _on_phrase_update(self):
@@ -979,6 +1490,7 @@ class OpenCCDictionariesDialog(QDialog):
         self._reload_phrase_table()
         self._select_phrase_row(phrase['direction'], phrase['source'])
         self._refresh_list_labels()
+        self._invalidate_search_index()
         self._set_phrase_hint('')
 
     def _on_phrase_delete(self):
@@ -1001,6 +1513,7 @@ class OpenCCDictionariesDialog(QDialog):
         self.phrase_target.clear()
         self._reload_phrase_table()
         self._refresh_list_labels()
+        self._invalidate_search_index()
         self._set_phrase_hint('')
 
     def _save_named(self, name, text):
@@ -1008,20 +1521,25 @@ class OpenCCDictionariesDialog(QDialog):
             reinject_opencc_phrases)
         from calibre_plugins.chinese_text_conversion.resources.user_dicts import (
             save_override)
+        clean = strip_dict_display_codes(text)
         try:
-            save_override(name, text)
+            save_override(name, clean)
         except Exception:
             show_problem(
                 self, _('Save local dictionary'),
                 _('Could not save the local dictionary.'),
                 show=True)
             return False
-        self._original_text = text
+        display = annotate_dict_display_text(clean)
+        if self.editor.toPlainText() != display:
+            self.editor.setPlainText(display)
+        self._original_text = display
         try:
             reinject_opencc_phrases()
         except Exception:
             pass
         self._refresh_list_labels()
+        self._invalidate_search_index()
         return True
 
     def _save_current(self):
@@ -1070,6 +1588,7 @@ class OpenCCDictionariesDialog(QDialog):
             self.phrase_source.clear()
             self.phrase_target.clear()
             self._refresh_list_labels()
+            self._invalidate_search_index()
             show_notice(
                 self, _('Delete custom data'),
                 _('Cleared custom phrases.'),
@@ -1095,6 +1614,7 @@ class OpenCCDictionariesDialog(QDialog):
             pass
         self._load_named(name)
         self._refresh_list_labels()
+        self._invalidate_search_index()
         show_notice(
             self, _('Delete custom data'),
             _('Restored bundled dictionary: {}').format(

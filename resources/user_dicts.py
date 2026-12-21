@@ -65,6 +65,9 @@ DEFAULT_PHRASE_DIRECTION = PHRASE_DIRECTION_S2T
 # Files the dictionary manager lists. UserPhrases.txt is a local overlay only.
 MANAGED_DICT_FILES = (
     USER_PHRASES_FILE,
+    'ExtensionPhrases.txt',
+    'KeepCharacters.txt',
+    'KeepCharacterExceptions.txt',
     'STPhrases.txt',
     'STPhrases_GeneratedFromRegionalPhrases.txt',
     'STCharacters.txt',
@@ -92,6 +95,9 @@ MANAGED_DICT_FILES = (
 # User-facing names for the dictionary manager. Filenames stay internal.
 DICT_DISPLAY_MSGIDS = {
     USER_PHRASES_FILE: 'Dictionary name custom phrases',
+    'ExtensionPhrases.txt': 'Dictionary name plugin phrases',
+    'KeepCharacters.txt': 'Dictionary name kept characters',
+    'KeepCharacterExceptions.txt': 'Dictionary name kept-character exceptions',
     'STPhrases.txt': 'Dictionary name s2t phrases',
     'STPhrases_GeneratedFromRegionalPhrases.txt': 'Dictionary name regional phrases',
     'STCharacters.txt': 'Dictionary name s2t characters',
@@ -124,6 +130,103 @@ def dictionary_display_name(name):
     if msgid:
         return _(msgid)
     return name or ''
+
+
+PLUGIN_DICT_HEADER_MSGIDS = {
+    'ExtensionPhrases.txt': 'Dictionary header plugin phrases',
+    'KeepCharacters.txt': 'Dictionary header kept characters',
+    'KeepCharacterExceptions.txt': 'Dictionary header kept-character exceptions',
+}
+
+OPENCC_DICT_HEADER_MSGIDS = {
+    'STPhrases_GeneratedFromRegionalPhrases.txt': (
+        'Dictionary header OpenCC generated phrases'),
+    'CJK_Compatibility_Ideographs.txt': (
+        'Dictionary header OpenCC compatibility characters'),
+}
+
+OPENCC_SOURCE_HEADER_MSGID = 'Dictionary header OpenCC source'
+_OPENCC_BUNDLED_HEADER_MARK = '# Open Chinese Convert (OpenCC) Dictionary'
+
+
+def _dict_body_without_leading_comments(text):
+    lines = (text or '').splitlines()
+    index = 0
+    while index < len(lines):
+        stripped = lines[index].strip()
+        if stripped and not stripped.startswith('#'):
+            break
+        index += 1
+    body = '\n'.join(lines[index:]).strip('\n')
+    return body + ('\n' if body else '')
+
+
+def _localized_dict_header(msgid):
+    from calibre_plugins.chinese_text_conversion.i18n import _
+    header = _(msgid).strip()
+    if not header.endswith('\n'):
+        header += '\n'
+    return header
+
+
+def annotate_plugin_dict_text(file_name, text):
+    '''Show a current-language note above a plugin-only dictionary.'''
+    msgid = PLUGIN_DICT_HEADER_MSGIDS.get(file_name)
+    if not msgid:
+        return text or ''
+    header = _localized_dict_header(msgid)
+    body = _dict_body_without_leading_comments(text)
+    if body:
+        return header + '\n' + body
+    return header
+
+
+def _opencc_text_without_saved_display_header(text):
+    '''Drop a previously shown source note, and keep the bundled OpenCC header.'''
+    lines = (text or '').splitlines()
+    first = ''
+    for line in lines:
+        stripped = line.strip()
+        if stripped:
+            first = stripped
+            break
+    if not first or first.startswith(_OPENCC_BUNDLED_HEADER_MARK):
+        body = text or ''
+        if body and not body.endswith('\n'):
+            body += '\n'
+        return body
+    index = 0
+    while index < len(lines):
+        stripped = lines[index].strip()
+        if stripped.startswith(_OPENCC_BUNDLED_HEADER_MARK):
+            break
+        if stripped and not stripped.startswith('#'):
+            break
+        index += 1
+    body = '\n'.join(lines[index:]).strip('\n')
+    return body + ('\n' if body else '')
+
+
+def annotate_opencc_dict_text(file_name, text):
+    '''Show a current-language source note above a bundled OpenCC dictionary.'''
+    if file_name not in MANAGED_DICT_FILES or file_name == USER_PHRASES_FILE:
+        return text or ''
+    if file_name in PLUGIN_DICT_HEADER_MSGIDS:
+        return text or ''
+    msgid = OPENCC_DICT_HEADER_MSGIDS.get(file_name, OPENCC_SOURCE_HEADER_MSGID)
+    header = _localized_dict_header(msgid)
+    body = _opencc_text_without_saved_display_header(text)
+    if body:
+        return header + '\n' + body
+    return header
+
+
+def annotate_managed_dict_text(file_name, text):
+    if file_name in PLUGIN_DICT_HEADER_MSGIDS:
+        return annotate_plugin_dict_text(file_name, text)
+    if file_name == USER_PHRASES_FILE:
+        return text or ''
+    return annotate_opencc_dict_text(file_name, text)
 
 
 def _user_phrases_has_data(text):
@@ -275,8 +378,10 @@ def read_effective_dict_bytes(file_name):
 def read_effective_dict_text(file_name):
     data = read_effective_dict_bytes(file_name)
     if data is None:
-        return ''
-    return data.decode('utf-8', errors='replace')
+        text = ''
+    else:
+        text = data.decode('utf-8', errors='replace')
+    return annotate_managed_dict_text(file_name, text)
 
 
 def save_override(file_name, text):

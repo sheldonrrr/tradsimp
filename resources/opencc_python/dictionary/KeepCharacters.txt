@@ -1,0 +1,8 @@
+# KeepCharacters.txt — characters that stay the same unless a listed word converts them.
+# Plugin overlay for simplified-to-traditional. Not part of the OpenCC sync.
+# A character here is left unchanged. Words that still need another form belong
+# in KeepCharacterExceptions.txt. UserPhrases.txt wins over both files.
+# Format: simplified source <TAB> unchanged target.
+岳	岳
+征	征
+范	范

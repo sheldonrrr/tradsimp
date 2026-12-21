@@ -19,7 +19,8 @@ PLUGIN_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DICT_DIR = os.path.join(PLUGIN_ROOT, 'resources', 'opencc_python', 'dictionary')
 CONFIG_DIR = os.path.join(PLUGIN_ROOT, 'resources', 'opencc_python', 'config')
 
-# ExtensionPhrases.txt is a plugin overlay. Do not add it here.
+# ExtensionPhrases.txt, KeepCharacters.txt, and KeepCharacterExceptions.txt
+# are plugin overlays. Do not add them here.
 UPSTREAM_TXT_FILES = [
     'CJK_Compatibility_Ideographs.txt',
     'HKPhrases.txt',

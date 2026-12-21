@@ -61,7 +61,7 @@ These must match the pin written to `dictionary/readme.txt`:
 2. `i18n.py` → the About features lines that mention `OpenCC ver.…` dictionaries
 3. **Last sync** in this file → bundled commit, commit date, subject, label, source, and today’s check date
 
-Do not hand-edit upstream dictionary files after the script. The one exception is deleting rows from `ExtensionPhrases.txt` in **After the sync**. Do not change `opencc.py` unless upstream’s text-dictionary format itself changed and the current loader cannot read the new files.
+Do not hand-edit upstream dictionary files after the script. The one exception is deleting rows from `ExtensionPhrases.txt` in **After the sync**. Leave `KeepCharacters.txt` and `KeepCharacterExceptions.txt` in place. Do not change `opencc.py` unless upstream’s text-dictionary format itself changed and the current loader cannot read the new files.
 
 ## Verify
 

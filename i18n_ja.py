@@ -12,7 +12,7 @@ MESSAGES = {
     'Plugin catalog description': (
         'OpenCC によるオフラインの電子書籍簡繁変換。任意で繁化姫のオンライン短文ツールも使えます。コミュニティ保守版。'),
     'Plugin catalog author': 'Sheldon（Hopkins1 のコミュニティフォーク）',
-    'Plugin catalog released': '公開：2026年12月19日',
+    'Plugin catalog released': '公開：2026年12月20日',
     'Plugin catalog calibre requirement': 'calibre 6.0.0 以降が必要です',
     'Plugin catalog platforms': '対応環境：linux、osx、windows',
     'Brand dialog tagline': 'オフラインの電子書籍簡繁変換。任意のオンライン短文ツール付き',
@@ -50,7 +50,13 @@ MESSAGES = {
         'OpenCC 辞書：{}。カスタムの変更を使っています'),
     'Local OpenCC dictionaries: {}': 'ローカルの OpenCC 辞書：{}',
     'OpenCC dictionaries intro': (
-        'ここは同梱の OpenCC 辞書です。編集して保存すると、変換は保存したローカルコピーを使います。# から始まる行は説明だけで、変換には使いません。'),
+        'ここは同梱の OpenCC 辞書です。出典は OpenCC、保守は BYVoid です：https://github.com/BYVoid/OpenCC。編集して保存すると、変換は保存したローカルコピーを使います。# から始まる行は説明だけで、変換には使いません。'),
+    'Plugin phrase list intro': (
+        'ここはこのプラグインの補充語句です。開発者が保守し、このプラグインだけで使います。OpenCC がまだ持っていない簡体字から繁体字への語を補い、OpenCC とは互いに重ならない関係です。後の OpenCC 更新で同じ結果になる語は一覧から外すので、OpenCC が増えるほどこの一覧は短くなります。編集して保存すると、変換は保存したローカルコピーを使います。# から始まる行は説明だけで、変換には使いません。'),
+    'Kept characters intro': (
+        'ここは一覧にない限りそのまま残す文字です。開発者が保守し、このプラグインだけで使います。OpenCC 本来の辞書ではありません。ここにある文字は、一覧の語でない限りそのまま残ります。編集して保存すると、変換は保存したローカルコピーを使います。'),
+    'Kept-character exceptions intro': (
+        'ここはその文字をなお変換する語句です。開発者が保守し、このプラグインだけで使います。OpenCC 本来の辞書ではありません。この一覧の語はなお変換されます。例えば 模范 は 模範、五岳 は 五嶽、特征 は 特徵 になります。編集して保存すると、変換は保存したローカルコピーを使います。'),
     'Dictionary tip': 'ヒント',
     'Dictionary tip hint': '選んでいる辞書の説明を表示します。',
     'Dictionary comment lines hint': (
@@ -75,6 +81,9 @@ MESSAGES = {
     'Bundled OpenCC: {} ({})': '同梱の OpenCC 辞書：{}（{}）',
     'Built-in dictionaries: {}': '内蔵の辞書：{}',
     'Dictionary name custom phrases': '自分の語句',
+    'Dictionary name plugin phrases': 'このプラグインの補充語句',
+    'Dictionary name kept characters': '一覧にない限りそのまま残す文字',
+    'Dictionary name kept-character exceptions': 'その文字をなお変換する語句',
     'Dictionary name s2t phrases': '簡体字から繁体字への語句',
     'Dictionary name regional phrases': '地域の言い回し',
     'Dictionary name s2t characters': '簡体字から繁体字への文字',
@@ -97,6 +106,48 @@ MESSAGES = {
     'Dictionary name Japanese phrases': '日本の新字体の語句',
     'Dictionary name Japanese characters reverse': '日本の新字体（逆方向）',
     'Dictionary name compatibility characters': '互換用の文字',
+    'Dictionary header plugin phrases': (
+        '# このプラグインの補充語句。開発者が保守し、このプラグインだけで使います。\n'
+        '# この一覧は、OpenCC がまだ持っていない簡体字から繁体字への語を補います。\n'
+        '# OpenCC とは互いに重なりません。OpenCC がまだ別の形に変える語だけを残します。\n'
+        '# 後の OpenCC 更新で同じ結果になる語は外すので、OpenCC が増えるほどこの一覧は短くなります。\n'
+        '# 例：英里 はそのまま、洋面 はそのまま、书云 は 書云 になります。\n'
+        '# 自分の語句がこの一覧より優先されます。二つの語の間は Tab キーで、空白ではありません。\n'
+        '# # で始まる行は説明で、変換には使いません。\n'),
+    'Dictionary header kept characters': (
+        '# 一覧にない限りそのまま残す文字。開発者が保守し、このプラグインだけで使います。\n'
+        '# OpenCC 本来の辞書ではありません。ここにある文字は、一覧の語でない限りそのまま残ります。\n'
+        '# 対象の文字は 范、岳、征 です。范仲淹、岳飞、长征 のような書き方はそのままです。\n'
+        '# なお変換する語は「その文字をなお変換する語句」にあります。自分の語句が優先されます。\n'
+        '# # で始まる行は説明で、変換には使いません。\n'),
+    'Dictionary header kept-character exceptions': (
+        '# その文字をなお変換する語句。開発者が保守し、このプラグインだけで使います。\n'
+        '# OpenCC 本来の辞書ではありません。范、岳、征 はそのまま残り、この一覧の語だけが別の字形になります。\n'
+        '# 例：模范 は 模範、五岳 は 五嶽、特征 は 特徵 になります。\n'
+        '# 自分の語句がこの一覧より優先されます。二つの語の間は Tab キーで、空白ではありません。\n'
+        '# # で始まる行は説明で、変換には使いません。\n'),
+    'Dictionary header OpenCC source': (
+        '# この一覧の出典は OpenCC です。\n'
+        '# 保守：BYVoid\n'
+        '# リポジトリ：https://github.com/BYVoid/OpenCC\n'
+        '# ライセンス：Apache-2.0\n'
+        '# 編集して保存すると、変換は保存したローカルコピーを使います。\n'
+        '# # で始まる行は説明で、変換には使いません。\n'),
+    'Dictionary header OpenCC generated phrases': (
+        '# この一覧の出典は OpenCC です。OpenCC が香港と台湾の語句一覧から生成します。\n'
+        '# 保守：BYVoid\n'
+        '# リポジトリ：https://github.com/BYVoid/OpenCC\n'
+        '# ライセンス：Apache-2.0\n'
+        '# 編集して保存すると、変換は保存したローカルコピーを使います。\n'
+        '# # で始まる行は説明で、変換には使いません。\n'),
+    'Dictionary header OpenCC compatibility characters': (
+        '# この一覧の出典は OpenCC です。字形データは Unicode Consortium のものです。\n'
+        '# Unicode データ：https://www.unicode.org/Public/UCD/latest/ucd/UnicodeData.txt\n'
+        '# OpenCC の保守：BYVoid\n'
+        '# OpenCC のリポジトリ：https://github.com/BYVoid/OpenCC\n'
+        '# ライセンス：Apache-2.0\n'
+        '# 編集して保存すると、変換は保存したローカルコピーを使います。\n'
+        '# # で始まる行は説明で、変換には使いません。\n'),
     'Save local dictionary': 'カスタム辞書を保存',
     'Delete custom data': 'カスタムデータを削除',
     'Open dictionary folder': 'カスタム辞書のフォルダを開く',
@@ -123,10 +174,24 @@ MESSAGES = {
     'Custom phrases intro': (
         'ここは自分の語句を追加する一覧です。変換ではこれらの語句が先に使われます。変換方向を選び、元の語句と変換後の語句を入れて、「追加」を押します。'),
     'Search custom phrases': '追加済みの語句を検索',
+    'Search results': '検索結果',
+    'Search all dictionaries': 'すべての辞書を検索',
+    'Search all dictionaries hint': (
+        '内蔵の一覧と自分の語句を含む、すべてのローカル辞書を検索します。一致した項目をすべて表示します。'),
+    'Dictionary': '辞書',
+    'Dictionary search hits: {}': '{} 件一致しました',
+    'Dictionary search no hits': '一致する項目はありません。',
+    'Dictionary search blank hint': (
+        '文字または語句を入力すると、すべての辞書を検索します。Esc で検索欄から離れます。'),
     'Conversion direction': '変換方向',
     'Original phrase': '元の語句',
     'Target phrase': '変換後の語句',
     'Add phrase': '追加',
+    'Clear search input': '入力をクリア',
+    'Swap phrase sides': '入れ替え',
+    'Swap phrase sides hint': '元の語句と変換後の語句を入れ替えます。',
+    'Search add phrase hint': (
+        '検索した語を入れました。方向が逆なら左右を入れ替えてから追加してください。'),
     'Update phrase': '更新',
     'Delete phrase': '削除',
     'This phrase is already added.': 'この語句はすでに追加されています。',
@@ -682,7 +747,7 @@ MESSAGES = {
     'Version: {}': 'バージョン：{}',
     'About latest update': '最新の更新（{date}）：{note}',
     'About whats new': (
-        '案内がわかりやすくなり、カスタム辞書の画面も使いやすくなりました。'),
+        '范 や 岳 のような姓はそのまま残り、长征 もそのままです。模範、五嶽、特徵 のような語だけが別の字形になります。'),
     'Plugin description': (
         'LLM を使わない、オフラインの簡繁変換です。対訳表示、画像の削除、段落先頭の空白の削除、埋め込みフォントの削除、すべての字を変換するモードもあります。簡単で無料で使いやすい電子書籍の簡繁変換を目指しています。いまは EPUB がいちばん安定します。'),
     'About MobileRead link': '<a href="{url}">MobileRead の公開スレッド</a>',

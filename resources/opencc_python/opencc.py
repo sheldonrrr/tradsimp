@@ -95,6 +95,13 @@ REGIONAL_REVERSE_PHRASE_DICTS = ('TWPhrasesRev.txt', 'HKPhrasesRev.txt')
 USER_PHRASES_FILE = 'UserPhrases.txt'
 # Bundled simp-to-trad overlay. Not synced from upstream OpenCC.
 EXTENSION_PHRASES_FILE = 'ExtensionPhrases.txt'
+# Characters that stay unchanged unless KeepCharacterExceptions.txt converts them.
+KEEP_CHARACTERS_FILE = 'KeepCharacters.txt'
+KEEP_CHARACTER_EXCEPTIONS_FILE = 'KeepCharacterExceptions.txt'
+KEEP_CHARACTER_PHRASE_FILES = (
+    'STPhrases.txt',
+    'STPhrases_GeneratedFromRegionalPhrases.txt',
+)
 
 
 class OpenCC:
@@ -738,19 +745,62 @@ class OpenCC:
             self._add_dict_chain(self._dict_chain, chain.get('dict'))
 
         self._prepend_extension_phrases()
+        self._prepend_keep_character_rules()
         self._prepend_user_phrases()
 
         self._normalization_chain_data = []
         self._add_dictionaries(self._normalization_chain, self._normalization_chain_data)
         self._dict_chain_data = []
         self._add_dictionaries(self._dict_chain, self._dict_chain_data)
+        self._drop_kept_character_phrase_conversions()
 
         seg_dict_data = []
         self._add_dictionaries(self._segmentation_chain, seg_dict_data)
         self._seg_keys, self._seg_max_len = self._collect_segmentation_keys(seg_dict_data)
         self._merge_regional_phrase_seg_keys()
+        self._merge_keep_character_phrase_seg_keys()
         self._has_segmentation = bool(self._seg_keys)
         self._dict_init_done = True
+
+    def _merge_keep_character_phrase_seg_keys(self):
+        """
+        Keep longer unchanged phrases intact when an exception word is shorter.
+
+        范文 is an exception, but 范文同 must stay one segment so the name
+        is not rewritten as 範文同.
+        """
+        if not (self.conversion or '').startswith('s2'):
+            return
+        if not self._keep_character_map():
+            return
+        keep = self._keep_character_map()
+        extra_keys = set()
+        extra_max = 1
+        for item in self._walk_chain_dicts(self._dict_chain_data):
+            _max_len, map_dict, dict_name = item
+            if dict_name not in KEEP_CHARACTER_PHRASE_FILES:
+                continue
+            for key, value in map_dict.items():
+                if len(key) < 2 or not any(char in keep for char in key):
+                    continue
+                target = value.split(' ')[0]
+                if self._phrase_changes_kept_character(key, target, keep):
+                    continue
+                extra_keys.add(key)
+                if len(key) > extra_max:
+                    extra_max = len(key)
+        if not extra_keys:
+            return
+        self._seg_keys.update(extra_keys)
+        self._seg_max_len = max(self._seg_max_len, extra_max)
+
+    def _walk_chain_dicts(self, chain):
+        for item in chain:
+            if isinstance(item, tuple) and len(item) == 3 and item[0] == 'group':
+                for child in self._walk_chain_dicts(item[2]):
+                    yield child
+            elif isinstance(item, tuple) and len(item) == 3:
+                yield item
 
     def _merge_regional_phrase_seg_keys(self):
         extra_keys, extra_max = self._collect_named_phrase_keys(
@@ -853,6 +903,12 @@ class OpenCC:
             set_conv(self.conversion)
         return getter(DICT_FILE, file_name)
 
+    def _optional_dict_bytes(self, file_name):
+        try:
+            return self._dict_file_bytes(file_name)
+        except Exception:
+            return None
+
     def _user_phrases_present(self):
         try:
             data = self._dict_file_bytes(USER_PHRASES_FILE)
@@ -884,6 +940,101 @@ class OpenCC:
             if target:
                 update[target] = target
         return update or None
+
+    def _keep_character_map(self):
+        data = self._optional_dict_bytes(KEEP_CHARACTERS_FILE)
+        if not data:
+            return {}
+        keep = {}
+        text = data.decode('utf-8', errors='replace')
+        for line in text.splitlines():
+            line = line.strip()
+            if not line or line.startswith('#') or '\t' not in line:
+                continue
+            key, raw_value = line.split('\t', 1)
+            target = raw_value.split(' ')[0].strip()
+            if len(key) == 1 and target:
+                keep[key] = target
+        return keep
+
+    def _phrase_changes_kept_character(self, key, target, keep):
+        if not any(char in keep for char in key):
+            return False
+        if len(key) != len(target):
+            return True
+        for index, char in enumerate(key):
+            if char in keep and target[index] != keep[char]:
+                return True
+        return False
+
+    def _drop_kept_character_phrase_conversions(self):
+        """
+        Let KeepCharacterExceptions.txt decide when a kept character changes.
+
+        STPhrases still keeps names and other unchanged 范, 岳, and 征 words,
+        so a longer name continues to beat a shorter converting word.
+        """
+        if not (self.conversion or '').startswith('s2'):
+            return
+        keep = self._keep_character_map()
+        if not keep:
+            return
+        self._dict_chain_data = self._filter_kept_character_chain(
+            self._dict_chain_data, keep)
+
+    def _filter_kept_character_chain(self, chain, keep):
+        filtered_chain = []
+        for item in chain:
+            if isinstance(item, tuple) and len(item) == 3 and item[0] == 'group':
+                _, policy, children = item
+                filtered_chain.append((
+                    'group', policy,
+                    self._filter_kept_character_chain(children, keep)))
+                continue
+            if not (isinstance(item, tuple) and len(item) == 3):
+                filtered_chain.append(item)
+                continue
+            _max_len, map_dict, dict_name = item
+            if dict_name not in KEEP_CHARACTER_PHRASE_FILES:
+                filtered_chain.append(item)
+                continue
+            filtered = {}
+            new_max = 1
+            for key, value in map_dict.items():
+                target = value.split(' ')[0]
+                if self._phrase_changes_kept_character(key, target, keep):
+                    continue
+                filtered[key] = value
+                if len(key) > new_max:
+                    new_max = len(key)
+            filtered_chain.append((new_max, filtered, dict_name))
+        return filtered_chain
+
+    def _insert_before_filename(self, chain, filename, before_name):
+        for index, item in enumerate(chain):
+            if isinstance(item, tuple) and len(item) == 3 and item[0] == 'group':
+                if self._insert_before_filename(item[2], filename, before_name):
+                    return True
+            elif item == before_name:
+                if filename not in chain:
+                    chain.insert(index, filename)
+                return True
+        return False
+
+    def _prepend_keep_character_rules(self):
+        """Keep marked characters unchanged, except words listed for conversion."""
+        if not (self.conversion or '').startswith('s2'):
+            return
+        if self._optional_dict_bytes(KEEP_CHARACTER_EXCEPTIONS_FILE):
+            self._prepend_txt_to_chain(
+                self._dict_chain, KEEP_CHARACTER_EXCEPTIONS_FILE,
+                first_short_circuit=True)
+            self._prepend_txt_to_chain(
+                self._segmentation_chain, KEEP_CHARACTER_EXCEPTIONS_FILE,
+                first_short_circuit=False)
+        if self._keep_character_map():
+            self._insert_before_filename(
+                self._dict_chain, KEEP_CHARACTERS_FILE, 'STCharacters.txt')
 
     def _prepend_extension_phrases(self):
         """Put ExtensionPhrases.txt ahead of OpenCC on simplified-to-traditional."""

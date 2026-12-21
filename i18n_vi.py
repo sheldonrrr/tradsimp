@@ -12,7 +12,7 @@ MESSAGES = {
     'Plugin catalog description': (
         'Chuyển sách điện tử giản thể và phồn thể ngoại tuyến bằng OpenCC, kèm công cụ văn bản ngắn trực tuyến ZhConvert (tùy chọn). Bản cộng đồng bảo trì.'),
     'Plugin catalog author': 'Sheldon (nhánh cộng đồng của Hopkins1)',
-    'Plugin catalog released': 'Phát hành: 19 tháng 12, 2026',
+    'Plugin catalog released': 'Phát hành: 20 tháng 12, 2026',
     'Plugin catalog calibre requirement': 'Cần calibre 6.0.0 trở lên',
     'Plugin catalog platforms': 'Nền tảng: linux, osx, windows',
     'Brand dialog tagline': 'Chuyển sách điện tử ngoại tuyến, kèm công cụ văn bản ngắn trực tuyến tùy chọn',
@@ -50,7 +50,13 @@ MESSAGES = {
         'Từ điển OpenCC: {}. Đang dùng các chỉnh sửa tùy chỉnh của bạn'),
     'Local OpenCC dictionaries: {}': 'Từ điển OpenCC trên máy: {}',
     'OpenCC dictionaries intro': (
-        'Đây là danh sách từ OpenCC đi kèm. Nếu sửa và lưu, lần chuyển sẽ dùng bản trên máy của bạn. Dòng bắt đầu bằng # chỉ là ghi chú và không được dùng khi chuyển.'),
+        'Đây là danh sách từ OpenCC đi kèm. Nguồn là OpenCC, do BYVoid bảo trì: https://github.com/BYVoid/OpenCC. Nếu sửa và lưu, lần chuyển sẽ dùng bản trên máy của bạn. Dòng bắt đầu bằng # chỉ là ghi chú và không được dùng khi chuyển.'),
+    'Plugin phrase list intro': (
+        'Đây là cụm từ bổ sung của plugin này. Do người phát triển bảo trì, và chỉ dùng trong plugin này. Danh sách bổ sung các từ giản thể sang phồn thể mà OpenCC chưa có, và giữ quan hệ loại trừ lẫn nhau với OpenCC. Khi bản OpenCC sau đã cho cùng kết quả, dòng đó được bỏ, nên danh sách này ngắn lại khi OpenCC đầy đủ hơn. Nếu sửa và lưu, lần chuyển sẽ dùng bản trên máy của bạn. Dòng bắt đầu bằng # chỉ là ghi chú và không được dùng khi chuyển.'),
+    'Kept characters intro': (
+        'Đây là danh sách chữ giữ nguyên. Do người phát triển bảo trì, và chỉ dùng trong plugin này. Đây không phải từ điển OpenCC gốc. Chữ ở đây giữ nguyên, trừ khi một từ đã liệt kê chuyển nó. Nếu sửa và lưu, lần chuyển sẽ dùng bản trên máy của bạn.'),
+    'Kept-character exceptions intro': (
+        'Đây là danh sách từ vẫn chuyển các chữ đó. Do người phát triển bảo trì, và chỉ dùng trong plugin này. Đây không phải từ điển OpenCC gốc. Các từ ở đây vẫn được chuyển, ví dụ 模范 đổi thành 模範, 五岳 đổi thành 五嶽, 特征 đổi thành 特徵. Nếu sửa và lưu, lần chuyển sẽ dùng bản trên máy của bạn.'),
     'Dictionary tip': 'Gợi ý',
     'Dictionary tip hint': 'Hiện ghi chú của từ điển đang chọn.',
     'Dictionary comment lines hint': (
@@ -75,6 +81,9 @@ MESSAGES = {
     'Bundled OpenCC: {} ({})': 'Từ điển OpenCC đi kèm: {} ({})',
     'Built-in dictionaries: {}': 'Từ điển có sẵn: {}',
     'Dictionary name custom phrases': 'Cụm từ của tôi',
+    'Dictionary name plugin phrases': 'Cụm từ bổ sung của plugin này',
+    'Dictionary name kept characters': 'Chữ giữ nguyên trừ khi đã liệt kê',
+    'Dictionary name kept-character exceptions': 'Từ vẫn chuyển các chữ đó',
     'Dictionary name s2t phrases': 'Cụm từ giản thể sang phồn thể',
     'Dictionary name regional phrases': 'Cách nói theo vùng',
     'Dictionary name s2t characters': 'Chữ giản thể sang phồn thể',
@@ -97,6 +106,48 @@ MESSAGES = {
     'Dictionary name Japanese phrases': 'Cụm từ chữ Nhật dạng mới',
     'Dictionary name Japanese characters reverse': 'Chữ Nhật dạng mới, chiều ngược',
     'Dictionary name compatibility characters': 'Chữ tương thích',
+    'Dictionary header plugin phrases': (
+        '# Cụm từ bổ sung của plugin này. Do người phát triển bảo trì, và chỉ dùng trong plugin này.\n'
+        '# Danh sách này bổ sung các từ giản thể sang phồn thể mà OpenCC chưa có.\n'
+        '# Danh sách giữ quan hệ loại trừ lẫn nhau với OpenCC: một từ chỉ ở đây khi OpenCC vẫn chuyển nó thành dạng khác.\n'
+        '# Khi bản OpenCC sau đã cho cùng kết quả, dòng đó được bỏ, nên danh sách này ngắn lại khi OpenCC đầy đủ hơn.\n'
+        '# Ví dụ: 英里 vẫn là 英里, 洋面 vẫn là 洋面, 书云 đổi thành 書云.\n'
+        '# Cụm từ của tôi được ưu tiên hơn danh sách này. Giữa hai từ hãy nhấn Tab, không dùng dấu cách.\n'
+        '# Dòng bắt đầu bằng # chỉ là ghi chú và không dùng để chuyển.\n'),
+    'Dictionary header kept characters': (
+        '# Chữ giữ nguyên trừ khi đã liệt kê. Do người phát triển bảo trì, và chỉ dùng trong plugin này.\n'
+        '# Đây không phải từ điển OpenCC gốc. Chữ ở đây giữ nguyên, trừ khi một từ đã liệt kê chuyển nó.\n'
+        '# Các chữ là 范, 岳 và 征. Tên như 范仲淹, 岳飞 và 长征 vẫn giữ nguyên.\n'
+        '# Các từ vẫn chuyển nằm ở “Từ vẫn chuyển các chữ đó”. Cụm từ của tôi được ưu tiên hơn.\n'
+        '# Dòng bắt đầu bằng # chỉ là ghi chú và không dùng để chuyển.\n'),
+    'Dictionary header kept-character exceptions': (
+        '# Từ vẫn chuyển các chữ đó. Do người phát triển bảo trì, và chỉ dùng trong plugin này.\n'
+        '# Đây không phải từ điển OpenCC gốc. Quy tắc giữ chữ để 范, 岳 và 征 vẫn giữ nguyên, chỉ các từ trong danh sách này mới đổi.\n'
+        '# Ví dụ: 模范 đổi thành 模範, 五岳 đổi thành 五嶽, 特征 đổi thành 特徵.\n'
+        '# Cụm từ của tôi được ưu tiên hơn danh sách này. Giữa hai từ hãy nhấn Tab, không dùng dấu cách.\n'
+        '# Dòng bắt đầu bằng # chỉ là ghi chú và không dùng để chuyển.\n'),
+    'Dictionary header OpenCC source': (
+        '# Danh sách này lấy từ OpenCC.\n'
+        '# Người bảo trì: BYVoid\n'
+        '# Kho mã: https://github.com/BYVoid/OpenCC\n'
+        '# Giấy phép: Apache-2.0\n'
+        '# Nếu sửa và lưu, lần chuyển sẽ dùng bản trên máy của bạn.\n'
+        '# Dòng bắt đầu bằng # chỉ là ghi chú và không dùng để chuyển.\n'),
+    'Dictionary header OpenCC generated phrases': (
+        '# Danh sách này lấy từ OpenCC. OpenCC tạo nó từ danh sách cụm từ Hồng Kông và Đài Loan.\n'
+        '# Người bảo trì: BYVoid\n'
+        '# Kho mã: https://github.com/BYVoid/OpenCC\n'
+        '# Giấy phép: Apache-2.0\n'
+        '# Nếu sửa và lưu, lần chuyển sẽ dùng bản trên máy của bạn.\n'
+        '# Dòng bắt đầu bằng # chỉ là ghi chú và không dùng để chuyển.\n'),
+    'Dictionary header OpenCC compatibility characters': (
+        '# Danh sách này lấy từ OpenCC. Dữ liệu chữ lấy từ Unicode Consortium.\n'
+        '# Dữ liệu Unicode: https://www.unicode.org/Public/UCD/latest/ucd/UnicodeData.txt\n'
+        '# Người bảo trì OpenCC: BYVoid\n'
+        '# Kho mã OpenCC: https://github.com/BYVoid/OpenCC\n'
+        '# Giấy phép: Apache-2.0\n'
+        '# Nếu sửa và lưu, lần chuyển sẽ dùng bản trên máy của bạn.\n'
+        '# Dòng bắt đầu bằng # chỉ là ghi chú và không dùng để chuyển.\n'),
     'Save local dictionary': 'Lưu từ điển tùy chỉnh',
     'Delete custom data': 'Xóa dữ liệu tùy chỉnh',
     'Open dictionary folder': 'Mở thư mục từ điển tùy chỉnh',
@@ -122,10 +173,24 @@ MESSAGES = {
     'Custom phrases intro': (
         'Danh sách này dùng để thêm cụm từ của bạn. Khi chuyển, các cụm này được dùng trước. Chọn hướng chuyển, nhập cụm gốc và cụm đích, rồi bấm Thêm.'),
     'Search custom phrases': 'Tìm cụm đã thêm',
+    'Search results': 'Kết quả tìm',
+    'Search all dictionaries': 'Tìm trong mọi từ điển',
+    'Search all dictionaries hint': (
+        'Tìm trong mọi từ điển trên máy, gồm danh sách đi kèm và cụm từ của bạn. Mọi mục khớp đều được hiện ra.'),
+    'Dictionary': 'Từ điển',
+    'Dictionary search hits: {}': '{} mục khớp',
+    'Dictionary search no hits': 'Không có mục khớp.',
+    'Dictionary search blank hint': (
+        'Nhập một chữ hoặc từ để tìm trong mọi từ điển. Nhấn Esc để rời ô tìm.'),
     'Conversion direction': 'Hướng chuyển',
     'Original phrase': 'Cụm gốc',
     'Target phrase': 'Cụm đích',
     'Add phrase': 'Thêm',
+    'Clear search input': 'Xóa ô tìm',
+    'Swap phrase sides': 'Đổi chỗ',
+    'Swap phrase sides hint': 'Đổi chỗ cụm gốc và cụm đích.',
+    'Search add phrase hint': (
+        'Từ vừa tìm đã được điền sẵn. Nếu hướng bị ngược, hãy đổi hai ô rồi thêm.'),
     'Update phrase': 'Cập nhật',
     'Delete phrase': 'Xóa',
     'This phrase is already added.': 'Cụm này đã được thêm.',
@@ -681,7 +746,7 @@ MESSAGES = {
     'Version: {}': 'Phiên bản: {}',
     'About latest update': 'Cập nhật mới nhất ({date}): {note}',
     'About whats new': (
-        'Lời nhắc dễ hiểu hơn, và cửa sổ từ điển tùy chỉnh cũng dễ dùng hơn.'),
+        'Họ như 范 hoặc 岳 vẫn giữ nguyên, 长征 vẫn là 长征, và chỉ những từ đã liệt kê như 模范, 五岳 và 特征 mới đổi dạng.'),
     'Plugin description': (
         'Cách chuyển giản–phồn ngoại tuyến, không có LLM. Thêm chế độ song ngữ hiện cả hai dạng chữ, xóa ảnh, khoảng trắng đầu đoạn và phông nhúng, cùng một chế độ chuyển mọi chữ. Mục tiêu là chuyển sách điện tử đơn giản, miễn phí và dễ dùng. EPUB hiện cho kết quả tốt nhất.'),
     'About MobileRead link': '<a href="{url}">Chủ đề phát hành trên MobileRead</a>',

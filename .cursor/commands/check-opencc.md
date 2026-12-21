@@ -32,7 +32,7 @@ Compare the pulled `HEAD` with **Last checked commit**.
 
 Follow **Sync**, **Keep the displayed version in step**, and **Verify** in `.cursor/commands/update-opencc.md`. Point the script at `../gh/OpenCC` after the pull (or the ref the user named).
 
-`scripts/sync_opencc.py` copies only `UPSTREAM_TXT_FILES`. `ExtensionPhrases.txt` stays where it is.
+`scripts/sync_opencc.py` copies only `UPSTREAM_TXT_FILES`. `ExtensionPhrases.txt`, `KeepCharacters.txt`, and `KeepCharacterExceptions.txt` stay where they are.
 
 ## Shrink the extension
 
@@ -49,7 +49,7 @@ Report which rows were removed and which remain. Then rewrite **Last sync** as `
 
 ## Never
 
-- Overwrite `ExtensionPhrases.txt` with an upstream file
+- Overwrite `ExtensionPhrases.txt`, `KeepCharacters.txt`, or `KeepCharacterExceptions.txt` with an upstream file
 - Edit `STCharacters.txt` or `STPhrases.txt` by hand
 - Report a released version that upstream has not tagged
 - Commit, push, or package unless the user also asked
