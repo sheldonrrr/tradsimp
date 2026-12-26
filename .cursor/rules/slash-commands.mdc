@@ -1,5 +1,5 @@
 ---
-description: High-frequency slash commands /push /pack /build /upgrade-version /update-opencc /check-opencc
+description: High-frequency slash commands /push /pack /build /upgrade-version /update-opencc /check-opencc /sync-with-ios /recent-changes
 alwaysApply: true
 ---
 
@@ -13,6 +13,8 @@ alwaysApply: true
 | `/upgrade-version` | Bump version per `.cursor/rules/version-update.mdc` |
 | `/update-opencc` | Refresh bundled OpenCC dictionaries from upstream. See `.cursor/commands/update-opencc.md` |
 | `/check-opencc` | Check the newest OpenCC. If dictionaries moved, sync them, then drop extension rows upstream now covers. See `.cursor/commands/check-opencc.md` |
+| `/sync-with-ios` | If this plugin has newer Simplified–Traditional form changes, port them into `../simptrad`. See `.cursor/commands/sync-with-ios.md` |
+| `/recent-changes` | Summarize recent plugin work and check the lexicon date beside the OpenCC version. See `.cursor/commands/recent-changes.md` |
 
 When the user invokes one of these (via slash command or by saying the same intent), follow the matching prompt in `.cursor/commands/<name>.md` exactly.
 
@@ -26,5 +28,7 @@ Use clear English with connecting words (not telegraphic keyword stacks), e.g. �
 - Push target: current branch’s upstream; if on `main`, push to `origin/main`.
 - Never force-push unless the user explicitly asks.
 - `/upgrade-version` does not commit or pack unless combined with `/push` / `/pack`.
-- `/update-opencc` refreshes dictionaries only. It does not bump the plugin version, commit, or pack unless combined with `/upgrade-version` / `/push` / `/pack`. After a copy, drop `ExtensionPhrases.txt` rows whose upstream result already matches. See `.cursor/rules/opencc-extension.mdc`.
-- `/check-opencc` looks up the newest OpenCC first. It syncs only when dictionary or config data changed, then shrinks the extension the same way. It does not bump, commit, or pack unless combined with those commands.
+- `/update-opencc` refreshes dictionaries only. It does not bump the plugin version, commit, or pack unless combined with `/upgrade-version` / `/push` / `/pack`. After a copy, drop `ExtensionPhrases.txt` and `T2SExtensionPhrases.txt` rows whose upstream result already matches. See `.cursor/rules/opencc-extension.mdc`.
+- `/check-opencc` looks up the newest OpenCC first. It syncs only when dictionary or config data changed, then shrinks both extension files the same way. It does not bump, commit, or pack unless combined with those commands.
+- `/sync-with-ios` ports Simplified–Traditional form data and conversion logic into `../simptrad` when this plugin has newer changes. It does not bump either version, rewrite the iOS Welcome text, commit, or push unless the user also asks.
+- `/recent-changes` reports recent working-tree and commit changes. If dictionaries, overlays, or conversion rules moved on a later day than `LEXICON_UPDATED`, it updates that date. About recent-update text stays short: a lexicon change can say the conversion lexicon was upgraded, without detailed form replacements or Nowtiny promotion. It does not bump, pack, commit, or push unless the user also asks.

@@ -24,6 +24,7 @@ Create/update `release/mobileread-post-X.Y.Z.md` (BBCode for the forum thread).
 - Write **simple, brief, user-facing** highlights — not developer/implementation detail.
 - Prefer a short bullet list of what users will notice; avoid jargon (API names, file paths, internal option keys).
 - If the user states the release focus, lead with that; otherwise infer from recent user-visible changes.
+- About recent-update text (`About whats new`) stays equally short. A lexicon change can say the conversion lexicon was upgraded. Do not list detailed form replacements, Nowtiny promotion, or added suggested-app cards.
 
 Verify with:
 

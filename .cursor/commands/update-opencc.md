@@ -61,7 +61,7 @@ These must match the pin written to `dictionary/readme.txt`:
 2. `i18n.py` → the About features lines that mention `OpenCC ver.…` dictionaries
 3. **Last sync** in this file → bundled commit, commit date, subject, label, source, and today’s check date
 
-Do not hand-edit upstream dictionary files after the script. The one exception is deleting rows from `ExtensionPhrases.txt` in **After the sync**. Leave `KeepCharacters.txt` and `KeepCharacterExceptions.txt` in place. Do not change `opencc.py` unless upstream’s text-dictionary format itself changed and the current loader cannot read the new files.
+Do not hand-edit upstream dictionary files after the script. The one exception is deleting rows from `ExtensionPhrases.txt` and `T2SExtensionPhrases.txt` in **After the sync**. Leave `KeepCharacters.txt` and `KeepCharacterExceptions.txt` in place. Do not change `opencc.py` unless upstream’s text-dictionary format itself changed and the current loader cannot read the new files.
 
 ## Verify
 
@@ -77,6 +77,7 @@ The commit and tag in those places must be the same string. **Last sync** in thi
 ## After the sync
 
 - Shrink `resources/opencc_python/dictionary/ExtensionPhrases.txt`. For each data row, convert the simplified key with the synced dictionaries only (no extension file): a `STPhrases.txt` hit uses the first target, otherwise each character uses the first `STCharacters.txt` target. Delete the row only when that result equals the row's target and `zhconv_loader.convert_text` for `zh-tw` and `zh-hk`, run on that target without the extension lock, leaves the target unchanged. That pass uses regional words only. If either pass rewrites it, keep the row. Keep the `#` header. Do not add rows. See `.cursor/rules/opencc-extension.mdc`.
+- Shrink `resources/opencc_python/dictionary/T2SExtensionPhrases.txt`. For each data row, convert the traditional key with the synced dictionaries only (no `T2SExtensionPhrases.txt`) on `t2s` and on `tw2sp`, with Jieba on. Delete the row only when both results equal the row's target and `zhconv_loader.convert_text` for `zh-cn`, run on that target without the extension lock, leaves the target unchanged. If either conversion or the word pass still differs, keep the row. Keep the `#` header. Do not add rows.
 - Rewrite **Last sync** before answering: synced date, last-checked date, source path, full and short commit, commit date, subject, label, and whether the 17 `.txt` files matched. Name any extension rows removed.
 - Do **not** commit or push unless the user also ran `/push` or asked to commit.
 - Do **not** package unless the user also ran `/pack` or `/build`.

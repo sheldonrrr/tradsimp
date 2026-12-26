@@ -1,0 +1,226 @@
+# T2SExtensionPhrases.txt — plugin overlay for traditional-to-simplified.
+# Not part of the OpenCC sync. scripts/sync_opencc.py must not overwrite it.
+# Priority: UserPhrases.txt, then this file, then OpenCC.
+# Each target is also locked through the later regional-word pass.
+# Format: traditional source <TAB> simplified target. First target is used.
+#
+# Missing characters that OpenCC leaves in traditional form.
+# 牠 is the animal pronoun; mainland simplified uses 它.
+牠	它
+# 囓 is the traditional form of 啮, as in 囓齒.
+囓	啮
+囓齒	啮齿
+# 暱 is the traditional form of 昵, as in 暱稱.
+暱	昵
+暱稱	昵称
+# 瞇 is the traditional form of 眯, as in 瞇著眼睛.
+瞇	眯
+#
+# Missing Taiwan terms. OpenCC simplifies the characters and leaves the Taiwan word.
+# 遊標 is the Taiwan word for the pointer; mainland uses 光标.
+遊標	光标
+游標	光标
+# 行銷 is the Taiwan word for marketing; mainland uses 营销.
+行銷	营销
+#
+# Particle and split-word cases.
+# 瞭 as the aspect particle should become 了. Lookout and 了解 words stay on their own rows.
+瞭	了
+瞭哨	瞭哨
+瞭如	了如
+瞭如指掌	了如指掌
+瞭望	瞭望
+瞭然	了然
+瞭然於心	了然于心
+瞭若指掌	了若指掌
+瞭解	了解
+瞭解到	了解到
+# Jieba can split these phrases, so 彷, 甦, and 藉 stay traditional.
+彷彿	仿佛
+復甦	复苏
+憑藉	凭借
+憑藉着	凭借着
+憑藉著	凭借着
+#
+# Longer words that a shorter OpenCC row would otherwise cut apart.
+理查德	理查德
+關於	关于
+伊利諾伊	伊利诺伊
+厄瓜多爾	厄瓜多尔
+尼日爾	尼日尔
+尼日利亞	尼日利亚
+內建立	内建立
+覆蓋	覆盖
+開著	开着
+湊合著	凑合着
+區域網路	局域网
+序列	序列
+序列埠	串口
+核心	核心
+檔案館	档案馆
+儲存格	单元格
+文件名	文件名
+#
+# Taiwan wording that mainland simplified readers usually replace.
+透過	通过
+遠距	远程
+軟碟	软盘
+軟碟機	软驱
+磁碟機	磁盘驱动器
+磁碟機代號	盘符
+品質	质量
+預設	默认
+預設值	默认值
+水準	水平
+吋	英寸
+英吋	英寸
+雜訊	噪声
+螢光	荧光
+磁磚	瓷砖
+終端機	终端
+客製化	定制化
+個人化	个性化
+標竿	标杆
+帳戶	账户
+帳號	账号
+帳簿	账簿
+訂定	制定
+應徵者	应聘者
+藉由	借助
+文件櫃	文件柜
+#
+# Confirmed mainland wording for this one food name.
+馬鈴薯	土豆
+#
+# Missing characters that OpenCC leaves in traditional form.
+# 姪 is the traditional form of 侄, as in 姪女.
+姪	侄
+# 摀 is the traditional form of 捂, as in 摀住臉.
+摀	捂
+# 妳 is the traditional feminine 你.
+妳	你
+# 砲 is the traditional form of 炮, as in 砲兵.
+砲	炮
+#
+# Jieba can split these phrases, so the OpenCC phrase never matches.
+項鍊	项链
+鉸鍊	铰链
+鍊子	链子
+錶鍊	表链
+計畫	计划
+藉著	借着
+藉着	借着
+沈下	沉下
+沈下去	沉下去
+# 專著 should keep 著. 顯著地 is stolen later by the zh-cn 著地 row.
+# Jieba can also split 顯著, and zh-cn 有著 can cut 所有著名.
+專著	专著
+顯著	显著
+显著	显著
+顯著地	显著地
+显著地	显著地
+顯著標志	显著标志
+所有著名	所有著名
+# 沈著 keeps 沈. 藉助 is split by Jieba; 藉用 and 藉到 are missing from OpenCC.
+沈著	沉着
+沈着	沉着
+藉助	借助
+藉助於	借助于
+藉用	借用
+藉到	借到
+#
+# Longer name that the short 查德 row would otherwise cut apart.
+普里查德	普里查德
+#
+# Taiwan reverse maps that change ordinary literary wording.
+文件	文件
+資料	资料
+複製	复制
+桌布	桌布
+冷盤	冷盘
+物件	物件
+宣告	宣告
+叮噹	叮当
+叮叮噹	叮叮当
+叮叮噹噹	叮叮当当
+匯入	汇入
+剪下	剪下
+列舉	列举
+新增	新增
+儲存	储存
+重新整理	重新整理
+通訊	通讯
+智慧	智慧
+訊息	信息
+建立在	建立在
+建立起	建立起
+建立起了	建立起了
+建立真正	建立真正
+建立某種	建立某种
+杳無音訊	杳无音讯
+電腦程式碼	计算机代码
+# 線上 would otherwise eat 路線上. Literary 互動 and 連結在一起
+# should not take the computing reverse maps. 人物設定 is 人物设定.
+路線上	路线上
+路线上	路线上
+互動	互动
+互動式	交互式
+連結在一起	连接在一起
+人物設定	人物设定
+#
+# Longer OpenCC keys that a new short overlay row would otherwise swallow.
+資料來源	数据源
+資料倉儲	数据仓库
+資料包	数据报
+資料夾	文件夹
+資料庫	数据库
+資料探勘	数据挖掘
+物件導向	面向对象
+智慧財產權	知识产权
+雲端儲存	云存储
+行動通訊	移动通信
+行程間通訊	进程间通信
+#
+# Taiwan wording that mainland simplified readers usually replace.
+志工	志愿者
+二進位	二进制
+造訪	访问
+紙本	纸质
+合約	合同
+免費取得	免费获取
+麥可	迈克尔
+#
+# Mainland wording for these literary forms. 姊 stays 姊; 姊妹 becomes 姐妹.
+姊妹	姐妹
+盥洗桌	梳洗台
+姊	姊
+#
+# 症候群 stays 症候群. 綜合症 and 綜合徵 become 综合症.
+# Longer Taiwan 症候群 names must sit here, or TWPhrasesRev still rewrites them.
+症候群	症候群
+症候羣	症候群
+代謝症候群	代谢症候群
+多囊性卵巢症候群	多囊性卵巢症候群
+庫欣氏症候群	库欣氏症候群
+後天免疫缺乏症候群	后天免疫缺乏症候群
+急性呼吸窘迫症候群	急性呼吸窘迫症候群
+慢性疲勞症候群	慢性疲劳症候群
+戒斷症候群	戒断症候群
+經前症候群	经前症候群
+腎病症候群	肾病症候群
+腕隧道症候群	腕隧道症候群
+雷諾氏症候群	雷诺氏症候群
+馬凡氏症候群	马凡氏症候群
+綜合症	综合症
+綜合徵	综合症
+综合症	综合症
+#
+# 巖 already becomes 岩. 民主礁 is the mainland name for 黄岩岛.
+黃巖島	黄岩岛
+黃岩島	黄岩岛
+黄岩岛	黄岩岛
+民主礁	黄岩岛
+骨巖巖	骨岩岩
+骨岩岩	骨岩岩
+非層巖	非层岩
+非层岩	非层岩

@@ -293,3 +293,52 @@ def identify_book(book_path):
     """Identify script from an EPUB/AZW3 sample. UNKNOWN when sampling fails."""
     script_kind, _writing_mode = inspect_book(book_path)
     return script_kind
+
+
+def language_sense_is_clear(kind):
+    """True when the sample already shows Chinese or Japanese Kanji."""
+    return kind in (SIMPLIFIED, TRADITIONAL, BOTH, MIXED)
+
+
+def identify_container(container):
+    """Identify script from an already-open editor container."""
+    if container is None:
+        return UNKNOWN
+    chunks = []
+    cjk_count = 0
+    files_used = 0
+    try:
+        from calibre.ebooks.oeb.polish.container import OEB_DOCS
+    except Exception:
+        OEB_DOCS = None
+    try:
+        items = list(container.mime_map.items())
+    except Exception:
+        return UNKNOWN
+    for name, mime in items:
+        if files_used >= _MAX_SAMPLE_FILES or cjk_count >= _MAX_CJK_CHARS:
+            break
+        if OEB_DOCS is not None:
+            if mime not in OEB_DOCS:
+                continue
+        elif mime not in (
+                'application/xhtml+xml', 'text/html', 'application/html+xml'):
+            continue
+        try:
+            raw = container.raw_data(name)
+        except Exception:
+            continue
+        if isinstance(raw, bytes):
+            try:
+                markup = raw.decode('utf-8')
+            except UnicodeDecodeError:
+                markup = raw.decode('utf-8', 'replace')
+        else:
+            markup = raw or ''
+        piece = strip_html_to_text(markup)
+        if not piece.strip():
+            continue
+        chunks.append(piece)
+        files_used += 1
+        cjk_count += sum(1 for char in piece if _is_cjk(char))
+    return identify(' '.join(chunks))

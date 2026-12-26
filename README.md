@@ -8,7 +8,7 @@ Convert Simplified and Traditional Chinese ebooks locally with built-in **OpenCC
 
 This repository continues development and maintenance of Hopkins’s [Chinese Text Conversion](https://www.mobileread.com/forums/showthread.php?t=275572) plugin for Calibre.
 
-**Current version: 5.4.53** · Requires Calibre 6.0 or later · Type: **Main library toolbar action**
+**Current version: 5.6.69** · Requires Calibre 6.0 or later · Type: **Main library toolbar action**
 
 ---
 

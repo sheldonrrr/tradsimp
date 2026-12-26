@@ -29,6 +29,10 @@ Follow the project rule in `.cursor/rules/version-update.mdc` end-to-end.
    - Same BBCode skeleton as before (title, thread links, install, zip name)
    - Highlights: **short, plain language, user-facing** — not a technical changelog
    - Lead with the user’s stated focus when given
+5. **About recent update** → `About whats new` in `i18n.py`, `i18n_ja.py`, and `i18n_vi.py`
+   - Keep one or two plain sentences
+   - A lexicon change can say the conversion lexicon was upgraded
+   - Do not list detailed form replacements, Nowtiny promotion, or added suggested-app cards
 
 Verify with:
 

@@ -12,7 +12,7 @@ MESSAGES = {
     'Plugin catalog description': (
         'OpenCC によるオフラインの電子書籍簡繁変換。任意で繁化姫のオンライン短文ツールも使えます。コミュニティ保守版。'),
     'Plugin catalog author': 'Sheldon（Hopkins1 のコミュニティフォーク）',
-    'Plugin catalog released': '公開：2026年12月20日',
+    'Plugin catalog released': '公開：2026年12月25日',
     'Plugin catalog calibre requirement': 'calibre 6.0.0 以降が必要です',
     'Plugin catalog platforms': '対応環境：linux、osx、windows',
     'Brand dialog tagline': 'オフラインの電子書籍簡繁変換。任意のオンライン短文ツール付き',
@@ -44,6 +44,7 @@ MESSAGES = {
     'OpenCC dictionaries': 'カスタム辞書',
     'Plugin version: {}': 'プラグインのバージョン：{}',
     'OpenCC dictionary version: {}': 'OpenCC 辞書：{}',
+    'Rules updated {}': '規則の更新 {}',
     'OpenCC dictionary version with local: {0} + {1} files ({2})': (
         'OpenCC 辞書：{0} + ローカル（{1} ファイル：{2}）'),
     'OpenCC dictionary version with custom': (
@@ -53,10 +54,12 @@ MESSAGES = {
         'ここは同梱の OpenCC 辞書です。出典は OpenCC、保守は BYVoid です：https://github.com/BYVoid/OpenCC。編集して保存すると、変換は保存したローカルコピーを使います。# から始まる行は説明だけで、変換には使いません。'),
     'Plugin phrase list intro': (
         'ここはこのプラグインの補充語句です。開発者が保守し、このプラグインだけで使います。OpenCC がまだ持っていない簡体字から繁体字への語を補い、OpenCC とは互いに重ならない関係です。後の OpenCC 更新で同じ結果になる語は一覧から外すので、OpenCC が増えるほどこの一覧は短くなります。編集して保存すると、変換は保存したローカルコピーを使います。# から始まる行は説明だけで、変換には使いません。'),
+    'Plugin simplified phrase list intro': (
+        'ここはこのプラグインの簡体字向け補充語句です。開発者が保守し、このプラグインだけで使います。OpenCC がまだ持っていない繁体字から簡体字への語を補い、OpenCC とは互いに重ならない関係です。後の OpenCC 更新で同じ結果になる語は一覧から外すので、OpenCC が増えるほどこの一覧は短くなります。編集して保存すると、変換は保存したローカルコピーを使います。# から始まる行は説明だけで、変換には使いません。'),
     'Kept characters intro': (
         'ここは一覧にない限りそのまま残す文字です。開発者が保守し、このプラグインだけで使います。OpenCC 本来の辞書ではありません。ここにある文字は、一覧の語でない限りそのまま残ります。編集して保存すると、変換は保存したローカルコピーを使います。'),
     'Kept-character exceptions intro': (
-        'ここはその文字をなお変換する語句です。開発者が保守し、このプラグインだけで使います。OpenCC 本来の辞書ではありません。この一覧の語はなお変換されます。例えば 模范 は 模範、五岳 は 五嶽、特征 は 特徵 になります。編集して保存すると、変換は保存したローカルコピーを使います。'),
+        'ここはその文字をなお変換する語句です。開発者が保守し、このプラグインだけで使います。OpenCC 本来の辞書ではありません。この一覧の語はなお変換されます。例えば 模范 は 模範、干部 は 幹部、日光岩 は 日光巖 になります。編集して保存すると、変換は保存したローカルコピーを使います。'),
     'Dictionary tip': 'ヒント',
     'Dictionary tip hint': '選んでいる辞書の説明を表示します。',
     'Dictionary comment lines hint': (
@@ -82,6 +85,7 @@ MESSAGES = {
     'Built-in dictionaries: {}': '内蔵の辞書：{}',
     'Dictionary name custom phrases': '自分の語句',
     'Dictionary name plugin phrases': 'このプラグインの補充語句',
+    'Dictionary name plugin simplified phrases': 'このプラグインの簡体字向け補充語句',
     'Dictionary name kept characters': '一覧にない限りそのまま残す文字',
     'Dictionary name kept-character exceptions': 'その文字をなお変換する語句',
     'Dictionary name s2t phrases': '簡体字から繁体字への語句',
@@ -114,16 +118,26 @@ MESSAGES = {
         '# 例：英里 はそのまま、洋面 はそのまま、书云 は 書云 になります。\n'
         '# 自分の語句がこの一覧より優先されます。二つの語の間は Tab キーで、空白ではありません。\n'
         '# # で始まる行は説明で、変換には使いません。\n'),
+    'Dictionary header plugin simplified phrases': (
+        '# このプラグインの簡体字向け補充語句。開発者が保守し、このプラグインだけで使います。\n'
+        '# この一覧は、OpenCC がまだ持っていない繁体字から簡体字への語を補います。\n'
+        '# OpenCC とは互いに重なりません。OpenCC がまだ別の形に変える語だけを残します。\n'
+        '# 後の OpenCC 更新で同じ結果になる語は外すので、OpenCC が増えるほどこの一覧は短くなります。\n'
+        '# 欠けている字：牠 は 它、囓 は 啮、暱 は 昵、瞇 は 眯 になります。\n'
+        '# 欠けている台湾の語：遊標 は 光标、行銷 は 营销 になります。\n'
+        '# 助詞と分割：瞭 は 了、彷彿 は 仿佛、復甦 は 复苏、憑藉 は 凭借 になります。\n'
+        '# 自分の語句がこの一覧より優先されます。二つの語の間は Tab キーで、空白ではありません。\n'
+        '# # で始まる行は説明で、変換には使いません。\n'),
     'Dictionary header kept characters': (
         '# 一覧にない限りそのまま残す文字。開発者が保守し、このプラグインだけで使います。\n'
         '# OpenCC 本来の辞書ではありません。ここにある文字は、一覧の語でない限りそのまま残ります。\n'
-        '# 対象の文字は 范、岳、征 です。范仲淹、岳飞、长征 のような書き方はそのままです。\n'
+        '# 対象の文字は 范、岳、征、干、岩 です。范仲淹、长征、长干行、岩田聪 のような書き方はそのままです。\n'
         '# なお変換する語は「その文字をなお変換する語句」にあります。自分の語句が優先されます。\n'
         '# # で始まる行は説明で、変換には使いません。\n'),
     'Dictionary header kept-character exceptions': (
         '# その文字をなお変換する語句。開発者が保守し、このプラグインだけで使います。\n'
-        '# OpenCC 本来の辞書ではありません。范、岳、征 はそのまま残り、この一覧の語だけが別の字形になります。\n'
-        '# 例：模范 は 模範、五岳 は 五嶽、特征 は 特徵 になります。\n'
+        '# OpenCC 本来の辞書ではありません。范、岳、征、干、岩 はそのまま残り、この一覧の語だけが別の字形になります。\n'
+        '# 例：模范 は 模範、干部 は 幹部、日光岩 は 日光巖 になります。\n'
         '# 自分の語句がこの一覧より優先されます。二つの語の間は Tab キーで、空白ではありません。\n'
         '# # で始まる行は説明で、変換には使いません。\n'),
     'Dictionary header OpenCC source': (
@@ -747,10 +761,11 @@ MESSAGES = {
     'Version: {}': 'バージョン：{}',
     'About latest update': '最新の更新（{date}）：{note}',
     'About whats new': (
-        '范 や 岳 のような姓はそのまま残り、长征 もそのままです。模範、五嶽、特徵 のような語だけが別の字形になります。'),
+        '変換用の辞書を更新しました。'),
     'Plugin description': (
         'LLM を使わない、オフラインの簡繁変換です。対訳表示、画像の削除、段落先頭の空白の削除、埋め込みフォントの削除、すべての字を変換するモードもあります。簡単で無料で使いやすい電子書籍の簡繁変換を目指しています。いまは EPUB がいちばん安定します。'),
     'About MobileRead link': '<a href="{url}">MobileRead の公開スレッド</a>',
+    'About recent updates link': '<a href="{url}">最近の更新</a>',
     'About last updated': '最終更新：{}',
     'About welcome first run': (
         'はじめに：\n'
@@ -803,6 +818,8 @@ MESSAGES = {
     'About recommendation Simple Goal desc': 'いま読んでいる本の短い一覧です。読了にするか進捗を同期し、全体の合計を見ます。',
     'About recommendation Booktoast title': 'Booktoast（for calibre）',
     'About recommendation Booktoast desc': 'calibre を開くと、過去のハイライトをランダムに表示します。',
+    'About recommendation Ebbinghaus title': 'Ebbinghaus（for calibre）',
+    'About recommendation Ebbinghaus desc': 'エビングハウスの忘却曲線で、ハイライトした文を覚えます。',
     'About recommendation No Updates title': 'No Update（for calibre）',
     'About recommendation No Updates desc': 'calibre の新バージョン通知をワンクリックで止めます。プラグインの更新通知はそのままです。',
     'About recommendation Pagelook title': 'Pagelook（for calibre）',

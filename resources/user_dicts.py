@@ -66,6 +66,7 @@ DEFAULT_PHRASE_DIRECTION = PHRASE_DIRECTION_S2T
 MANAGED_DICT_FILES = (
     USER_PHRASES_FILE,
     'ExtensionPhrases.txt',
+    'T2SExtensionPhrases.txt',
     'KeepCharacters.txt',
     'KeepCharacterExceptions.txt',
     'STPhrases.txt',
@@ -96,6 +97,7 @@ MANAGED_DICT_FILES = (
 DICT_DISPLAY_MSGIDS = {
     USER_PHRASES_FILE: 'Dictionary name custom phrases',
     'ExtensionPhrases.txt': 'Dictionary name plugin phrases',
+    'T2SExtensionPhrases.txt': 'Dictionary name plugin simplified phrases',
     'KeepCharacters.txt': 'Dictionary name kept characters',
     'KeepCharacterExceptions.txt': 'Dictionary name kept-character exceptions',
     'STPhrases.txt': 'Dictionary name s2t phrases',
@@ -134,6 +136,7 @@ def dictionary_display_name(name):
 
 PLUGIN_DICT_HEADER_MSGIDS = {
     'ExtensionPhrases.txt': 'Dictionary header plugin phrases',
+    'T2SExtensionPhrases.txt': 'Dictionary header plugin simplified phrases',
     'KeepCharacters.txt': 'Dictionary header kept characters',
     'KeepCharacterExceptions.txt': 'Dictionary header kept-character exceptions',
 }
@@ -268,6 +271,9 @@ def user_phrases_template():
 _PIN_RE = re.compile(r'commit ([0-9a-f]+) \(([^)]+)\)')
 _FALLBACK_COMMIT = 'fae2a0a'
 _FALLBACK_TAG = 'ver.1.4.3-dev'
+# Change this date only when bundled dictionaries, overlays, or conversion rules change.
+# Plugin version bumps leave it alone, so a later date means the lexicon itself moved.
+LEXICON_UPDATED = '2026-12-25'
 
 
 def _config_dir():

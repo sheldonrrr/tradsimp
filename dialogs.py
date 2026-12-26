@@ -5,21 +5,21 @@ __license__   = 'GPL v3'
 import os, re
 
 try:
-    from qt.core import (Qt, QUrl, QEvent, QIcon, QStyle, QVBoxLayout, QLabel, QComboBox, QApplication, QSizePolicy,
+    from qt.core import (Qt, QUrl, QEvent, QTimer, QIcon, QStyle, QVBoxLayout, QLabel, QComboBox, QApplication, QSizePolicy,
                   QGroupBox, QButtonGroup, QRadioButton, QDialogButtonBox, QHBoxLayout,
                   QProgressDialog, QSize, QDialog, QCheckBox, QSpinBox, QScrollArea, QWidget,
                   QPushButton, QPlainTextEdit, QProgressBar, QObject, QThread, pyqtSignal, pyqtSlot,
                   QListWidget, QListWidgetItem, QAbstractItemView, QTableWidget,
                   QTableWidgetItem, QLineEdit, QCompleter, QHeaderView, QStringListModel,
-                  QTextCursor, QBrush, QColor)
+                  QTextCursor, QBrush, QColor, QPixmap)
 except ImportError:
     from PyQt5.Qt import (Qt, QIcon, QStyle, QVBoxLayout, QLabel, QComboBox, QApplication, QSizePolicy,
                           QGroupBox, QButtonGroup, QRadioButton, QDialogButtonBox, QHBoxLayout,
                           QProgressDialog, QSize, QDialog, QCheckBox, QSpinBox, QScrollArea, QWidget,
                           QPushButton, QPlainTextEdit, QProgressBar, QListWidget, QListWidgetItem,
                           QAbstractItemView, QTableWidget, QTableWidgetItem, QLineEdit,
-                          QCompleter, QHeaderView, QTextCursor, QBrush, QColor)
-    from PyQt5.QtCore import QUrl, QEvent, QObject, QThread, pyqtSignal, pyqtSlot, QStringListModel
+                          QCompleter, QHeaderView, QTextCursor, QBrush, QColor, QPixmap)
+    from PyQt5.QtCore import QUrl, QEvent, QTimer, QObject, QThread, pyqtSignal, pyqtSlot, QStringListModel
 
 from calibre.utils.config import config_dir
 
@@ -64,6 +64,7 @@ from calibre_plugins.chinese_text_conversion.library_flow import (
     SUFFIX_TIMESTAMP_COMPACT, SUFFIX_TIMESTAMP_DEFAULT, SUFFIX_TIMESTAMP_ISO,
     SUFFIX_TIMESTAMP_NO_SECONDS, SUFFIX_TIMESTAMP_OFF,
     confirm_and_open_release_notes, format_opencc_dict_version_label,
+    plugin_whats_new_url,
     format_log_note, normalize_suffix_timestamp_format,
     preview_conversion_info_comment_text,
     suffix_timestamp_enabled, title_suffix_target_label,
@@ -95,6 +96,59 @@ ABOUT_DIALOG_FIRST_RUN_SIZE = QSize(620, 560)
 ZHCONVERT_DIALOG_SIZE = QSize(760, 720)
 DICT_MANAGER_DIALOG_SIZE = QSize(860, 640)
 SEARCH_RESULTS_NAME = '__search_results__'
+# Keep the window frame above the Dock and below the menu bar.
+SCREEN_FIT_MARGIN = 12
+SCREEN_FIT_TITLE_BAR = 28
+
+
+def fit_dialog_to_available_screen(dialog):
+    '''Shrink and move a dialog so its frame stays inside the usable screen.'''
+    screen = None
+    try:
+        screen = dialog.screen()
+    except Exception:
+        screen = None
+    if screen is None:
+        screen = QApplication.primaryScreen()
+    if screen is None:
+        return
+    avail = screen.availableGeometry()
+    frame = dialog.frameGeometry()
+    client = dialog.geometry()
+    extra_w = max(0, frame.width() - client.width())
+    extra_h = max(0, frame.height() - client.height())
+    if extra_h <= 0:
+        extra_h = SCREEN_FIT_TITLE_BAR
+    max_w = max(360, avail.width() - extra_w - SCREEN_FIT_MARGIN * 2)
+    max_h = max(320, avail.height() - extra_h - SCREEN_FIT_MARGIN * 2)
+    min_w = min(dialog.minimumWidth(), max_w)
+    min_h = min(dialog.minimumHeight(), max_h)
+    if min_w != dialog.minimumWidth() or min_h != dialog.minimumHeight():
+        dialog.setMinimumSize(min_w, min_h)
+    new_w = min(dialog.width(), max_w)
+    new_h = min(dialog.height(), max_h)
+    if new_w != dialog.width() or new_h != dialog.height():
+        dialog.resize(new_w, new_h)
+    frame = dialog.frameGeometry()
+    x = frame.x()
+    y = frame.y()
+    right_limit = avail.right() - SCREEN_FIT_MARGIN
+    bottom_limit = avail.bottom() - SCREEN_FIT_MARGIN
+    if frame.right() > right_limit:
+        x = right_limit - frame.width() + 1
+    if frame.bottom() > bottom_limit:
+        y = bottom_limit - frame.height() + 1
+    if x < avail.left() + SCREEN_FIT_MARGIN:
+        x = avail.left() + SCREEN_FIT_MARGIN
+    if y < avail.top() + SCREEN_FIT_MARGIN:
+        y = avail.top() + SCREEN_FIT_MARGIN
+    if x != frame.x() or y != frame.y():
+        dialog.move(dialog.x() + (x - frame.x()), dialog.y() + (y - frame.y()))
+
+
+def schedule_dialog_screen_fit(dialog):
+    fit_dialog_to_available_screen(dialog)
+    QTimer.singleShot(0, lambda: fit_dialog_to_available_screen(dialog))
 
 NOWTINY_SITE_URL = 'https://www.nowtiny.xyz/en'
 IOS_APP_STORE_URL = (
@@ -151,6 +205,11 @@ NOWTINY_PLUGIN_MARKDOWN_URL = 'https://nowtiny.xyz/about_calibre-markdown/'
 NOWTINY_PLUGIN_ASKAI_URL = 'https://nowtiny.xyz/about_calibre-ask-ai/'
 NOWTINY_PLUGIN_SIMPLE_GOAL_URL = 'https://nowtiny.xyz/about_simple-goal/'
 BOOKTOAST_PLUGIN_URL = 'https://nowtiny.xyz/about_booktoast/'
+EBBINGHAUS_PLUGIN_URL = 'https://nowtiny.xyz/about_ebbinghaus/'
+EBBINGHAUS_BANNER_RESOURCE = 'images/EbbinghausBanner.jpg'
+EBBINGHAUS_BANNER_WIDTH = 300
+EBBINGHAUS_BANNER_HEIGHT = 100
+EBBINGHAUS_CARD_SEEN_PREF = 'about_ebbinghaus_card_seen'
 NO_UPDATES_PLUGIN_URL = 'https://nowtiny.xyz/about_no-update/'
 PAGELOOK_PLUGIN_URL = 'https://nowtiny.xyz/about_layout/'
 XIAOHONGSHU_FEEDBACK_URL = 'http://xhslink.com/o/hdgQctdOte'
@@ -353,6 +412,10 @@ class ZhConvertWorker(QObject):
 
 class ZhConvertDialog(QDialog):
     '''Optional online short-text converter backed by the public ZhConvert API.'''
+
+    def showEvent(self, event):
+        super().showEvent(event)
+        schedule_dialog_screen_fit(self)
 
     def __init__(self, parent, prefs):
         super().__init__(parent)
@@ -604,6 +667,10 @@ class ZhConvertDialog(QDialog):
 class OpenCCDictionariesDialog(QDialog):
     '''View and copy-on-write edit bundled OpenCC txt dictionaries.'''
 
+    def showEvent(self, event):
+        super().showEvent(event)
+        schedule_dialog_screen_fit(self)
+
     def __init__(self, parent, prefs):
         super().__init__(parent)
         self.prefs = prefs
@@ -821,12 +888,12 @@ class OpenCCDictionariesDialog(QDialog):
 
     def apply_translations(self):
         self.setWindowTitle(_('OpenCC dictionaries'))
+        from calibre_plugins.chinese_text_conversion.library_flow import (
+            friendly_opencc_lexicon_label)
         from calibre_plugins.chinese_text_conversion.resources.user_dicts import (
-            PHRASE_DIRECTIONS, bundled_opencc_pin, friendly_opencc_tag,
-            phrase_direction_label)
-        _commit, tag = bundled_opencc_pin()
+            PHRASE_DIRECTIONS, phrase_direction_label)
         self.pin_label.setText(
-            _('Built-in dictionaries: {}').format(friendly_opencc_tag(tag)))
+            _('Built-in dictionaries: {}').format(friendly_opencc_lexicon_label()))
         self.tip_btn.setText(_('Dictionary tip'))
         self.tip_btn.setToolTip(_('Dictionary tip hint'))
         if getattr(self, 'comment_highlighter', None) is not None:
@@ -1037,6 +1104,8 @@ class OpenCCDictionariesDialog(QDialog):
             return _('Custom phrases intro')
         if self._current_name == 'ExtensionPhrases.txt':
             return _('Plugin phrase list intro')
+        if self._current_name == 'T2SExtensionPhrases.txt':
+            return _('Plugin simplified phrase list intro')
         if self._current_name == 'KeepCharacters.txt':
             return _('Kept characters intro')
         if self._current_name == 'KeepCharacterExceptions.txt':
@@ -1650,6 +1719,11 @@ class OpenCCDictionariesDialog(QDialog):
 class PluginAboutDialog(QDialog):
     '''User-facing introduction: quick start, plugin summary, related plugins.'''
 
+    def showEvent(self, event):
+        super().showEvent(event)
+        schedule_dialog_screen_fit(self)
+        self._mark_about_checked()
+
     def __init__(self, parent, prefs, first_run=False):
         super().__init__(parent)
         self.prefs = prefs
@@ -1716,7 +1790,7 @@ class PluginAboutDialog(QDialog):
         self.mobile_read_link_label.setTextFormat(Qt.RichText)
         self.mobile_read_link_label.setOpenExternalLinks(False)
         self.mobile_read_link_label.linkActivated.connect(
-            lambda _url: self._open_plugin_release())
+            lambda url: open_url(QUrl(url)))
         content_layout.addWidget(self.mobile_read_link_label)
 
         self.section_divider_label = QLabel()
@@ -1821,6 +1895,9 @@ class PluginAboutDialog(QDialog):
             self.recommend_booktoast_btn, 0, Qt.AlignRight | Qt.AlignVCenter)
         content_layout.addWidget(self.recommend_booktoast_card)
 
+        self._build_ebbinghaus_card(feat_font)
+        content_layout.addWidget(self.recommend_ebbinghaus_card)
+
         self.recommend_no_updates_card = QWidget()
         style_recommend_card(self.recommend_no_updates_card)
         no_updates_layout = QHBoxLayout(self.recommend_no_updates_card)
@@ -1904,8 +1981,9 @@ class PluginAboutDialog(QDialog):
         self.first_run_ui_lang_combo.blockSignals(False)
         self.first_run_intro_label.setText(_('About welcome first run'))
         self.description_label.setText(_('Plugin description'))
-        self.mobile_read_link_label.setText(
-            _('About MobileRead link').format(url=PLUGIN_RELEASE_THREAD_URL))
+        self.mobile_read_link_label.setText('{} · {}'.format(
+            _('About MobileRead link').format(url=PLUGIN_RELEASE_THREAD_URL),
+            _('About recent updates link').format(url=plugin_whats_new_url())))
         self.section_divider_label.setText(_('About section divider'))
         self.recommend_heading_label.setText(_('About recommendations heading'))
         self.recommend_markdown_title.setText(_('About recommendation Markdown title'))
@@ -1926,6 +2004,13 @@ class PluginAboutDialog(QDialog):
             'About recommendation Booktoast desc'))
         self.recommend_booktoast_btn.setText(_(
             'About recommendation Open button'))
+        self.recommend_ebbinghaus_title.setText(_(
+            'About recommendation Ebbinghaus title'))
+        self.recommend_ebbinghaus_desc.setText(_(
+            'About recommendation Ebbinghaus desc'))
+        self.recommend_ebbinghaus_btn.setText(_(
+            'About recommendation Open button'))
+        self._refresh_ebbinghaus_unread_dot()
         self.recommend_no_updates_title.setText(_(
             'About recommendation No Updates title'))
         self.recommend_no_updates_desc.setText(_(
@@ -1954,6 +2039,8 @@ class PluginAboutDialog(QDialog):
         style_recommend_card(self.recommend_askai_card)
         style_recommend_card(self.recommend_simple_goal_card)
         style_recommend_card(self.recommend_booktoast_card)
+        style_recommend_card(self.recommend_ebbinghaus_card)
+        self._refresh_ebbinghaus_unread_dot()
         style_recommend_card(self.recommend_no_updates_card)
         style_recommend_card(self.recommend_pagelook_card)
         show_full_about = not self.first_run
@@ -1970,6 +2057,7 @@ class PluginAboutDialog(QDialog):
         self.recommend_askai_card.setVisible(show_full_about)
         self.recommend_simple_goal_card.setVisible(show_full_about)
         self.recommend_booktoast_card.setVisible(show_full_about)
+        self.recommend_ebbinghaus_card.setVisible(show_full_about)
         self.recommend_no_updates_card.setVisible(show_full_about)
         self.recommend_pagelook_card.setVisible(show_full_about)
         self.recommend_note_label.setVisible(show_full_about)
@@ -1982,9 +2070,24 @@ class PluginAboutDialog(QDialog):
         if ok_btn is not None:
             ok_btn.setText(_('Got it'))
 
-    def accept(self):
-        self.prefs['about_latest_update_seen_version'] = PLUGIN_VERSION
+    def _about_update_seen_key(self):
+        return '{}|{}'.format(PLUGIN_VERSION, PLUGIN_ABOUT_LAST_UPDATED)
+
+    def _mark_about_checked(self):
+        '''Opening the full About page counts as reading the latest update.'''
+        if self.first_run:
+            return
+        self.prefs['about_latest_update_seen_version'] = (
+            self._about_update_seen_key())
+        self.prefs[EBBINGHAUS_CARD_SEEN_PREF] = True
         self.prefs.commit()
+        self._refresh_ebbinghaus_unread_dot()
+        refresh = getattr(self.parent(), 'refresh_about_unread_dot', None)
+        if callable(refresh):
+            refresh()
+
+    def accept(self):
+        self._mark_about_checked()
         QDialog.accept(self)
 
     def _on_first_run_ui_language_changed(self, index):
@@ -1993,9 +2096,6 @@ class PluginAboutDialog(QDialog):
         self.prefs.commit()
         set_ui_language(lang_index)
         self.apply_translations()
-
-    def _open_plugin_release(self):
-        open_url(QUrl(PLUGIN_RELEASE_THREAD_URL))
 
     def _open_markdown_plugin(self):
         open_url(QUrl(NOWTINY_PLUGIN_MARKDOWN_URL))
@@ -2019,9 +2119,153 @@ class PluginAboutDialog(QDialog):
             return size
         avail = screen.availableGeometry()
         return QSize(
-            min(size.width(), max(480, avail.width() - 32)),
-            min(size.height(), max(480, avail.height() - 32)),
+            min(size.width(), max(480, avail.width() - SCREEN_FIT_MARGIN * 2)),
+            min(size.height(), max(
+                480, avail.height() - SCREEN_FIT_TITLE_BAR - SCREEN_FIT_MARGIN * 2)),
         )
+
+    def _build_ebbinghaus_card(self, title_font):
+        card = QWidget()
+        style_recommend_card(card)
+        card_layout = QVBoxLayout(card)
+        card_layout.setContentsMargins(12, 10, 12, 10)
+        card_layout.setSpacing(8)
+
+        self.recommend_ebbinghaus_banner = QLabel()
+        self.recommend_ebbinghaus_banner.setAlignment(Qt.AlignCenter)
+        self.recommend_ebbinghaus_banner.setCursor(Qt.PointingHandCursor)
+        self.recommend_ebbinghaus_banner.setSizePolicy(
+            QSizePolicy.Fixed, QSizePolicy.Fixed)
+        self.recommend_ebbinghaus_banner.setFixedSize(
+            EBBINGHAUS_BANNER_WIDTH, EBBINGHAUS_BANNER_HEIGHT)
+        self.recommend_ebbinghaus_banner.mousePressEvent = (
+            lambda _event: self._open_ebbinghaus_plugin())
+        self._ebbinghaus_banner_source = self._load_ebbinghaus_banner_source()
+        if self._ebbinghaus_banner_source is None:
+            self.recommend_ebbinghaus_banner.hide()
+        else:
+            self._apply_ebbinghaus_banner()
+        card_layout.addWidget(
+            self.recommend_ebbinghaus_banner, 0, Qt.AlignHCenter)
+
+        row = QHBoxLayout()
+        row.setContentsMargins(0, 0, 0, 0)
+        row.setSpacing(12)
+        text_layout = QVBoxLayout()
+        text_layout.setContentsMargins(0, 0, 0, 0)
+        text_layout.setSpacing(2)
+        self.recommend_ebbinghaus_title = QLabel()
+        self.recommend_ebbinghaus_title.setFont(title_font)
+        text_layout.addWidget(self.recommend_ebbinghaus_title)
+        self.recommend_ebbinghaus_desc = QLabel()
+        self.recommend_ebbinghaus_desc.setWordWrap(True)
+        text_layout.addWidget(self.recommend_ebbinghaus_desc)
+        row.addLayout(text_layout, 1)
+        self.recommend_ebbinghaus_btn = QPushButton()
+        self.recommend_ebbinghaus_btn.setCursor(Qt.PointingHandCursor)
+        self.recommend_ebbinghaus_btn.clicked.connect(self._open_ebbinghaus_plugin)
+        row.addWidget(
+            self.recommend_ebbinghaus_btn, 0, Qt.AlignRight | Qt.AlignVCenter)
+        card_layout.addLayout(row)
+
+        self.recommend_ebbinghaus_unread_dot = QWidget(card)
+        self.recommend_ebbinghaus_unread_dot.setFixedSize(10, 10)
+        self.recommend_ebbinghaus_unread_dot.hide()
+        try:
+            transparent = Qt.WidgetAttribute.WA_TransparentForMouseEvents
+        except AttributeError:
+            transparent = Qt.WA_TransparentForMouseEvents
+        self.recommend_ebbinghaus_unread_dot.setAttribute(transparent, True)
+        self.recommend_ebbinghaus_unread_dot.raise_()
+        card.installEventFilter(self)
+        self.recommend_ebbinghaus_card = card
+
+    def _load_ebbinghaus_banner_source(self):
+        raw = None
+        path = os.path.join(
+            os.path.dirname(os.path.abspath(__file__)),
+            EBBINGHAUS_BANNER_RESOURCE)
+        try:
+            with open(path, 'rb') as fh:
+                raw = fh.read()
+        except Exception:
+            raw = None
+        if not raw:
+            try:
+                raw = get_resources(EBBINGHAUS_BANNER_RESOURCE)  # noqa: F821
+            except Exception:
+                raw = None
+        if not raw:
+            return None
+        pixmap = QPixmap()
+        if not pixmap.loadFromData(raw) or pixmap.isNull():
+            return None
+        return pixmap
+
+    def _apply_ebbinghaus_banner(self):
+        source = getattr(self, '_ebbinghaus_banner_source', None)
+        label = getattr(self, 'recommend_ebbinghaus_banner', None)
+        card = getattr(self, 'recommend_ebbinghaus_card', None)
+        if source is None or label is None:
+            return
+        # Keep the banner at its native size so the About page stays
+        # within the window and does not scroll sideways.
+        width = EBBINGHAUS_BANNER_WIDTH
+        if card is not None and card.width() > 40:
+            width = min(width, max(160, card.width() - 24))
+        height = max(1, int(round(
+            width * float(EBBINGHAUS_BANNER_HEIGHT) / EBBINGHAUS_BANNER_WIDTH)))
+        dpr = 1.0
+        try:
+            dpr = float(self.devicePixelRatioF())
+        except Exception:
+            pass
+        phys_w = max(1, int(round(width * dpr)))
+        scaled = source.scaledToWidth(phys_w, Qt.SmoothTransformation)
+        try:
+            scaled.setDevicePixelRatio(dpr)
+        except Exception:
+            pass
+        label.setFixedSize(width, height)
+        label.setPixmap(scaled)
+
+    def _ebbinghaus_card_unseen(self):
+        return not bool(self.prefs.get(EBBINGHAUS_CARD_SEEN_PREF, False))
+
+    def _refresh_ebbinghaus_unread_dot(self):
+        dot = getattr(self, 'recommend_ebbinghaus_unread_dot', None)
+        if dot is None:
+            return
+        show = (not self.first_run) and self._ebbinghaus_card_unseen()
+        dot.setVisible(show)
+        if show:
+            dot.setStyleSheet(
+                'background-color: #e53935; border-radius: 5px; border: none;')
+            self._position_ebbinghaus_unread_dot()
+
+    def _position_ebbinghaus_unread_dot(self):
+        card = getattr(self, 'recommend_ebbinghaus_card', None)
+        dot = getattr(self, 'recommend_ebbinghaus_unread_dot', None)
+        if card is None or dot is None:
+            return
+        dot.move(max(0, card.width() - dot.width() - 8), 8)
+        dot.raise_()
+
+    def _open_ebbinghaus_plugin(self, _checked=False):
+        open_url(QUrl(EBBINGHAUS_PLUGIN_URL))
+
+    def eventFilter(self, obj, event):
+        if obj is getattr(self, 'recommend_ebbinghaus_card', None):
+            try:
+                resize_ev = QEvent.Type.Resize
+                show_ev = QEvent.Type.Show
+            except AttributeError:
+                resize_ev = QEvent.Resize
+                show_ev = QEvent.Show
+            if event.type() in (resize_ev, show_ev):
+                self._apply_ebbinghaus_banner()
+                self._position_ebbinghaus_unread_dot()
+        return QDialog.eventFilter(self, obj, event)
 
     def _make_about_link_card(self, title_font, url):
         card = QWidget()
@@ -2091,6 +2335,10 @@ class ConversionDialog(Dialog):
         self.punctuation_dialog = PuncuationDialog(self.parent, self.prefs, punc_dict, default_omitted_puncuation)
         if self.force_entire_book:
             self.setMinimumSize(LIBRARY_CONVERSION_DIALOG_SIZE)
+
+    def showEvent(self, event):
+        super().showEvent(event)
+        schedule_dialog_screen_fit(self)
 
     def sizeHint(self):
         if self.force_entire_book:
@@ -3671,7 +3919,10 @@ class ConversionDialog(Dialog):
         if not hasattr(self, 'about_unread_dot'):
             return
         seen = (self.prefs.get('about_latest_update_seen_version') or '').strip()
-        show = seen != PLUGIN_VERSION
+        current = '{}|{}'.format(PLUGIN_VERSION, PLUGIN_ABOUT_LAST_UPDATED)
+        ebbinghaus_unseen = not bool(
+            self.prefs.get(EBBINGHAUS_CARD_SEEN_PREF, False))
+        show = seen != current or ebbinghaus_unseen
         self.about_unread_dot.setVisible(show)
         if show:
             self._style_about_unread_dot()
@@ -3978,6 +4229,7 @@ class ConversionDialog(Dialog):
             self.showMaximized()
         else:
             self.setGeometry(geometry)
+        fit_dialog_to_available_screen(self)
 
     def _set_mode_switch_icon(self):
         if getattr(self, 'mode_switch_btn', None) is None:
@@ -4202,6 +4454,10 @@ class LibraryConversionStatusDialog(QDialog):
     # Fixed one-line status rows under the progress bar (stable layout).
     _STATUS_FIELD_KEYS = ('book', 'stage', 'percent', 'elapsed', 'eta', 'chars')
 
+    def showEvent(self, event):
+        super().showEvent(event)
+        schedule_dialog_screen_fit(self)
+
     def __init__(self, parent, ocr_enabled=True):
         QDialog.__init__(self, parent)
         self.setWindowTitle(_('Chinese Conversion'))
@@ -4408,6 +4664,10 @@ class LibraryConversionStatusDialog(QDialog):
 
 
 class PuncuationDialog(Dialog):
+
+    def showEvent(self, event):
+        super().showEvent(event)
+        schedule_dialog_screen_fit(self)
 
     def __init__(self, parent, prefs, punc_dict, default_omitted_puncuation):
         self.prefs = prefs

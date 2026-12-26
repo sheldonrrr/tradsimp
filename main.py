@@ -589,12 +589,15 @@ class TradSimpChinese(Tool):
             from calibre_plugins.chinese_text_conversion.library_flow import (
                 languages_from_container, books_with_non_chinese_language,
                 confirm_chinese_books_or_cancel,
+                language_sense_clear_for_container,
             )
             container = self.current_container
             mi = container.mi
             title = (mi.title or '').strip() or _('Unknown')
             flagged = books_with_non_chinese_language(
                 [(title, languages_from_container(container))])
+            if flagged and language_sense_clear_for_container(container):
+                flagged = []
             if not confirm_chinese_books_or_cancel(self.gui, flagged):
                 return
 
@@ -838,6 +841,7 @@ def prepare_prefs(prefs):
     prefs.defaults['has_user_preferences'] = False
     prefs.defaults['about_shown'] = True
     prefs.defaults['about_latest_update_seen_version'] = ''
+    prefs.defaults['about_ebbinghaus_card_seen'] = False
 
     # Legacy migration: older versions defaulted this to False.
     # Run once so existing users align with new default behavior.

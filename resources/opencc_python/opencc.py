@@ -95,6 +95,9 @@ REGIONAL_REVERSE_PHRASE_DICTS = ('TWPhrasesRev.txt', 'HKPhrasesRev.txt')
 USER_PHRASES_FILE = 'UserPhrases.txt'
 # Bundled simp-to-trad overlay. Not synced from upstream OpenCC.
 EXTENSION_PHRASES_FILE = 'ExtensionPhrases.txt'
+# Bundled trad-to-simp overlay. Not synced from upstream OpenCC.
+T2S_EXTENSION_PHRASES_FILE = 'T2SExtensionPhrases.txt'
+T2S_EXTENSION_CONVERSIONS = ('t2s', 'tw2s', 'tw2sp', 'hk2s', 'hk2sp')
 # Characters that stay unchanged unless KeepCharacterExceptions.txt converts them.
 KEEP_CHARACTERS_FILE = 'KeepCharacters.txt'
 KEEP_CHARACTER_EXCEPTIONS_FILE = 'KeepCharacterExceptions.txt'
@@ -745,6 +748,7 @@ class OpenCC:
             self._add_dict_chain(self._dict_chain, chain.get('dict'))
 
         self._prepend_extension_phrases()
+        self._prepend_t2s_extension_phrases()
         self._prepend_keep_character_rules()
         self._prepend_user_phrases()
 
@@ -759,6 +763,7 @@ class OpenCC:
         self._seg_keys, self._seg_max_len = self._collect_segmentation_keys(seg_dict_data)
         self._merge_regional_phrase_seg_keys()
         self._merge_keep_character_phrase_seg_keys()
+        self._merge_t2s_extension_seg_keys()
         self._has_segmentation = bool(self._seg_keys)
         self._dict_init_done = True
 
@@ -923,22 +928,29 @@ class OpenCC:
         Regional-word replacements run after OpenCC. These targets win on
         the same key, so that pass cannot rewrite an extension result.
         """
-        try:
-            data = self._dict_file_bytes(EXTENSION_PHRASES_FILE)
-        except Exception:
-            return None
-        if not data:
-            return None
+        conversion = self.conversion or ''
+        files = []
+        if conversion.startswith('s2'):
+            files.append(EXTENSION_PHRASES_FILE)
+        if conversion in T2S_EXTENSION_CONVERSIONS:
+            files.append(T2S_EXTENSION_PHRASES_FILE)
         update = {}
-        text = data.decode('utf-8', errors='replace')
-        for line in text.splitlines():
-            line = line.strip()
-            if not line or line.startswith('#') or '\t' not in line:
+        for file_name in files:
+            try:
+                data = self._dict_file_bytes(file_name)
+            except Exception:
+                data = None
+            if not data:
                 continue
-            _key, raw_value = line.split('\t', 1)
-            target = raw_value.split(' ')[0].strip()
-            if target:
-                update[target] = target
+            text = data.decode('utf-8', errors='replace')
+            for line in text.splitlines():
+                line = line.strip()
+                if not line or line.startswith('#') or '\t' not in line:
+                    continue
+                _key, raw_value = line.split('\t', 1)
+                target = raw_value.split(' ')[0].strip()
+                if target:
+                    update[target] = target
         return update or None
 
     def _keep_character_map(self):
@@ -971,7 +983,7 @@ class OpenCC:
         """
         Let KeepCharacterExceptions.txt decide when a kept character changes.
 
-        STPhrases still keeps names and other unchanged 范, 岳, and 征 words,
+        STPhrases still keeps names and other unchanged 范, 岳, 征, 干, and 岩 words,
         so a longer name continues to beat a shorter converting word.
         """
         if not (self.conversion or '').startswith('s2'):
@@ -1046,6 +1058,34 @@ class OpenCC:
             self._segmentation_chain, EXTENSION_PHRASES_FILE,
             first_short_circuit=False)
 
+    def _prepend_t2s_extension_phrases(self):
+        """
+        Put T2SExtensionPhrases.txt ahead of OpenCC on traditional-to-simplified.
+
+        Later conversion groups see the previous group's output, so the overlay
+        has to sit in every group. Otherwise a first-group identity row cannot
+        stop a later OpenCC phrase from rewriting the same span.
+        """
+        if (self.conversion or '') not in T2S_EXTENSION_CONVERSIONS:
+            return
+        if not self._optional_dict_bytes(T2S_EXTENSION_PHRASES_FILE):
+            return
+        self._prepend_txt_to_all_groups(
+            self._dict_chain, T2S_EXTENSION_PHRASES_FILE)
+        self._prepend_txt_to_chain(
+            self._segmentation_chain, T2S_EXTENSION_PHRASES_FILE,
+            first_short_circuit=False)
+
+    def _merge_t2s_extension_seg_keys(self):
+        if (self.conversion or '') not in T2S_EXTENSION_CONVERSIONS:
+            return
+        extra_keys, extra_max = self._collect_named_phrase_keys(
+            self._dict_chain_data, (T2S_EXTENSION_PHRASES_FILE,))
+        if not extra_keys:
+            return
+        self._seg_keys.update(extra_keys)
+        self._seg_max_len = max(self._seg_max_len, extra_max)
+
     def _prepend_user_phrases(self):
         """Put UserPhrases.txt first in conversion and segmentation groups."""
         if not self._user_phrases_present():
@@ -1072,6 +1112,24 @@ class OpenCC:
         if filename not in children:
             children.insert(0, filename)
         return True
+
+    def _prepend_txt_to_all_groups(self, chain, filename):
+        if not chain:
+            chain.insert(0, filename)
+            return
+        inserted = False
+        for item in chain:
+            if not (isinstance(item, tuple) and len(item) == 3
+                    and item[0] == 'group'):
+                continue
+            _, policy, children = item
+            if policy == 'short_circuit':
+                self._insert_phrase_override(children, filename)
+            elif filename not in children:
+                children.insert(0, filename)
+            inserted = True
+        if not inserted and filename not in chain:
+            chain.insert(0, filename)
 
     def _prepend_txt_to_chain(self, chain, filename, first_short_circuit):
         if not chain:

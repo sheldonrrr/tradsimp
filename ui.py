@@ -37,6 +37,7 @@ from calibre_plugins.chinese_text_conversion.library_flow import (
     format_book_log_block, format_applied_step_chips, preview_one_line,
     format_batch_summary_log,
     languages_from_metadata, books_with_unsupported_language_items,
+    language_sense_clear_for_path,
     count_image_resources_from_path,
     OCR_LARGE_IMAGE_COUNT_THRESHOLD, unsupported_language_skip_set_or_cancel,
     SUFFIX_TIMESTAMP_DEFAULT, normalize_suffix_timestamp_format,
@@ -445,6 +446,13 @@ class ChineseTextAction(InterfaceAction):
             (book_id, db.title(book_id, index_is_id=True),
              languages_from_metadata(db.get_metadata(book_id, index_is_id=True)))
             for book_id in book_ids)
+        kept = []
+        for book_id, title, langs in flagged:
+            path, _fmt = self._book_format_path(db, book_id)
+            if path and language_sense_clear_for_path(path):
+                continue
+            kept.append((book_id, title, langs))
+        flagged = kept
         skip_book_ids = unsupported_language_skip_set_or_cancel(self.gui, flagged)
         if skip_book_ids is None:
             return

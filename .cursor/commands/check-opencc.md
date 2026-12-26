@@ -25,14 +25,14 @@ The checkout is `../gh/OpenCC` (sibling of this repo, under `gh/`). Use another 
 
 Compare the pulled `HEAD` with **Last checked commit**.
 
-- Same commit: stop. Say the dictionaries are already at that commit. Quote the subject, date, and label. Count the data rows in `ExtensionPhrases.txt` (skip blank lines and `#` comments). Do not copy files.
-- Different commit, but `git log <last-checked>..HEAD -- data/dictionary data/config` is empty: dictionaries are unchanged. Update **Last checked**, **Last checked commit**, and **Source** in `/update-opencc` only. Do not copy files. Still report the extension row count.
+- Same commit: stop. Say the dictionaries are already at that commit. Quote the subject, date, and label. Count the data rows in `ExtensionPhrases.txt` and in `T2SExtensionPhrases.txt` (skip blank lines and `#` comments). Do not copy files.
+- Different commit, but `git log <last-checked>..HEAD -- data/dictionary data/config` is empty: dictionaries are unchanged. Update **Last checked**, **Last checked commit**, and **Source** in `/update-opencc` only. Do not copy files. Still report the row counts in `ExtensionPhrases.txt` and `T2SExtensionPhrases.txt`.
 
 ## Sync when dictionaries or configs changed
 
 Follow **Sync**, **Keep the displayed version in step**, and **Verify** in `.cursor/commands/update-opencc.md`. Point the script at `../gh/OpenCC` after the pull (or the ref the user named).
 
-`scripts/sync_opencc.py` copies only `UPSTREAM_TXT_FILES`. `ExtensionPhrases.txt`, `KeepCharacters.txt`, and `KeepCharacterExceptions.txt` stay where they are.
+`scripts/sync_opencc.py` copies only `UPSTREAM_TXT_FILES`. `ExtensionPhrases.txt`, `T2SExtensionPhrases.txt`, `KeepCharacters.txt`, and `KeepCharacterExceptions.txt` stay where they are.
 
 ## Shrink the extension
 
@@ -45,11 +45,13 @@ After the copy, for each data row in `ExtensionPhrases.txt`:
 5. Delete the row only when the OpenCC result equals the target and both passes leave that target unchanged. If either pass rewrites it, keep the row.
 6. Keep the `#` header. Do not add rows in this step.
 
+Then shrink `T2SExtensionPhrases.txt` the same way `/update-opencc` describes: convert each traditional key on `t2s` and `tw2sp` without that overlay, then run the `zh-cn` word pass without the lock. Drop a row only when both conversions and the word pass already leave the target unchanged.
+
 Report which rows were removed and which remain. Then rewrite **Last sync** as `/update-opencc` requires, including today's check date.
 
 ## Never
 
-- Overwrite `ExtensionPhrases.txt`, `KeepCharacters.txt`, or `KeepCharacterExceptions.txt` with an upstream file
+- Overwrite `ExtensionPhrases.txt`, `T2SExtensionPhrases.txt`, `KeepCharacters.txt`, or `KeepCharacterExceptions.txt` with an upstream file
 - Edit `STCharacters.txt` or `STPhrases.txt` by hand
 - Report a released version that upstream has not tagged
 - Commit, push, or package unless the user also asked

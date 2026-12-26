@@ -11,11 +11,23 @@ from datetime import datetime
 
 from calibre_plugins.chinese_text_conversion.__init__ import (
     PLUGIN_RELEASE_THREAD_URL, PLUGIN_SAFE_NAME, PLUGIN_VERSION,
-    PLUGIN_WHATS_NEW_URL)
+    PLUGIN_WHATS_NEW_URL, PLUGIN_WHATS_NEW_URL_HANT, PLUGIN_WHATS_NEW_URL_ZH)
 from calibre_plugins.chinese_text_conversion.i18n import (
-    _, translate, UI_LANG_ZH_CN, UI_LANG_ZH_HK, UI_LANG_ZH_TW)
+    _, translate, get_ui_language,
+    UI_LANG_JA, UI_LANG_VI, UI_LANG_ZH_CN, UI_LANG_ZH_HK, UI_LANG_ZH_TW)
 from calibre_plugins.chinese_text_conversion.script_tags import (
     english_filter_tokens)
+
+
+def plugin_whats_new_url(lang=None):
+    '''Nowtiny recent-updates page for the current UI language.'''
+    if lang is None:
+        lang = get_ui_language()
+    if lang == UI_LANG_ZH_CN:
+        return PLUGIN_WHATS_NEW_URL_ZH
+    if lang in (UI_LANG_ZH_TW, UI_LANG_ZH_HK):
+        return PLUGIN_WHATS_NEW_URL_HANT
+    return PLUGIN_WHATS_NEW_URL
 
 
 def confirm_and_open_release_notes(parent):
@@ -35,7 +47,7 @@ def confirm_and_open_release_notes(parent):
         no_text=_('Cancel'),
     )
     if proceed:
-        open_url(QUrl(PLUGIN_WHATS_NEW_URL))
+        open_url(QUrl(plugin_whats_new_url()))
 
 
 _NON_CHINESE_ZH_VARIANTS = ('zh-latn', 'zh-cyrl', 'zh-bopo', 'zh-mong')
@@ -180,6 +192,26 @@ def books_with_unsupported_language_items(book_items):
             display_langs = _('Unknown')
         flagged.append((key, title, display_langs))
     return flagged
+
+
+def language_sense_clear_for_path(book_path):
+    '''True when a book sample already shows Chinese or Japanese Kanji.'''
+    from calibre_plugins.chinese_text_conversion.resources.script_detect import (
+        identify_book, language_sense_is_clear)
+    try:
+        return language_sense_is_clear(identify_book(book_path))
+    except Exception:
+        return False
+
+
+def language_sense_clear_for_container(container):
+    '''True when an open editor book already shows Chinese or Japanese Kanji.'''
+    from calibre_plugins.chinese_text_conversion.resources.script_detect import (
+        identify_container, language_sense_is_clear)
+    try:
+        return language_sense_is_clear(identify_container(container))
+    except Exception:
+        return False
 
 
 def confirm_chinese_books_or_cancel(gui, flagged_books):
@@ -782,12 +814,38 @@ def format_progress_enrichment(local_done, local_total, book_started_at, convert
     return ' · '.join(part for part in parts if part)
 
 
+def format_lexicon_updated_date(lang=None):
+    '''Show the lexicon date in the same style as the rest of the UI.'''
+    from calibre_plugins.chinese_text_conversion.resources.user_dicts import (
+        LEXICON_UPDATED)
+    if lang is None:
+        lang = get_ui_language()
+    try:
+        day = datetime.strptime(LEXICON_UPDATED, '%Y-%m-%d')
+    except ValueError:
+        return LEXICON_UPDATED
+    if lang in (UI_LANG_ZH_CN, UI_LANG_ZH_TW, UI_LANG_ZH_HK, UI_LANG_JA):
+        return '{}年{}月{}日'.format(day.year, day.month, day.day)
+    if lang == UI_LANG_VI:
+        return '{} tháng {}, {}'.format(day.day, day.month, day.year)
+    return '{} {} {}'.format(day.day, day.strftime('%b'), day.year)
+
+
+def friendly_opencc_lexicon_label(lang=None):
+    '''OpenCC version plus the plugin lexicon date, so a rules change is visible.'''
+    from calibre_plugins.chinese_text_conversion.resources.user_dicts import (
+        bundled_opencc_pin, friendly_opencc_tag)
+    _commit, tag = bundled_opencc_pin()
+    updated = translate('Rules updated {}', lang).format(
+        format_lexicon_updated_date(lang))
+    return '{} · {}'.format(friendly_opencc_tag(tag), updated)
+
+
 def format_opencc_dict_version_label(lang=None):
     '''Read-only OpenCC pin plus a short note when custom dictionaries are in use.'''
     from calibre_plugins.chinese_text_conversion.resources.user_dicts import (
-        bundled_opencc_pin, friendly_opencc_tag, overridden_dict_names)
-    _commit, tag = bundled_opencc_pin()
-    tag = friendly_opencc_tag(tag)
+        overridden_dict_names)
+    tag = friendly_opencc_lexicon_label(lang)
     names = overridden_dict_names()
     if not names:
         return translate('OpenCC dictionary version: {}', lang).format(tag)

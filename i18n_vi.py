@@ -12,7 +12,7 @@ MESSAGES = {
     'Plugin catalog description': (
         'Chuyển sách điện tử giản thể và phồn thể ngoại tuyến bằng OpenCC, kèm công cụ văn bản ngắn trực tuyến ZhConvert (tùy chọn). Bản cộng đồng bảo trì.'),
     'Plugin catalog author': 'Sheldon (nhánh cộng đồng của Hopkins1)',
-    'Plugin catalog released': 'Phát hành: 20 tháng 12, 2026',
+    'Plugin catalog released': 'Phát hành: 25 tháng 12, 2026',
     'Plugin catalog calibre requirement': 'Cần calibre 6.0.0 trở lên',
     'Plugin catalog platforms': 'Nền tảng: linux, osx, windows',
     'Brand dialog tagline': 'Chuyển sách điện tử ngoại tuyến, kèm công cụ văn bản ngắn trực tuyến tùy chọn',
@@ -44,6 +44,7 @@ MESSAGES = {
     'OpenCC dictionaries': 'Từ điển tùy chỉnh',
     'Plugin version: {}': 'Phiên bản plugin: {}',
     'OpenCC dictionary version: {}': 'Từ điển OpenCC: {}',
+    'Rules updated {}': 'Quy tắc cập nhật {}',
     'OpenCC dictionary version with local: {0} + {1} files ({2})': (
         'Từ điển OpenCC: {0} + bản máy (các tệp {1}: {2})'),
     'OpenCC dictionary version with custom': (
@@ -53,10 +54,12 @@ MESSAGES = {
         'Đây là danh sách từ OpenCC đi kèm. Nguồn là OpenCC, do BYVoid bảo trì: https://github.com/BYVoid/OpenCC. Nếu sửa và lưu, lần chuyển sẽ dùng bản trên máy của bạn. Dòng bắt đầu bằng # chỉ là ghi chú và không được dùng khi chuyển.'),
     'Plugin phrase list intro': (
         'Đây là cụm từ bổ sung của plugin này. Do người phát triển bảo trì, và chỉ dùng trong plugin này. Danh sách bổ sung các từ giản thể sang phồn thể mà OpenCC chưa có, và giữ quan hệ loại trừ lẫn nhau với OpenCC. Khi bản OpenCC sau đã cho cùng kết quả, dòng đó được bỏ, nên danh sách này ngắn lại khi OpenCC đầy đủ hơn. Nếu sửa và lưu, lần chuyển sẽ dùng bản trên máy của bạn. Dòng bắt đầu bằng # chỉ là ghi chú và không được dùng khi chuyển.'),
+    'Plugin simplified phrase list intro': (
+        'Đây là cụm từ giản thể bổ sung của plugin này. Do người phát triển bảo trì, và chỉ dùng trong plugin này. Danh sách bổ sung các từ phồn thể sang giản thể mà OpenCC chưa có, và giữ quan hệ loại trừ lẫn nhau với OpenCC. Khi bản OpenCC sau đã cho cùng kết quả, dòng đó được bỏ, nên danh sách này ngắn lại khi OpenCC đầy đủ hơn. Nếu sửa và lưu, lần chuyển sẽ dùng bản trên máy của bạn. Dòng bắt đầu bằng # chỉ là ghi chú và không được dùng khi chuyển.'),
     'Kept characters intro': (
         'Đây là danh sách chữ giữ nguyên. Do người phát triển bảo trì, và chỉ dùng trong plugin này. Đây không phải từ điển OpenCC gốc. Chữ ở đây giữ nguyên, trừ khi một từ đã liệt kê chuyển nó. Nếu sửa và lưu, lần chuyển sẽ dùng bản trên máy của bạn.'),
     'Kept-character exceptions intro': (
-        'Đây là danh sách từ vẫn chuyển các chữ đó. Do người phát triển bảo trì, và chỉ dùng trong plugin này. Đây không phải từ điển OpenCC gốc. Các từ ở đây vẫn được chuyển, ví dụ 模范 đổi thành 模範, 五岳 đổi thành 五嶽, 特征 đổi thành 特徵. Nếu sửa và lưu, lần chuyển sẽ dùng bản trên máy của bạn.'),
+        'Đây là danh sách từ vẫn chuyển các chữ đó. Do người phát triển bảo trì, và chỉ dùng trong plugin này. Đây không phải từ điển OpenCC gốc. Các từ ở đây vẫn được chuyển, ví dụ 模范 đổi thành 模範, 干部 đổi thành 幹部, 日光岩 đổi thành 日光巖. Nếu sửa và lưu, lần chuyển sẽ dùng bản trên máy của bạn.'),
     'Dictionary tip': 'Gợi ý',
     'Dictionary tip hint': 'Hiện ghi chú của từ điển đang chọn.',
     'Dictionary comment lines hint': (
@@ -82,6 +85,7 @@ MESSAGES = {
     'Built-in dictionaries: {}': 'Từ điển có sẵn: {}',
     'Dictionary name custom phrases': 'Cụm từ của tôi',
     'Dictionary name plugin phrases': 'Cụm từ bổ sung của plugin này',
+    'Dictionary name plugin simplified phrases': 'Cụm từ giản thể bổ sung của plugin này',
     'Dictionary name kept characters': 'Chữ giữ nguyên trừ khi đã liệt kê',
     'Dictionary name kept-character exceptions': 'Từ vẫn chuyển các chữ đó',
     'Dictionary name s2t phrases': 'Cụm từ giản thể sang phồn thể',
@@ -114,16 +118,26 @@ MESSAGES = {
         '# Ví dụ: 英里 vẫn là 英里, 洋面 vẫn là 洋面, 书云 đổi thành 書云.\n'
         '# Cụm từ của tôi được ưu tiên hơn danh sách này. Giữa hai từ hãy nhấn Tab, không dùng dấu cách.\n'
         '# Dòng bắt đầu bằng # chỉ là ghi chú và không dùng để chuyển.\n'),
+    'Dictionary header plugin simplified phrases': (
+        '# Cụm từ giản thể bổ sung của plugin này. Do người phát triển bảo trì, và chỉ dùng trong plugin này.\n'
+        '# Danh sách này bổ sung các từ phồn thể sang giản thể mà OpenCC chưa có.\n'
+        '# Danh sách giữ quan hệ loại trừ lẫn nhau với OpenCC: một từ chỉ ở đây khi OpenCC vẫn chuyển nó thành dạng khác.\n'
+        '# Khi bản OpenCC sau đã cho cùng kết quả, dòng đó được bỏ, nên danh sách này ngắn lại khi OpenCC đầy đủ hơn.\n'
+        '# Chữ còn thiếu: 牠 đổi thành 它, 囓 đổi thành 啮, 暱 đổi thành 昵, 瞇 đổi thành 眯.\n'
+        '# Từ Đài Loan còn thiếu: 遊標 đổi thành 光标, 行銷 đổi thành 营销.\n'
+        '# Trợ từ và tách từ: 瞭 đổi thành 了, 彷彿 đổi thành 仿佛, 復甦 đổi thành 复苏, 憑藉 đổi thành 凭借.\n'
+        '# Cụm từ của tôi được ưu tiên hơn danh sách này. Giữa hai từ hãy nhấn Tab, không dùng dấu cách.\n'
+        '# Dòng bắt đầu bằng # chỉ là ghi chú và không dùng để chuyển.\n'),
     'Dictionary header kept characters': (
         '# Chữ giữ nguyên trừ khi đã liệt kê. Do người phát triển bảo trì, và chỉ dùng trong plugin này.\n'
         '# Đây không phải từ điển OpenCC gốc. Chữ ở đây giữ nguyên, trừ khi một từ đã liệt kê chuyển nó.\n'
-        '# Các chữ là 范, 岳 và 征. Tên như 范仲淹, 岳飞 và 长征 vẫn giữ nguyên.\n'
+        '# Các chữ là 范, 岳, 征, 干 và 岩. Tên như 范仲淹, 长征, 长干行 và 岩田聪 vẫn giữ nguyên.\n'
         '# Các từ vẫn chuyển nằm ở “Từ vẫn chuyển các chữ đó”. Cụm từ của tôi được ưu tiên hơn.\n'
         '# Dòng bắt đầu bằng # chỉ là ghi chú và không dùng để chuyển.\n'),
     'Dictionary header kept-character exceptions': (
         '# Từ vẫn chuyển các chữ đó. Do người phát triển bảo trì, và chỉ dùng trong plugin này.\n'
-        '# Đây không phải từ điển OpenCC gốc. Quy tắc giữ chữ để 范, 岳 và 征 vẫn giữ nguyên, chỉ các từ trong danh sách này mới đổi.\n'
-        '# Ví dụ: 模范 đổi thành 模範, 五岳 đổi thành 五嶽, 特征 đổi thành 特徵.\n'
+        '# Đây không phải từ điển OpenCC gốc. Quy tắc giữ chữ để 范, 岳, 征, 干 và 岩 vẫn giữ nguyên, chỉ các từ trong danh sách này mới đổi.\n'
+        '# Ví dụ: 模范 đổi thành 模範, 干部 đổi thành 幹部, 日光岩 đổi thành 日光巖.\n'
         '# Cụm từ của tôi được ưu tiên hơn danh sách này. Giữa hai từ hãy nhấn Tab, không dùng dấu cách.\n'
         '# Dòng bắt đầu bằng # chỉ là ghi chú và không dùng để chuyển.\n'),
     'Dictionary header OpenCC source': (
@@ -746,10 +760,11 @@ MESSAGES = {
     'Version: {}': 'Phiên bản: {}',
     'About latest update': 'Cập nhật mới nhất ({date}): {note}',
     'About whats new': (
-        'Họ như 范 hoặc 岳 vẫn giữ nguyên, 长征 vẫn là 长征, và chỉ những từ đã liệt kê như 模范, 五岳 và 特征 mới đổi dạng.'),
+        'Từ điển chuyển đổi đã được nâng cấp.'),
     'Plugin description': (
         'Cách chuyển giản–phồn ngoại tuyến, không có LLM. Thêm chế độ song ngữ hiện cả hai dạng chữ, xóa ảnh, khoảng trắng đầu đoạn và phông nhúng, cùng một chế độ chuyển mọi chữ. Mục tiêu là chuyển sách điện tử đơn giản, miễn phí và dễ dùng. EPUB hiện cho kết quả tốt nhất.'),
     'About MobileRead link': '<a href="{url}">Chủ đề phát hành trên MobileRead</a>',
+    'About recent updates link': '<a href="{url}">Cập nhật gần đây</a>',
     'About last updated': 'Cập nhật lần cuối: {}',
     'About welcome first run': (
         'Bắt đầu nhanh:\n'
@@ -802,6 +817,8 @@ MESSAGES = {
     'About recommendation Simple Goal desc': 'Giữ một danh sách ngắn các sách đang đọc. Đánh dấu xong hoặc đồng bộ tiến độ, và xem tổng.',
     'About recommendation Booktoast title': 'Booktoast (for calibre)',
     'About recommendation Booktoast desc': 'Khi calibre mở, một đoạn tô sáng ngẫu nhiên từ lần đọc trước sẽ hiện ra.',
+    'About recommendation Ebbinghaus title': 'Ebbinghaus (for calibre)',
+    'About recommendation Ebbinghaus desc': 'Ghi nhớ câu đã tô sáng theo đường cong quên lãng Ebbinghaus.',
     'About recommendation No Updates title': 'No Update (for calibre)',
     'About recommendation No Updates desc': 'Tắt nhắc phiên bản mới của calibre bằng một lần bấm. Thông báo cập nhật plugin vẫn bật.',
     'About recommendation Pagelook title': 'Pagelook (for calibre)',
